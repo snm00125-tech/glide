@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  var CORE_VERSION = '1.0.9';
+  var CORE_VERSION = '1.0.10';
   var CORE_API = 4; // filters.json의 minCore와 비교
 
   var W = window;
@@ -1488,7 +1488,7 @@
     START.timer = 0;
     if (START.reported || !S.enabled || !onWatchPage()) return;
     var p = mainPlayer(), v = videoOf(p);
-    if (!p) return;
+    if (!p || localMedia) return;
     if (v && !v.paused && v.currentTime > 0.1 && v.readyState >= 3) return;
     var state = null;
     try { state = p.getPlayerState(); } catch (e) { /* ignore */ }
