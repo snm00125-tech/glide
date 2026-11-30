@@ -1,12 +1,12 @@
 {
-  "versionCode": 30011,
-  "versionName": "1.0.11",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.11.apk",
-  "sha256": "fd6e887edbaaaf55eefdc57d1a3b7f4937e23f4a8b10cb0bde67327216e199b8",
-  "size": 4770784,
+  "versionCode": 30012,
+  "versionName": "1.0.12",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.12.apk",
+  "sha256": "a17e2f60ace9967f24c09eac97c24e7cd179440138288a6616804abae779bc14",
+  "size": 4780052,
   "notes": [
-    "검색해서 고른 노래가 끝나면 검색 결과 다음 곡 대신 비슷한 노래가 이어서 나와요 (설정 › 뮤직에서 끌 수 있어요). 검색 결과의 전체 듣기는 그대로 결과 순서대로",
-    "차트에서 눌러도 안 나오던 노래(한국에서 막힌 영상)는 같은 곡의 공식 영상을 찾아 대신 들려 줘요"
+    "Glide가 휴대폰에 음악 앱으로 등록돼요: 모드 및 루틴의 '음악 재생'에서 Glide를 고를 수 있어요 (예: 차 블루투스가 연결되면 Glide Music 재생)",
+    "앱을 닫아 둔 상태에서도 차·이어폰의 재생 버튼을 누르면 마지막에 듣던 노래가 나와요"
   ],
   "date": "2026-11-30"
 }
