@@ -95,6 +95,8 @@
       '#glide-ab button{all:unset;box-sizing:border-box;height:22px;min-width:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;pointer-events:auto}' +
       '#glide-ab button.b{padding:0 9px;background:#fff;color:#0f0f0f;font:700 12px/1 Pretendard,Roboto,sans-serif}' +
       '#glide-ab button.x{width:22px;background:transparent}#glide-ab button.x::before{content:"";width:12px;height:12px;background:#fff;opacity:.85;-webkit-mask:url("' + AB_X + '") center/12px 12px no-repeat}' +
+      // 음악 재생 화면에서는 손가락으로 누르기 쉽게 크게 (B·✕ 가 22px 라 잘 안 눌렸음, 2026-12-01 검수). 동영상은 그대로
+      'html[data-glide-music] #glide-ab{height:38px;border-radius:19px;padding:0 4px 0 12px;font-size:13px}html[data-glide-music] #glide-ab button{height:30px;min-width:30px;border-radius:15px}html[data-glide-music] #glide-ab button.b{padding:0 14px;font-size:13px}html[data-glide-music] #glide-ab button.x{width:32px}' +
       'html.glide-pip #glide-ab,html.glide-mini #glide-ab{display:none!important}\n';
     // 낚시 제목 바꾸기(DeArrow): 원래 제목 글자는 숨기고 같은 글꼴로 바꾼 제목 (두 줄 자르기는 제목 칸의 것을 그대로)
     // 목록 정보 줄(채널 · ▷조회수 · 날짜) 한 줄 (2026-11-27 폰: 좁은 화면에서 '21분 / 전'처럼 중간에서 줄이 바뀌었음) → 채널 이름만 줄이고 조회수·날짜는 늘 보이게
@@ -2811,7 +2813,7 @@
     var el = AB.el; if (!el) return;
     var h = document.documentElement, show = abOn() && !h.classList.contains('glide-pip') && !h.classList.contains('glide-mini');
     var r = null;
-    if (show && abMusic() && MP.bar) { var br = MP.bar.getBoundingClientRect(); if (br.width) r = { x: br.left + br.width / 2, y: br.top - 34 }; } // 진행 막대 바로 위 (화면이 짧아 원판이 막대에 붙으면 원판 아래쪽에 조금 겹침 — 진행 막대를 가리는 것보다 나음)
+    if (show && abMusic() && MP.bar) { var br = MP.bar.getBoundingClientRect(); if (br.width) r = { x: br.left + br.width / 2, y: br.top - 42 }; } // 진행 막대 바로 위 (화면이 짧아 원판이 막대에 붙으면 원판 아래쪽에 조금 겹침 — 진행 막대를 가리는 것보다 나음)
     else if (show && onWatch() && !abMusic()) {
       var host = document.querySelector('#player-container-id') || document.querySelector('#movie_player');
       var pc = inFull() ? { left: 0, top: 0, width: innerWidth } : (host ? host.getBoundingClientRect() : { width: 0 });
@@ -4986,6 +4988,7 @@
       add: "%3Cpath d='M4 6h12M4 12h12M4 18h8M18 15v6M15 18h6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E",
       person: "%3Ccircle cx='12' cy='8' r='4' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E",
       close: "%3Cpath d='M6 6l12 12M18 6L6 18' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E",
+      trash: "%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E",
       plus: "%3Cpath d='M12 5v14M5 12h14' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E",
       info: "%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M12 11v6M12 7.5v.5' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E",
       chat: "%3Cpath d='M4 5h16v11H9l-5 4z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E",
@@ -5088,7 +5091,7 @@
   }
   // 노래 찾기: 4분 이하·4~20분 영상을 따로 찾아 번갈아 합침 (그냥 찾으면 몇 시간짜리 모음 영상이 대부분이라 장르 목록이 거의 비었음 — 실제 사이트 검사)
   function gmSearchPage(q, sp, cont) {
-    return yti('search', cont ? { continuation: cont } : { query: q, params: sp }).then(function (j) { var r = gmItems(j); return { items: r.items.filter(gmSongLike), cont: r.cont }; });
+    return yti('search', cont ? { continuation: cont } : { query: q, params: sp }).then(function (j) { var r = gmItems(j); if (!cont) { var cq = gmCorrected(j); if (cq) (GM.scorr = GM.scorr || {})[q] = cq; } return { items: r.items.filter(gmSongLike), cont: r.cont }; });
   }
   // 한 필터로 여러 묶음 (pages 만큼). 마지막 다음 묶음 토큰도 돌려줌 (더 불러오기용)
   function gmSearchDeep(q, sp, pages, cont0) {
@@ -5104,7 +5107,7 @@
   }
   function gmAlt(a, b) { var out = [], seen = {}, i = 0; while (i < a.length || i < b.length) { [a[i], b[i]].forEach(function (x) { if (x && !seen[x.id]) { seen[x.id] = 1; out.push(x); } }); i++; } return out; }
   var GM_SP = ['EgQQARgB', 'EgQQARgD']; // 4분 이하 · 4~20분
-  var GM_NOISE = /직캠|fancam|리액션|reaction|반응|인터뷰|interview|수상|소감|speech|비하인드|behind|예능|몰아보기|모음|full\s?concert|콘서트|concert|뉴스|news|눈길|논란|근황|폭로|충격|진실|다큐|해명|사건|댓글|노래방|karaoke|\bmr\b|\binst\b|playlist|플레이리스트|연속\s?듣기|\d+\s?시간|#|@|…|\?!|!!|\bep\.?\s?\d|\d+\s?회\b|자막|sub\b|해외반응|분석/i;
+  var GM_NOISE = /직캠|fancam|리액션|reaction|반응|인터뷰|interview|수상|소감|speech|비하인드|behind|예능|몰아보기|모음|full\s?concert|콘서트|concert|뉴스|news|눈길|논란|근황|폭로|충격|진실|다큐|해명|사건|댓글|노래방|karaoke|\bmr\b|\binst\b|playlist|플레이리스트|연속\s?듣기|\d+\s?시간|#|@|…|\?!|!!|\bep\.?\s?\d|\d+\s?회(?![가-힣])|자막|sub\b|해외반응|분석/i;
   function gmNormQ(x) { return String(x || '').toLowerCase().replace(/[\s\-_.·()\[\]'"]/g, ''); }
   // 점수: 공식 음원·공식 채널·'가수 - 제목'·짧은 제목은 위로, 뉴스·예능·직캠·모음은 아래로 (같은 점수는 원래 순서)
   function gmRank(list, q) {
@@ -5167,6 +5170,61 @@
   }
   var GM_NOISE2 = /의혹|표절|리뷰|review|음감회|해석|tutorial|튜토리얼|강좌|배우기|다이어트|챌린지|challenge|축가|히든싱어|패러디|parody|먹방|브이로그|vlog|unboxing|언박싱|close\s?up|직캠/i;
   var GM_VARIANT = /원곡|original song|cover|커버|\b\d{6}\b|mama|in osaka|lyrics?|가사|버전|version|award|어워즈|시상식|축하공연|festival|가요제|가요대축제|performance|퍼포먼스|\bver\b|remix|리믹스|cover|커버|inst|instrumental|orchestra|오케스트라|국악|piano|피아노|acoustic|어쿠스틱|sped|slowed|reverb|nightcore|8d|loop|반복|1시간|1hour|live|라이브|무대|stage|edit|mashup|매시업/i;
+  // 노래가 아닌 영상 (가수 채널의 예능·브이로그·촬영 안내 등, 2026-12-01 검색 점검: aespa 검색 3·4위가 11분짜리 예능)
+  var GM_NONSONG = /camera\s?work|guide\b|가이드|behind|비하인드|teaser|티저|trailer|트레일러|예고|vlog|브이로그|\bep\.?\s?\d|episode|에피소드|reaction|리액션|챌린지|challenge|interview|인터뷰|asmr|unboxing|언박싱|making|메이킹|weverse|위버스|q\s?&\s?a|팬싸|fansign|자컨|recording\s+behind|1초\s?듣고|맞히기|퀴즈|quiz/i;
+  function gmMinusQ(t, q) { String(q || '').split(/\s+/).forEach(function (w) { if (w.length >= 2) t = t.split(new RegExp(w.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&'), 'gi')).join(' '); }); return t; }
+  function gmNonSong(x, q) {
+    var t = gmMinusQ(String(x.raw || x.title || ''), q);
+    if (GM_NONSONG.test(t)) return true;
+    // 7분 넘고 문장 같은 한글 제목(물음표·느낌표)이면 예능 영상 (메들리·콘서트는 무대로 따로)
+    return (x.secs || 0) > 420 && /[?？!]/.test(t) && /[가-힣]/.test(t);
+  }
+  // 곡 종류: 무대(방송·공연·시상식) · 커버(다른 사람이 부름·연주·리믹스). 결과에 작은 표시로 보이고 원곡 아래로
+  var GM_LIVEK = /performance|퍼포먼스|무대|\bstage\b|\blive\b|라이브|awards?|어워즈|시상식|count\s?down|가요대축제|가요대전|가요제|인기가요|음악중심|뮤직뱅크|music\s?bank|엠카|show\s?champion|쇼챔|the\s?show|더쇼|콘서트|concert|festival|페스티벌|fancam|직캠|교차편집|tour\b|투어|방송|\bjtbc\b|\bkbs\b|\bmbc\b|\bsbs\b|mnet/i;
+  var GM_COVERK = /cover|커버|covered|노래방|karaoke|piano|피아노|guitar|기타\s?연주|연주|\bdrum|드럼|instrumental|\binst\b|remix|rem\/?x|리믹스|sped\s?up|slowed|nightcore|ai\s?cover|골든걸스|원곡\s?:/i;
+  function gmKindOf(x, q) { var t = gmMinusQ(String(x.raw || x.title || ''), q); return GM_COVERK.test(t) ? 'cover' : GM_LIVEK.test(t) ? 'live' : ''; }
+  // 한글 자모로 나눈 글자 거리 (아이율 ↔ 아이유 = 1, 뉴진즈 ↔ 뉴진스 = 1)
+  function gmJamo(s) { var out = []; String(s || '').split('').forEach(function (c) { var k = c.charCodeAt(0) - 0xAC00; if (k >= 0 && k < 11172) { out.push('i' + Math.floor(k / 588), 'm' + Math.floor((k % 588) / 28)); if (k % 28) out.push('f' + (k % 28)); } else out.push(c); }); return out; }
+  function gmEdit(a, b) { var A = gmJamo(a), B = gmJamo(b), d = [], i, j; for (i = 0; i <= A.length; i++) { d[i] = [i]; } for (j = 0; j <= B.length; j++) d[0][j] = j; for (i = 1; i <= A.length; i++) for (j = 1; j <= B.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (A[i - 1] === B[j - 1] ? 0 : 1)); return d[A.length][B.length]; }
+  // 결과 낱말 중 검색어와 가장 비슷한 것 (유튜브가 교정을 안 줄 때: '아이율' → 결과에 많이 나온 '아이유'). 두 번 넘게 나오고 거리 2 이하
+  function gmGuessWord(q, list) {
+    var qn = gmNorm(q); if (qn.length < 2) return '';
+    var cnt = {};
+    list.slice(0, 40).forEach(function (x) { var seen = {}; gmWords(String(x.raw || x.title || '') + ' ' + (x.artist || '') + ' ' + (x.ch || '')).forEach(function (w) { if (w.length >= 2 && !seen[w]) { seen[w] = 1; cnt[w] = (cnt[w] || 0) + 1; } }); });
+    var best = '', bd = 99;
+    Object.keys(cnt).forEach(function (w) {
+      if (cnt[w] < 2 || w === qn || Math.abs(w.length - qn.length) > 1) return;
+      var d = gmEdit(qn, w); if (d < bd || (d === bd && cnt[w] > cnt[best])) { bd = d; best = w; }
+    });
+    return bd <= (qn.length >= 4 ? 2 : 1) ? best : '';
+  }
+  // 장르·무드 낱말이면 그 장르 목록으로 ('발라드'·'드라마 OST'·'카페 음악'을 그냥 찾으면 예능 클립·퀴즈 영상이 나왔음)
+  var GM_GALIAS = { '락': '록', 'rock': '록', 'hiphop': '힙합', 'rnb': 'R&B', 'jazz': '재즈', 'classic': '클래식', 'lofi': '로파이', 'pop': '팝송', '팝': '팝송', 'kpop': '댄스', '아이돌': '댄스', 'ost': 'OST', '드라마ost': 'OST', '영화ost': 'OST', 'ballad': '발라드', 'trot': '트로트', 'indie': '인디', 'dance': '댄스' };
+  function gmGenreOf(q) {
+    var n = gmNorm(String(q || '').replace(/\s*(노래|음악|곡|플리|플레이리스트|모음|추천|songs?|music|playlist)\s*$/i, ''));
+    if (!n) return null;
+    var g = GM_GENRES.filter(function (x) { return gmNorm(x[0]) === n; })[0];
+    if (!g && GM_GALIAS[n]) g = GM_GENRES.filter(function (x) { return x[0] === GM_GALIAS[n]; })[0];
+    if (g) return { name: g[0], q: g[0] + ' 노래', mood: false };
+    var m = gmMoods().filter(function (x) { return gmNorm(x[0]) === n || gmNorm(x[2]) === gmNorm(q) || gmNorm(x[0]).replace(/할때|때/g, '') === n.replace(/할때|때/g, ''); })[0];
+    return m ? { name: m[0], q: m[2], mood: true } : null;
+  }
+  // 장르 목록 다듬기: 예능·모음·퀴즈·노래 아닌 영상 빼고, 8분 넘는 것 빼고, 공식 채널 곡을 앞으로 (남는 게 적으면 그대로)
+  function gmGenreClean(list) {
+    // 모음(Best 100·광고 없이·1시간·플리)·방송 회차('8회'·251107)·길이 없는 생방송도 뺌, 채널 이름도 봄('스브스 예능맛집')
+    var COMP = /best\s?\d+|top\s?\d+|광고\s?없|중간\s?광고|추천곡|노래\s?추천|그\s?시절|7080|메들리|medley|24\/7|카페\s?음악|bgm|하루\s?종일|\d+\s?시간|playlist|플레이리스트|플리|모음|\d+\s?회(?![가-힣])|\d{6}|\bep\.?\s?\d/i;
+    // (𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 같은 꾸민 글자도 NFKC 로 풀어서 봄)
+    var l = gmPure(list).filter(function (x) { var t = String(x.raw || x.title || '').normalize('NFKC'), c = String(x.ch || ''); return !GM_NOISE.test(t) && !GM_NOISE2.test(t) && !GM_NOISE.test(c) && !COMP.test(t) && !gmNonSong(x) && x.secs > 0 && x.secs <= 480; });
+    if (l.length < 3) return gmPure(list); // 거의 다 걸러지면(무드 '카페'처럼 모음 영상뿐) 원래 목록
+    var off = l.filter(gmOfficial), rest = l.filter(function (x) { return !gmOfficial(x); });
+    return off.length >= 6 ? off.concat(rest) : l;
+  }
+  // 유튜브가 고친 검색어 ('이것을 찾으셨나요? 뉴진스' · '수정된 검색어에 대한 결과: 블랙핑크')
+  function gmCorrected(j) {
+    var out = '';
+    (function walk(o, d) { if (out || !o || typeof o !== 'object' || d > 24) return; var c = o.didYouMeanRenderer || o.showingResultsForRenderer; if (c && c.correctedQuery) { out = (c.correctedQuery.runs || []).map(function (x) { return x.text; }).join('') || c.correctedQuery.simpleText || ''; return; } for (var k in o) walk(o[k], d + 1); })(j, 0);
+    return out.trim();
+  }
   // 검색 결과 정확도 순서: 검색어 낱말이 모두 맞는 곡만 (하나도 없으면 원래 방식), 원곡(제목이 검색어와 같음·공식 채널·Topic)이 위, 가사·커버·다른 버전은 그 아래, 뉴스·직캠은 빼거나 맨 아래
   function gmRelevance(list, q, al, strict) {
     var toks = String(q || '').toLowerCase().split(/\s+/).map(gmNorm).filter(Boolean);
@@ -5188,7 +5246,11 @@
       var sc = 0;
       if (titleQ) {
         // 남는 글자: 제목에서 괄호·태그·검색어(와 짝 이름)·가수 이름을 지우고 남은 것 = 원곡과 다른 정도 (0 이면 원곡 그 자체)
-        var rest = gmNorm(raw.replace(/[(\[【「][^()\[\]【】「」]*[)\]】」]/g, ' ').replace(/[|ㅣ].*$/, ' ').replace(/official|audio|video|m\/?v|music|lyrics?|가사|뮤직비디오|visualizer|teaser|hd|4k/gi, ' '));
+        var bare = raw.replace(/[(\[【「][^()\[\]【】「」]*[)\]】」]/g, ' ').replace(/[|ㅣ].*$/, ' ');
+        var rest = gmNorm(bare.replace(/official|audio|video|m\/?v|music|lyrics?|가사|뮤직비디오|visualizer|teaser|hd|4k/gi, ' '));
+        // 태국어·일본어·중국어 같은 다른 글자 제목은 다른 곡 (gmNorm 은 한글·영어·숫자만 남겨 'Ditto ระฟ้าหล่นสวรรค์'가 'Ditto' 그 자체로 보였음, 2026-12-01)
+        var foreign = /[฀-๿؀-ۿЀ-ӿ֐-׿぀-ヿ一-鿿]/;
+        if (foreign.test(bare) && !foreign.test(q)) rest += 'xxxx';
         var cut = function (w) { if (w && w.length >= 2) rest = rest.split(w).join(''); };
         toks.forEach(function (t) { cut(t); if (al[t]) Object.keys(al[t]).forEach(cut); });
         [chN, arN].forEach(function (w) { cut(w); if (al[w]) Object.keys(al[w]).forEach(cut); });
@@ -5211,19 +5273,26 @@
       var isOff = gmOfficial(x) || (artHit && chRest.length <= 2);
       if (/vevo$|official|공식/i.test(x.ch)) sc += 2;
       if (/official\s*(audio|m\/?v|video)|\bm\/?v\b|뮤직비디오/i.test(raw)) sc += 1;
-      if (x.views > 0) sc += Math.min(3, Math.max(0, Math.log(x.views) / Math.LN10 - 4)); // 많이 들은 곡이 원곡일 가능성 (10만 +1 · 100만 +2 · 1000만 +3)
+      // 많이 들은 곡이 원곡일 가능성: 곡 제목을 찾을 때는 더 크게 (2026-12-01 점검: 'APT.'·'Golden'·'Ditto' 원곡이 커버·리액션·같은 제목 다른 곡보다 아래였음)
+      if (x.views > 0) sc += titleQ ? Math.min(9, Math.max(0, (Math.log(x.views) / Math.LN10 - 4) * 1.6)) : Math.min(3, Math.max(0, Math.log(x.views) / Math.LN10 - 4));
+      // 제목에 검색어가 그대로 있음 (짝 이름으로만 맞은 '아파트'보다 'APT.'가 위)
+      // 짝 이름으로만 맞으면(APT. 를 찾았는데 '아파트') 조금 아래로
+      if (titleQ) toks.forEach(function (t) { if (isArt[t] || !p.m[t]) return; if (gmWords(raw).some(function (w) { return gmNorm(w) === t; }) || gmNorm(raw).indexOf(t) >= 0) sc += 2; else sc -= 3; });
+      var kind = gmKindOf(x, q), nonsong = gmNonSong(x, q);
+      if (kind === 'live') sc -= 4; if (kind === 'cover') sc -= 5; if (nonsong) sc -= 10;
       var noise = GM_NOISE.test(raw) || GM_NOISE2.test(raw); if (noise) sc -= 8;
       if (gmOffOn() && isOff) sc += 3;
-      return { x: x, s: sc, i: i, hit: hit, noise: noise, off: isOff, rest: titleQ ? rest.length : 0, vari: titleQ ? vari : false, both: titleQ && toks.every(function (t) { return isArt[t] || !al[t] || Object.keys(al[t]).some(function (k) { return gmHasW(gmWords(raw), k, {}); }) && gmHasW(gmWords(raw), t, {}); }), ar: [chN, arN, gmNorm(String(x.ch || '').replace(/\s*-\s*Topic$/i, '').replace(/\s*[\[(].*$/, ''))] };
+      return { x: x, s: sc, i: i, hit: hit, noise: noise || nonsong, kind: kind, off: isOff, rest: titleQ ? rest.length : 0, vari: titleQ ? vari : false, both: titleQ && toks.every(function (t) { return isArt[t] || !al[t] || Object.keys(al[t]).some(function (k) { return gmHasW(gmWords(raw), k, {}); }) && gmHasW(gmWords(raw), t, {}); }), ar: [chN, arN, gmNorm(String(x.ch || '').replace(/\s*-\s*Topic$/i, '').replace(/\s*[\[(].*$/, ''))] };
     });
     var full = scored.filter(function (o) { return o.hit === toks.length; });
     if (!full.length) return strict ? [] : gmRank(list, q); // 이름 짝을 못 배운 경우 등: 예전 방식 (더 불러오기는 빈 목록)
     var clean = full.filter(function (o) { return !o.noise; });
     if (clean.length >= 5) full = clean; // 노래가 충분하면 뉴스·직캠·반응 영상은 뺌
+    var crew = null, inCrew = function () { return true; };
     if (titleQ) {
-      var crew = {};
+      crew = {};
       full.forEach(function (o) { if (!o.rest && !o.vari && !o.noise) o.ar.forEach(function (a) { if (a && a.length >= 2) crew[a] = 1; }); });
-      var inCrew = function (o) { return o.ar.some(function (a) { if (!a) return false; for (var c in crew) if (a === c || a.indexOf(c) !== -1 || c.indexOf(a) !== -1) return true; return false; }); };
+      inCrew = function (o) { return o.ar.some(function (a) { if (!a) return false; for (var c in crew) if (a === c || a.indexOf(c) !== -1 || c.indexOf(a) !== -1) return true; return false; }); };
       var song = full.filter(function (o) { return inCrew(o) || o.both || o.rest <= 4; });
       if (song.length >= 3) full = song;
     }
@@ -5265,6 +5334,7 @@
         if (kept.length) full = kept;
       }
     }
+    full.forEach(function (o) { var k = o.kind; if (!k && titleQ && crew && Object.keys(crew).length && Object.keys(crew).length <= 3 && !inCrew(o) && !o.off && o.rest <= 2) { k = 'cover'; o.s -= 5; } o.x.kind = k || ''; });
     return full.sort(function (a, b) { return b.s - a.s || a.i - b.i; }).map(function (o) { return o.x; });
   }
   // 정렬 필터: 정확도(위 순서 그대로) · 최신순 · 조회수순 (정보가 없는 곡은 뒤로, 같으면 정확도 순)
@@ -5394,7 +5464,9 @@
       var k = gmKey(x);
       if (!k || k === '|') { out.push(x); return; }
       if (at[k] === undefined) { at[k] = out.length; out.push(x); return; }
-      if (off && !gmOfficial(out[at[k]]) && gmOfficial(x)) out[at[k]] = x;
+      // 같은 곡이면 원곡(무대·커버 아님)을, 그다음 공식본을 남김 — 'APT. (live from MAMA)'가 먼저 나와 원곡 뮤직비디오가 빠졌음 (2026-12-01 검색 점검)
+      var sc = function (y) { return (gmKindOf(y) ? 0 : 2) + (off && gmOfficial(y) ? 1 : 0); };
+      if (sc(x) > sc(out[at[k]])) out[at[k]] = x;
     });
     return out;
   }
@@ -5424,24 +5496,53 @@
     G.setTimeout.call(W, function () { m.sh.remove(); m.scrim.remove(); }, 200);
     lastGeom = ''; reportGeom();
   }
-  function gmMenu(it) {
+  // 시안 E: 위 큰 표지 카드(순위·좋아요) · 자주 쓰는 셋(다음에 재생·담기·공유)은 큰 단추 · 나머지는 목록
+  function gmMenu(it, rank) {
     gmMenuClose();
     var mk = function (icon, text, fn) {
       var b = G.el('button', { type: 'button', 'class': 'gm-mi' }, [G.el('i', { style: '-webkit-mask-image:url("' + gmIcon(icon) + '")' }), G.el('span', { text: text })]);
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); gmMenuClose(); fn(); }, true);
       return b;
     };
+    var tile = function (cls, icon, text, fn) {
+      var b = G.el('button', { type: 'button', 'class': cls || '' }, [G.el('i', { style: '-webkit-mask-image:url("' + gmIcon(icon) + '")' }), text]);
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); gmMenuClose(); fn(); }, true);
+      return b;
+    };
     var q = { id: it.id, title: it.title, ch: it.artist };
-    var sh = G.el('div', { 'class': 'gm-sheet', role: 'dialog', 'data-glide': 'music' }, [
+    var chName = (GM_CHARTS.filter(function (c) { return c.id === GM.chart; })[0] || {}).name || '';
+    if (GM.view === 'home') chName = (GM_CHARTS[0] || {}).name || chName;
+    if (GM.view === 'chart' && GM.year) chName = GM.year + '년 ' + (GM.chart === 'global' ? '해외' : '국내');
+    var eb = !rank ? '' : GM.view === 'artist' ? '인기 ' + rank + '위' : GM.view === 'vpl' ? '자주 듣는 곡 ' + rank + '위' : (chName ? chName + ' ' : '') + rank + '위';
+    var liked = function () { var o = gmLikedGet(); return !!(o && o.ids.indexOf(it.id) >= 0); };
+    var lk = G.el('button', { type: 'button', 'class': 'lk' + (liked() ? ' on' : ''), 'aria-label': '좋아요', 'aria-pressed': liked() ? 'true' : 'false' }, [G.el('i')]);
+    lk.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var li = false; try { li = !!(W.ytcfg && W.ytcfg.get && W.ytcfg.get('LOGGED_IN')); } catch (x) { /* ignore */ }
+      if (!li) { gmToast('로그인하면 좋아요를 누를 수 있어요'); return; }
+      var want = !lk.classList.contains('on');
+      G.send('haptic', { kind: 'gesture' }); lk.classList.toggle('on', want); lk.setAttribute('aria-pressed', want ? 'true' : 'false');
+      gmYtAuth(want ? 'like/like' : 'like/removelike', { target: { videoId: it.id } }).then(function (j) {
+        if (!j) throw new Error('no auth');
+        gmLikedMark(it.id, want);
+        var c = GM.cache && GM.cache.liked; if (c && c.v) c.v = want ? [{ id: it.id, title: it.title, artist: it.artist, len: it.len || '' }].concat(c.v.filter(function (x) { return x.id !== it.id; })) : c.v.filter(function (x) { return x.id !== it.id; });
+        gmToast(want ? '좋아요한 곡에 담았어요' : '좋아요를 취소했어요');
+      }).catch(function () { lk.classList.toggle('on', !want); lk.setAttribute('aria-pressed', !want ? 'true' : 'false'); gmToast('좋아요를 바꾸지 못했어요'); });
+    }, true);
+    var sh = G.el('div', { 'class': 'gm-sheet gm-msheet', role: 'dialog', 'data-glide': 'music' }, [
       G.el('div', { 'class': 'gm-sg' }),
-      G.el('div', { 'class': 'gm-sh' }, [G.el('img', { src: 'https://i.ytimg.com/vi/' + it.id + '/mqdefault.jpg', alt: '' }), G.el('div', {}, [G.el('b', { text: it.title }), G.el('span', { text: it.artist || '' })])]),
+      G.el('div', { 'class': 'gm-mhd' }, [G.el('img', { src: 'https://i.ytimg.com/vi/' + it.id + '/mqdefault.jpg', alt: '' }),
+        G.el('div', { 'class': 'tx' }, [eb ? G.el('div', { 'class': 'gm-eb', text: eb }) : null, koT(G.el('b'), it.title, it.artist), G.el('span', { text: (it.artist || '') + (it.len ? ' · ' + it.len : '') })]), lk]),
+      G.el('div', { 'class': 'gm-mt' }, [
+        tile('p', 'list', '다음에 재생', function () { gmQSend('queueAdd', Object.assign({ front: true }, q)); }),
+        tile('', 'plus', '담기', function () { plPick([it]); }),
+        tile('', 'share', '공유', function () { G.send('share', { title: it.title || '', text: (it.title || '') + (it.artist ? ' - ' + it.artist : ''), url: 'https://youtu.be/' + it.id }); })]),
       mk('play', '바로 듣기', function () { gmPlay([it], 0, false); }),
-      mk('list', '다음에 재생', function () { gmQSend('queueAdd', Object.assign({ front: true }, q)); }),
       mk('add', '맨 뒤에 추가 (재생 대기열)', function () { gmQSend('queueAdd', q); }),
-      mk('add', '플레이리스트에 담기', function () { plPick([it]); }),
+      mk('mix', '비슷한 곡으로 이어 듣기', function () { gmPlayOne(it); }),
       it.artist ? mk('person', it.artist + ' 노래 더 보기', function () { gmArtist(it.artist); }) : null,
       mk('video', '뮤직비디오 보기', function () { G.send('openVideo', { url: location.origin + '/watch?v=' + it.id + '&glide_mv=1' }); }),
-      GM.view === 'pl' && GM.plId ? mk('close', '이 플레이리스트에서 빼기', function () { var p = plGet(GM.plId); if (!p) return; p.items = p.items.filter(function (x) { return x.id !== it.id; }); plPut(p); var keep = GM.el.scrollTop; gmRender(); GM.el.scrollTop = keep; gmToast('뺐어요: ' + it.title); }) : null
+      GM.view === 'pl' && GM.plId ? mk('close', '이 플레이리스트에서 빼기', function () { var p = plGet(GM.plId); if (!p) return; var before = p.items.slice(); p.items = p.items.filter(function (x) { return x.id !== it.id; }); plPut(p); gmRerenderKeep(); gmToast('뺐어요', function () { plRestore(p.id, before, [it.id]); }); }) : null
     ]);
     var scrim = G.el('div', { 'class': 'gm-scrim', 'data-glide': 'music' });
     scrim.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); gmMenuClose(); }, true);
@@ -5453,19 +5554,59 @@
   }
 
   // ---- 가수 화면: 인기곡 · 최신곡 ----
-  function gmSnap() { return { view: GM.view, vpl: GM.vpl, genre: GM.genre, genreQ: GM.genreQ, q: GM.q, plId: GM.plId, artist: GM.artist, aTab: GM.aTab, y: GM.el ? GM.el.scrollTop : 0 }; }
+  function gmSnap() { return { qFrom: GM.qFrom || '', qExact: !!GM.qExact, view: GM.view, vpl: GM.vpl, genre: GM.genre, genreQ: GM.genreQ, q: GM.q, plId: GM.plId, artist: GM.artist, aTab: GM.aTab, y: GM.el ? GM.el.scrollTop : 0 }; }
   function gmPush() { if (!GM.open) { GM.stack = []; GM.fromOut = true; return; } GM.fromOut = false; (GM.stack = GM.stack || []).push(gmSnap()); if (GM.stack.length > 20) GM.stack.shift(); }
   function gmBack() {
     var st = GM.stack && GM.stack.pop(); if (!st) return false;
     var y = st.y; delete st.y; for (var k in st) GM[k] = st[k];
     if (GM.view !== 'search') gmSrch(false);
+    else { if (GM.input) GM.input.value = GM.q || ''; gmSrch(true); } // 검색 결과로 돌아오면 검색칸도 그 검색어로
     gmRender(); if (GM.el) GM.el.scrollTop = y || 0;
     return true;
+  }
+  // ---- 가수 프로필 (2026-12-01 사용자: "가수 검색하면 상단에 가수 프로필, 정보"): 채널 검색(로그인 없이)에서 '공식 아티스트 채널'(♪ 배지 AUDIO_BADGE)을 찾음.
+  //  검색어가 그 가수 이름일 때만(채널 이름·@핸들·'가수 - 주제' 이름·괄호 속 이름, 또는 곡 제목에서 배운 한글↔영어 짝 '뉴진스'↔'NewJeans') — '아이유 좋은날'처럼 곡을 찾을 땐 안 보임
+  function gmArtistRaw(q) {
+    return yti('search', { query: q, params: 'EgIQAg%3D%3D' }).then(function (j) {
+      var out = [];
+      (function walk(o, d) { if (!o || typeof o !== 'object' || d > 30 || out.length >= 6) return; if (o.compactChannelRenderer || o.channelRenderer) { out.push(o.compactChannelRenderer || o.channelRenderer); return; } for (var k in o) walk(o[k], d + 1); })(j, 0);
+      var tx = function (x) { return x ? x.simpleText || (x.runs || []).map(function (r) { return r.text; }).join('') : ''; };
+      return out.map(function (c) {
+        var url = ((c.navigationEndpoint || {}).browseEndpoint || {}).canonicalBaseUrl || '';
+        var th = ((c.thumbnail || {}).thumbnails || []).slice(-1)[0];
+        var subs = [tx(c.subscriberCountText), tx(c.videoCountText)].filter(function (s) { return /구독자|subscriber/i.test(s); })[0] || '';
+        return { id: c.channelId, title: tx(c.displayName || c.title), url: url, subs: subs, img: th ? String(th.url).replace(/^\/\//, 'https://').replace(/=s\d+-/, '=s320-') : '', art: JSON.stringify(c.ownerBadges || '').indexOf('AUDIO_BADGE') >= 0 };
+      });
+    });
+  }
+  function gmArtistPick(q, chs, al) {
+    var a = (chs || []).slice(0, 4).filter(function (c) { return c.art; })[0];
+    if (!a) return null;
+    var topic = (chs || []).filter(function (c) { return /\s-\s*(Topic|주제)$/i.test(c.title); })[0];
+    var tname = topic ? topic.title.replace(/\s*-\s*(Topic|주제)$/i, '') : '';
+    var names = [a.title, a.url.replace(/^\/@/, '').replace(/_?official$/i, ''), tname];
+    [a.title, tname].forEach(function (n) { var m = /^(.*?)[(\[](.+?)[)\]]/.exec(n || ''); if (m) names.push(m[1], m[2]); });
+    var qn = gmNorm(q), alt = (al && al[qn]) || {};
+    var hit = names.some(function (n) { n = gmNorm(n); return n && (n === qn || alt[n] || (n.length >= 3 && qn.length >= 2 && n.replace(/official$/, '') === qn)); });
+    if (!hit) return null;
+    return { name: tname || a.title, ch: a.title, id: a.id, url: a.url, subs: a.subs, img: a.img || (topic && topic.img) || '', names: names.map(gmNorm).filter(function (n) { return n.length >= 2; }) };
+  }
+  function gmArtistCard(info, onPlay) {
+    // 카드 전체 = 가수 화면, 오른쪽 아래 ▶ = 그 가수 노래 셔플 (단추 안에 단추를 넣지 않게 겹쳐 둠)
+    var go = G.el('button', { type: 'button', 'class': 'gm-acgo', 'aria-label': info.name + ' 가수 화면' });
+    go.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); GM.ainfo = info; gmArtist(info.name); }, true);
+    var pl = gmIb('gh-play', info.name + ' 노래 재생', 'play', function () { if (onPlay) onPlay(); });
+    return G.el('div', { 'class': 'gm-acard' }, [
+      G.el('img', { 'class': 'bg', src: info.img, alt: '' }),
+      G.el('img', { 'class': 'av', src: info.img, alt: '' }),
+      G.el('div', { 'class': 'tx' }, [G.el('b', { text: info.name }), G.el('span', { text: '공식 아티스트' }), info.subs ? G.el('span', { text: info.subs }) : null]),
+      go, pl]);
   }
   function gmArtist(name) {
     gmPush();
     if (GM.view !== 'artist') GM.prevView = GM.view;
     GM.view = 'artist'; GM.artist = name; GM.aTab = 'top';
+    gmSrch(false); // 검색 결과에서 가수로 가면 검색칸은 접음 (안 하면 뒤로 가기 한 번이 검색칸만 접었음)
     if (!GM.open) gmOpen(); else { gmRender(); GM.el.scrollTop = 0; }
   }
   G.onCommand('openMusic', function (a) {
@@ -5488,7 +5629,8 @@
   // ---- 내 음악 통계 · 자동 재생목록 (영상 웹뷰가 남긴 들은 기록 glide:gmLog, 이 폰에만) ----
   var GM_LOG = 'glide:gmLog', GM_DATA = 'glide:gmData';
   function gmMonth() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1); }
-  function gmDur(s) { s = Math.round(s || 0); var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? h + '시간 ' + m + '분' : m + '분'; }
+  // 분을 먼저 반올림한 뒤 시간으로 나눔 ('1시간 60분'으로 나왔음, 2026-12-01)
+  function gmDur(s) { var t = Math.round((s || 0) / 60), h = Math.floor(t / 60), m = t % 60; return h ? h + '시간' + (m ? ' ' + m + '분' : '') : t + '분'; }
   function gmMb(b) { return b >= 1073741824 ? (b / 1073741824).toFixed(1) + 'GB' : Math.round((b || 0) / 1048576) + 'MB'; }
   function gmStats() {
     var lg = gmLsGet(GM_LOG) || [], now = Date.now(), day = 864e5;
@@ -5809,11 +5951,10 @@
       if (token !== GM.token) return;
       load.remove();
       var sub = { liked: '유튜브에서 좋아요 표시한 노래', recent: 'Glide Music으로 들은 노래 (이 폰에만)', top: '최근 30일 동안 많이 들은 순서', mix: '많이 들은 곡으로 30분 안쪽 · 들을 때마다 새로 섞여요', again: '좋아했는데 한동안 안 들은 곡' }[k] || '';
-      body.appendChild(G.el('div', { 'class': 'gm-head' }, [G.el('div', {}, [G.el('h2', { text: GM_VPL[k] || '' }), G.el('p', { text: (list && list.length ? list.length + '곡 · ' : '') + sub })])]));
+      body.appendChild(gmHero({ eb: '내 음악', title: GM_VPL[k] || '', list: list && list.length ? list : [], noAdd: k === 'mix' ? false : false, play: k === 'mix' ? function () { var l = gmSelOr(gmStats().mix); gmSelEnd(); gmPlay(l, 0, false); } : null }));
+      void sub;
       if (!list) { body.appendChild(G.el('div', { 'class': 'gm-note', text: '로그인하면 좋아요한 곡이 보여요' })); return; }
       if (!list.length) { body.appendChild(G.el('div', { 'class': 'gm-note', text: k === 'liked' ? '좋아요한 노래가 없어요' : '아직 들은 곡이 없어요' })); return; }
-      if (k === 'mix') body.appendChild(G.el('div', { 'class': 'gm-acts' }, [gmBtn('p', '전체 듣기', 'play', function () { gmPlay(gmStats().mix, 0, false); }), gmBtn('s', '담기', 'add', function () { plPick(list); })]));
-      else body.appendChild(gmActs(list));
       body.appendChild(gmList(list, k === 'top'));
     }, function (e) {
       if (token !== GM.token) return;
@@ -5843,9 +5984,19 @@
         }, true)], 'pl-sheet');
     }, true);
     var secs = plSecs(p);
-    body.appendChild(G.el('div', { 'class': 'pl-hd' }, [plCover(p, 132), G.el('div', {}, [G.el('h2', { text: p.name }), G.el('p', { text: p.items.length + '곡' + (secs ? ' · ' + gmDur(secs) : '') })]), more]));
-    if (!p.items.length) { body.appendChild(G.el('div', { 'class': 'gm-note', text: '곡의 ⋮로 담거나, 길게 눌러 여러 곡을 한 번에 담아요' })); return; }
-    body.appendChild(gmActs(p.items, true));
+    // 시안 E: 위 줄 뒤로·공유·⋮ · 가운데 큰 표지·머리말·이름 · 노래 추가·재생·셔플 · 아래 '이 목록에 어울리는 곡'
+    var shareB = gmIb('gm-pib', '공유', 'share', function () { plShare(p); });
+    back.remove();
+    body.appendChild(G.el('div', { 'class': 'gm-pbar' }, [back, G.el('span', { 'class': 'gh-sp' }), shareB, more]));
+    var addSongs = function () { gmSrch(true); G.setTimeout.call(W, function () { try { GM.input.focus(); gmSugShow(); } catch (e) { /* ignore */ } }, 120); };
+    var cv = plCover(p, 196); cv.classList.add('gm-pcv');
+    body.appendChild(G.el('div', { 'class': 'gm-phd' }, [cv, G.el('div', { 'class': 'gm-eb', text: '내 플레이리스트' }), G.el('h2', { text: p.name }),
+      G.el('p', { text: p.items.length + '곡' + (secs ? ' · ' + gmDur(secs) : '') + (p.upd ? ' · ' + gmAgo((Date.now() - p.upd) / 1000).replace('오늘', '오늘') + ' 수정' : '') })]));
+    body.appendChild(G.el('div', { 'class': 'gm-pacts' }, p.items.length ? [
+      gmIb('', '노래 추가', 'plus', addSongs),
+      gmPill('p gh-big sl', '재생', 'play', function () { var l = gmSelOr(p.items); gmSelEnd(); gmPlay(l, 0, false); }),
+      gmIb('sl', '셔플', 'shuffle', function () { var l = gmSelOr(p.items); gmSelEnd(); gmPlay(l, 0, 'all'); })] : [gmPill('p gh-big', '노래 찾아 담기', 'search', addSongs)]));
+    if (!p.items.length) return;
     var box = G.el('div', { 'class': 'pl-list' });
     p.items.forEach(function (x, i) {
       var row = gmRow(p.items, i, 0);
@@ -5856,6 +6007,27 @@
       box.appendChild(row);
     });
     body.appendChild(box);
+    plSuggest(body, p);
+  }
+  // 이 목록에 어울리는 곡: 마지막 곡의 유튜브 믹스에서 목록에 없는 곡 3개 (누르면 듣기, '담기' = 이 목록에 넣기)
+  function plSuggest(body, p) {
+    var seed = p.items[p.items.length - 1]; if (!seed) return;
+    var token = GM.token;
+    gmGet('plmix:' + seed.id, function () { return mpMixFetch(seed.id); }).then(function (l) {
+      if (token !== GM.token || GM.view !== 'pl' || GM.plId !== p.id) return;
+      var have = {}; p.items.forEach(function (x) { have[x.id] = 1; have[gmKey(x)] = 1; });
+      var pick = (l || []).filter(function (x) { return !have[x.id] && !have[gmKey(x)]; }).slice(0, 3);
+      if (!pick.length) return;
+      var card = G.el('div', { 'class': 'gm-sugg' }, [G.el('div', { 'class': 'gm-eb', text: '이 목록에 어울리는 곡' })]);
+      pick.forEach(function (x, i) {
+        var add = G.el('button', { type: 'button', text: '담기', 'aria-label': x.title + ' 담기' });
+        add.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); var n = plAdd(p.id, [x]); gmToast(n ? '‘' + p.name + '’에 담았어요' : '이미 있어요'); gmRerenderKeep(); }, true);
+        var row = G.el('div', { 'class': 'r', role: 'button' }, [G.el('img', { src: 'https://i.ytimg.com/vi/' + x.id + '/mqdefault.jpg', alt: '' }), G.el('div', {}, [koT(G.el('b'), x.title, x.artist), G.el('span', { text: x.artist })]), add]);
+        row.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('button')) return; e.preventDefault(); e.stopPropagation(); gmPlayOne(x); }, true);
+        card.appendChild(row);
+      });
+      body.appendChild(card);
+    }, function () { /* 못 받으면 칸 없음 */ });
   }
   function plDrag(e, row, from, list, pid) {
     var rows = [].slice.call(list.children), h = row.getBoundingClientRect().height || 68, y0 = e.touches[0].clientY, to = from, sy = GM.el.scrollTop;
@@ -5897,6 +6069,8 @@
       'html.glide-gm-open ytm-pivot-bar-item-renderer [aria-selected=true] c3-icon[icon-state-outline]{display:inline-flex!important}' +
       'html.glide-gm-open #glide-music-tab{font-weight:700}' +
       '#glide-music{position:fixed;left:0;right:0;z-index:2;overflow-y:auto;overscroll-behavior:contain;background:' + BG + ';color:' + T1 + ';font-family:' + F + '}' +
+      // 길게 누를 때 웹뷰가 글자를 선택하고(파란 막·손잡이) 자기 진동까지 내던 것 막음 (2026-12-01 사용자: "웹기반이라 글자도 선택됨"). 입력칸은 그대로
+      '#glide-music,#glide-np,.gm-sheet,.gm-scrim{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#glide-music input,.gm-sheet input,#glide-music textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}' +
       '#glide-music[hidden]{display:none}' +
       '.gm-top{position:sticky;top:0;z-index:2;background:' + BG + ';padding:10px 0 0}' +
       '.gm-brand{display:flex;align-items:center;gap:10px;padding:0 16px 8px}' +
@@ -5909,7 +6083,7 @@
       '.gm-tabs{display:flex;gap:4px;padding:0 10px;border-bottom:1px solid rgba(128,128,128,.18)}' +
       '.gm-tabs button{all:unset;padding:10px 10px 11px;font:600 15px/1 ' + F + ';color:' + T2 + ';cursor:pointer;border-bottom:3px solid transparent}' +
       '.gm-tabs button[aria-pressed=true]{color:' + T1 + ';border-bottom-color:' + T1 + '}' +
-      '.gm-seg{display:flex;gap:8px;padding:14px 16px 4px}' +
+      '.gm-seg{display:flex;gap:8px;padding:14px 16px 4px}.gm-seg:not(.gm-sort){overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}.gm-seg::-webkit-scrollbar{display:none}.gm-seg button{flex:none}.gm-empty{justify-content:center;padding:28px 16px!important}' +
       '.gm-seg button{all:unset;padding:7px 14px;border-radius:17px;background:' + CH + ';font:600 13px/1 ' + F + ';cursor:pointer}' +
       '.gm-seg button[aria-pressed=true]{background:' + T1 + ';color:' + BG + '}' +
       '.gm-seg.gm-sort{padding:2px 16px 6px}.gm-resort{animation:gmresort .22s cubic-bezier(.2,0,0,1) both}@keyframes gmresort{from{opacity:0;transform:translateY(6px)}}' +
@@ -5929,7 +6103,7 @@
       '.gm-top.srch .gm-brand b{display:none}.gm-top.srch .gm-sback{display:flex}.gm-top.srch .gm-brand{gap:4px;padding-left:6px}.gm-top.srch .gm-brand .gm-search{flex:1 1 auto;width:auto;padding:0 6px 0 12px;justify-content:flex-start;background:' + CH + ';cursor:text}.gm-top.srch .gm-brand .gm-search i{width:18px;height:18px;-webkit-mask-size:18px 18px;background-color:' + T2 + '}.gm-top.srch .gm-brand .gm-search input{position:static;width:auto;opacity:1;pointer-events:auto}.gm-top.srch .gm-sclr.on{display:flex}' +
       '.gm-top.srch .gm-tabs{display:none}' +
       // 검색 목록: 떠 있는 카드 대신 머리 줄 아래를 꽉 채운 목록
-      '.gm-top.srch .gm-sug{left:0!important;right:0!important;top:100%!important;width:auto!important;border-radius:0;box-shadow:none;background:' + BG + ';max-height:none;height:calc(100vh - 100%);padding:6px 0;animation:gmfade .12s both}.gm-top.srch .gm-sg-row{height:46px;padding-left:16px;font-size:15px}.gm-top.srch .gm-sg-hd{padding:8px 16px 4px}' +
+      '.gm-top.srch .gm-sug{left:0!important;right:0!important;top:100%!important;width:auto!important;border-radius:0;box-shadow:none;background:' + BG + ';max-height:none;height:calc(100vh - 100%);padding:6px 0 180px;box-sizing:border-box;animation:gmfade .12s both}.gm-top.srch .gm-sg-row{height:46px;padding-left:16px;font-size:15px}.gm-top.srch .gm-sg-hd{padding:8px 16px 4px}' +
       // 필터 알약·버튼: 작고 가볍게
       '.gm-seg{gap:6px!important;padding:12px 16px 2px!important}.gm-seg button{padding:6px 12px!important;font-size:12.5px!important;font-weight:600!important}' +
       '.gm-seg .gm-yrb{padding:5px 8px 5px 11px!important;gap:2px!important}.gm-seg .gm-yrb i{width:16px!important;height:16px!important;-webkit-mask-image:url("' + gmIcon('down') + '")!important;-webkit-mask-size:16px 16px!important}' +
@@ -5956,6 +6130,7 @@
       '.gm-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
       '.gm-cap{padding:12px 16px 0;font:400 12px/1.3 ' + F + ';color:' + T2 + '}.gm-cap + .gm-acts{padding-top:6px}' +
       '.gm-acts button{all:unset;display:flex;align-items:center;gap:6px;padding:9px 16px;border-radius:20px;font:700 14px/1 ' + F + ';cursor:pointer}' +
+      '.gm-acts.on .p,.gm-acts.on .s{background:' + AC + '!important;color:#fff!important}' +
       '.gm-acts .p{background:' + T1 + ';color:' + BG + '}.gm-acts .s{background:' + CH + ';color:' + T1 + '}' +
       '.gm-acts i{width:16px;height:16px;background-color:currentColor;-webkit-mask:center/16px 16px no-repeat}' +
       '.gm-row{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
@@ -5978,7 +6153,7 @@
       '.gm-load{padding:22px;text-align:center;font:400 13px/1 ' + F + ';color:' + T2 + '}' +
       '.gm-body>*{animation:gmin .26s cubic-bezier(.2,0,0,1) both}@keyframes gmin{from{opacity:0;transform:translateY(8px)}}' +
       '.gm-rank{display:flex;flex-direction:column;align-items:center;gap:3px}.gm-d{font:700 10px/1 ' + F + ';letter-spacing:-.2px}.gm-d.up{color:#ff4d5e}.gm-d.dn{color:#4d8bff}.gm-d.nw{color:' + AC + '}.gm-d.eq{color:' + T2 + ';opacity:.6}' +
-      '.gm-row,.gm-card,.gm-arts button,.gm-grid button,.gm-acts button{transition:transform .15s cubic-bezier(.2,0,0,1),background-color .15s}.gm-row:active,.gm-card:active,.gm-arts button:active,.gm-grid button:active,.gm-acts button:active{transform:scale(.97)}' +
+      '.gm-row,.gm-card,.gm-arts button,.gm-grid button,.gm-acts button{transition:transform .15s cubic-bezier(.2,0,0,1),background-color .15s}.gm-row.hold{transform:scale(.975);background:' + CH + ';transition:transform .3s cubic-bezier(.3,0,.2,1),background-color .12s}.gm-card:active,.gm-arts button:active,.gm-grid button:active,.gm-acts button:active{transform:scale(.97)}' +
       '.gm-scrim{position:fixed;inset:0;z-index:2147483640;background:rgba(0,0,0,.45);animation:gmfade .2s both}.gm-scrim.out{animation:gmfade .2s reverse both}@keyframes gmfade{from{opacity:0}}' +
       '.gm-sheet{position:fixed;left:0;right:0;bottom:0;z-index:2147483641;padding:0 0 calc(10px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:' + BG + ';color:' + T1 + ';font-family:' + F + ';box-shadow:0 -6px 24px rgba(0,0,0,.25);animation:gmup .26s cubic-bezier(.2,0,0,1) both;transition:transform .2s cubic-bezier(.2,0,0,1)}' +
       '.gm-sheet.out{animation:gmdown .2s cubic-bezier(.4,0,1,1) both}@keyframes gmup{from{transform:translateY(100%)}}@keyframes gmdown{to{transform:translateY(100%)}}' +
@@ -5992,6 +6167,53 @@
       '.gm-arts{display:flex;gap:14px;overflow-x:auto;padding:6px 16px 8px;scrollbar-width:none}.gm-arts::-webkit-scrollbar{display:none}' +
       '.gm-arts button{all:unset;flex:none;width:76px;text-align:center;cursor:pointer}.gm-arts img{width:76px;height:76px;border-radius:38px;object-fit:cover;background:' + CH + '}.gm-arts b{display:block;margin-top:6px;font:600 13px/1.2 ' + F + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm-arts span{font:400 11px/1 ' + F + ';color:' + T2 + '}' +
       '.gm-back{all:unset;display:flex;align-items:center;gap:4px;padding:12px 12px 0;font:600 14px/1 ' + F + ';cursor:pointer}.gm-back i{width:20px;height:20px;background-color:' + T1 + ';-webkit-mask:url("' + gmIcon('back') + '") center/20px 20px no-repeat}' +
+      // 시안 E 매거진 (2026-12-01): 머리말(밝은 화면 파랑·어두운 화면 시트론) · 큰 제목 · 표지 모자이크 · 둥근 ▶
+      '.gm-eb{font:700 11px/1.3 ' + F + ';letter-spacing:.14em;color:' + AC + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.glide-rec-dark .gm-eb{color:' + LIME + '}' +
+      '.gm-hero{padding:14px 20px 2px}.gh-top{display:flex;gap:16px;align-items:flex-end}.gh-tx{flex:1;min-width:0}' +
+      '.gh-tx h2{margin:8px 0 0;font:900 32px/1.1 ' + F + ';letter-spacing:-1.2px;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}@media (max-width:340px){.gh-tx h2{font-size:27px}.gh-mos{width:84px!important;height:84px!important}}' +
+      '.gh-mos{flex:none;width:96px;height:96px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;border-radius:14px;overflow:hidden;transform:rotate(4deg);box-shadow:0 12px 28px rgba(0,0,0,.35);background:' + CH + '}.gh-mos.one{grid-template-columns:1fr}.gh-mos img{width:100%;height:100%;object-fit:cover;display:block}' +
+      '.gh-row{display:flex;align-items:center;gap:8px;margin-top:16px;min-width:0}.gh-sp{flex:1}' +
+      '.gh-meta{min-width:0;padding:7px 10px;border-radius:8px;background:' + CH + ';font:500 12px/1.2 ' + F + ';color:' + T2 + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .15s,color .15s}.gh-row.on .gh-meta,.gm-hero:has(.gh-row.on) .gh-meta{background:' + AC + ';color:#fff}.gh-tx .gh-meta{display:inline-block;max-width:100%;box-sizing:border-box;margin-top:12px;vertical-align:top}.gh-row{margin-top:14px!important}' +
+      '.gh-b{all:unset;flex:none;box-sizing:border-box;width:44px;height:44px;border-radius:22px;border:1px solid rgba(128,128,128,.38);display:flex;align-items:center;justify-content:center;cursor:pointer;color:' + T1 + ';-webkit-tap-highlight-color:transparent;transition:transform .15s cubic-bezier(.2,0,0,1)}.gh-b:active{transform:scale(.92)}' +
+      '.gh-b i{width:18px;height:18px;background-color:currentColor;-webkit-mask:center/18px 18px no-repeat}' +
+      '.gh-b.gh-play{width:56px;height:56px;border-radius:28px;border:0;background:' + LIME + ';color:#0b0b0d;box-shadow:0 8px 22px rgba(166,190,40,.3)}.gh-b.gh-play i{width:22px;height:22px;-webkit-mask-size:22px 22px}.gh-row.on .gh-play{background:' + AC + ';color:#fff}' +
+      '.gh-pill{all:unset;flex:none;box-sizing:border-box;height:44px;padding:0 20px;border-radius:22px;display:flex;align-items:center;gap:8px;font:700 14px/1 ' + F + ';cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:transform .15s cubic-bezier(.2,0,0,1)}.gh-pill:active{transform:scale(.95)}' +
+      '.gh-pill i{width:16px;height:16px;background-color:currentColor;-webkit-mask:center/16px 16px no-repeat}.gh-pill.p{background:' + LIME + ';color:#0b0b0d}.gh-pill.o{border:1px solid rgba(128,128,128,.4);color:' + T1 + '}.gh-pill.s{height:36px;padding:0 14px;font-size:13px;background:' + CH + ';color:' + T1 + '}.gh-pill.gh-big{height:52px;padding:0 30px;font-size:15px;font-weight:900}' +
+      '.gm-seg.gm-ul{gap:22px!important;padding:16px 20px 0!important;border-bottom:1px solid rgba(128,128,128,.18);-webkit-mask-image:none}.gm-seg.gm-ul button{background:none!important;padding:0 0 10px!important;border-radius:0!important;color:' + T2 + '!important;font:500 14px/1 ' + F + '!important}.gm-seg.gm-ul button[aria-pressed=true]{color:' + T1 + '!important;font-weight:700!important;box-shadow:inset 0 -2px 0 ' + T1 + '}' +
+      '.gm-feat{all:unset;display:block;position:relative;box-sizing:border-box;width:calc(100% - 40px);margin:16px 20px 6px;height:120px;border-radius:14px;overflow:hidden;cursor:pointer;background:#222;-webkit-tap-highlight-color:transparent;transition:transform .15s}.gm-feat:active{transform:scale(.98)}' +
+      '.gm-feat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gm-feat::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.15) 80%)}' +
+      '.gm-feat>div{position:absolute;left:16px;right:74px;bottom:14px;z-index:1;color:#fff}.gm-feat .gm-eb{color:' + LIME + '!important}.gm-feat b{display:block;margin-top:4px;font:900 19px/1.2 ' + F + ';letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm-feat span{display:block;font:400 12px/1.3 ' + F + ';color:#e8e8ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '.gm-feat>i{position:absolute;right:14px;bottom:14px;z-index:1;width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.92)}.gm-feat>i::before{content:"";position:absolute;inset:0;background:#0b0b0d;-webkit-mask:url("' + gmIcon('play') + '") center/18px 18px no-repeat}' +
+      '.gm-sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:22px 20px 4px}.gm-sec h3{margin:0;font:900 20px/1.2 ' + F + ';letter-spacing:-.6px}.gm-sec button{all:unset;padding:10px 0 10px 12px;font:700 13px/1 ' + F + ';color:' + AC + ';cursor:pointer}html.glide-rec-dark .gm-sec button{color:' + LIME + '}' +
+      '.gm-ah{position:relative;height:300px;overflow:hidden;background:' + CH + '}.gm-ah>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}.gm-ah::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,0) 30%,' + BG + ' 100%)}' +
+      '.gm-hb{all:unset;position:absolute;left:10px;top:10px;z-index:2;width:40px;height:40px;border-radius:20px;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;cursor:pointer}.gm-hb i{width:22px;height:22px;background:#fff;-webkit-mask:url("' + gmIcon('back') + '") center/22px 22px no-repeat}' +
+      '.gm-ahx{position:absolute;left:20px;right:20px;bottom:14px;z-index:1}.gm-ahx h2{margin:6px 0 0;font:900 40px/1.05 ' + F + ';letter-spacing:-1.5px;word-break:keep-all;overflow-wrap:anywhere}.gm-ahx p{margin:6px 0 0;font:400 13px/1.3 ' + F + ';color:' + T2 + '}' +
+      '.gm-aacts{display:flex;align-items:center;gap:10px;padding:6px 20px 0}' +
+      '.gm-pacts.on .sl,.gm-aacts.on .sl{background:' + AC + '!important;color:#fff!important}' +
+      '.gm-rel{all:unset;box-sizing:border-box;display:flex;gap:14px;align-items:center;width:calc(100% - 40px);margin:6px 20px 4px;padding:12px;border-radius:14px;background:' + CH + ';cursor:pointer}.gm-rel img{flex:none;width:72px;height:72px;border-radius:8px;object-fit:cover}.gm-rel div{min-width:0}.gm-rel b{display:block;margin-top:4px;font:700 16px/1.3 ' + F + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm-rel span{display:block;font:400 12px/1.3 ' + F + ';color:' + T2 + '}' +
+      '.gm-pbar{display:flex;align-items:center;padding-right:6px}.gm-pbar .gm-back{padding-top:0;min-height:44px}.gm-pbar .gh-b{border:0}.gm-pbar .pl-more{align-self:center}' +
+      '.gm-phd{display:flex;flex-direction:column;align-items:center;text-align:center;padding:2px 20px 0}.gm-phd .gm-pcv{border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.4);max-width:60vw;max-height:60vw}.gm-phd .gm-eb{margin-top:20px}' +
+      '.gm-phd h2{margin:6px 0 0;font:900 26px/1.2 ' + F + ';letter-spacing:-.8px;word-break:keep-all;overflow-wrap:anywhere}.gm-phd p{margin:6px 0 0;font:400 13px/1.3 ' + F + ';color:' + T2 + '}' +
+      '.gm-pacts{display:flex;justify-content:center;align-items:center;gap:12px;padding:16px 20px 8px}' +
+      '.gm-sugg{margin:14px 20px 6px;padding:14px 16px 6px;border-radius:14px;background:' + CH + '}.gm-sugg .gm-eb{color:' + T2 + '!important}.gm-sugg .r{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}.gm-sugg img{flex:none;width:40px;height:40px;border-radius:6px;object-fit:cover}.gm-sugg .r>div{flex:1;min-width:0}' +
+      '.gm-sugg b{display:block;font:700 14px/1.3 ' + F + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm-sugg span{display:block;font:400 12px/1.3 ' + F + ';color:' + T2 + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm-sugg button{all:unset;flex:none;height:34px;padding:0 14px;border-radius:17px;background:rgba(128,128,128,.22);font:700 13px/34px ' + F + ';cursor:pointer}' +
+      '.gm-msheet .gm-mhd{display:flex;align-items:center;gap:14px;padding:4px 20px 0}.gm-mhd img{flex:none;width:76px;height:76px;border-radius:10px;object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,.3)}.gm-mhd .tx{flex:1;min-width:0}' +
+      '.gm-mhd b{display:block;margin-top:4px;font:900 19px/1.25 ' + F + ';letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm-mhd span{display:block;margin-top:2px;font:400 13px/1.3 ' + F + ';color:' + T2 + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '.gm-mhd .lk{all:unset;flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:22px}.gm-mhd .lk i{width:22px;height:22px;background-color:' + T1 + ';-webkit-mask:url("' + gmIcon('heart') + '") center/22px 22px no-repeat}.gm-mhd .lk.on i{background-color:#ff4f7b;-webkit-mask-image:url("' + gmIcon('heartf') + '")}' +
+      '.gm-mt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:18px 20px 8px}.gm-mt button{all:unset;box-sizing:border-box;height:70px;border-radius:14px;background:' + CH + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 12.5px/1 ' + F + ';cursor:pointer;color:' + T1 + ';transition:transform .15s}.gm-mt button:active{transform:scale(.95)}' +
+      '.gm-mt button.p{background:' + LIME + ';color:#0b0b0d}.gm-mt i{width:20px;height:20px;background-color:currentColor;-webkit-mask:center/20px 20px no-repeat}' +
+      '.gm-ebp{padding:16px 20px 10px;color:' + T2 + '!important}' +
+      '.gm-srow{display:flex;align-items:center;gap:8px;padding:20px 20px 6px}.gm-srow>b{font:900 18px/1.2 ' + F + ';letter-spacing:-.4px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}' +
+      '.gm-sortb{all:unset;flex:none;height:36px;padding:0 6px 0 10px;display:flex;align-items:center;gap:2px;font:500 13px/1 ' + F + ';color:' + T2 + ';cursor:pointer}.gm-sortb i{width:16px;height:16px;background-color:currentColor;-webkit-mask:url("' + gmIcon('down') + '") center/16px 16px no-repeat}' +
+      '.gm-kd{display:inline-block;margin-right:5px;padding:1px 5px;border-radius:4px;background:' + CH + ';font:700 10.5px/1.4 ' + F + ';color:' + T2 + ';font-style:normal;vertical-align:1px}' +
+      '.gm-corr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 20px 0;padding:10px 14px;border-radius:12px;background:' + CH + ';font:500 13px/1.35 ' + F + '}.gm-corr span{flex:1;min-width:0}.gm-corr button{all:unset;padding:6px 0;font:700 13px/1 ' + F + ';color:' + AC + ';cursor:pointer}html.glide-rec-dark .gm-corr button{color:' + LIME + '}' +
+      '.gm-gcard{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:16px 20px 0;padding:16px;border-radius:14px;background:' + CH + ';cursor:pointer}.gm-gcard>div{flex:1;min-width:0}.gm-gcard b{display:block;margin-top:4px;font:900 22px/1.2 ' + F + ';letter-spacing:-.6px}.gm-gcard>i{width:22px;height:22px;background-color:' + T2 + ';-webkit-mask:url("' + gmIcon('back') + '") center/22px 22px no-repeat;transform:rotate(180deg)}' +
+      '.gm-sg-song,.gm-sg-art{height:56px!important;gap:12px!important}.gm-sg-song img,.gm-sg-art img,.gm-sg-av{flex:none;width:40px;height:40px;object-fit:cover;border-radius:6px;background:' + CH + '}.gm-sg-art img,.gm-sg-av{border-radius:20px}.gm-sg-song>div,.gm-sg-art>div{flex:1;min-width:0}.gm-sg-song b,.gm-sg-art b{display:block;font:600 14px/1.3 ' + F + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm-sg-song span,.gm-sg-art span{display:block;font:400 12px/1.3 ' + F + ';color:' + T2 + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm-sg-rk{flex:none;width:16px;font:800 14px/1 ' + F + ';font-style:normal;text-align:center;color:' + T1 + '}.gm-sg-none{padding:16px 14px;font:400 13px/1.4 ' + F + ';color:' + T2 + '}.gm-sg-chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 12px 10px}.gm-sg-chips button{all:unset;box-sizing:border-box;height:34px;padding:0 14px;border-radius:17px;background:' + CH + ';font:600 13px/34px ' + F + ';color:' + T1 + ';cursor:pointer;white-space:nowrap}.gm-sg-chips button:active{transform:scale(.95)}.gm-sg-gen button{display:inline-flex;align-items:center;gap:7px}.gm-sg-gen i{width:8px;height:8px;border-radius:4px;background:var(--gc);box-shadow:0 0 0 1px rgba(128,128,128,.55)}.gm-top.srch .gm-sug .gm-sg-hd{padding-top:14px}' +
+      '.gm-mi.on span{font-weight:800}.gm-srow .gh-pill.on{background:' + AC + ';color:#fff}' +
+      '.gm-acard{position:relative;display:block;box-sizing:border-box;margin:0 20px;height:176px;border-radius:18px;overflow:hidden;background:#2a2320;animation:gmfade .2s both}.gm-acard .bg{position:absolute;left:-30px;top:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(22px) saturate(1.3) brightness(.85)}.gm-acard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 25%,rgba(0,0,0,.72))}' +
+      '.gm-acard .av{position:absolute;left:16px;top:16px;z-index:1;width:72px;height:72px;border-radius:36px;border:3px solid rgba(255,255,255,.85);box-sizing:border-box;object-fit:cover;background:#1b1b1f}' +
+      '.gm-acard .tx{position:absolute;left:16px;right:84px;bottom:14px;z-index:1;color:#fff;pointer-events:none}.gm-acard .tx b{display:block;font:900 26px/1.15 ' + F + ';letter-spacing:-.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm-acard .tx span{display:block;margin-top:2px;font:400 12.5px/1.3 ' + F + ';color:#e6e6ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '.gm-acgo{all:unset;position:absolute;inset:0;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent}.gm-acgo:active{background:rgba(255,255,255,.06)}.gm-acard .gh-play{position:absolute;right:14px;bottom:14px;z-index:3;width:52px;height:52px}' +
       '.gm-ahead{display:flex;align-items:center;gap:16px;padding:16px 16px 4px}.gm-ahead img{width:84px;height:84px;border-radius:42px;object-fit:cover;background:' + CH + ';box-shadow:0 6px 20px rgba(0,0,0,.25)}.gm-ahead h2{margin:0;font:800 24px/1.2 ' + F + '}.gm-ahead p{margin:4px 0 0;font:400 12px/1 ' + F + ';color:' + T2 + '}' +
       '.gm-seg .gm-yrb{all:unset;margin-left:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:17px;border:1px solid rgba(128,128,128,.35);font:600 13px/1 ' + F + ';cursor:pointer}.gm-seg .gm-yrb.on{border-color:' + AC + ';color:' + AC + '}' +
       '.gm-yrb i{width:15px;height:15px;background-color:currentColor;-webkit-mask:url("' + gmIcon('tune') + '") center/15px 15px no-repeat}' +
@@ -6017,13 +6239,14 @@
       '#glide-music .gm-row.sel{background:rgba(59,91,255,.16)}' +
       '#glide-music.gm-selmode .gm-row>button:last-child i{width:22px;height:22px;border-radius:11px;box-sizing:border-box;border:2px solid ' + T2 + ';background:transparent;-webkit-mask:none;opacity:.7}' +
       '#glide-music.gm-selmode .gm-row.sel>button:last-child i{border:0;opacity:1;background:' + AC + ' url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M9.5 16.2 5.8 12.5l-1.4 1.4 5.1 5.1L20 8.5l-1.4-1.4z%22 fill=%22%23fff%22/%3E%3C/svg%3E") center/16px 16px no-repeat}' +
-      '#glide-music.gm-selmode .gm-row:active{transform:none}' +
-      '.gm-selbar{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:10px;background:' + BG + ';border-bottom:1px solid rgba(128,128,128,.18);animation:gmsel .18s cubic-bezier(.2,0,0,1) both}.gm-selbar.out{animation:gmsel .16s reverse both}@keyframes gmsel{from{opacity:0;transform:translateY(-6px)}}' +
+      '#glide-music.gm-selmode .gm-row:active,#glide-music.gm-selmode .gm-row.hold{transform:none}' +
+      '#glide-music .gm-row.sel>button:last-child i{transition:transform .18s cubic-bezier(.2,0,0,1.6)}#glide-music .gm-row.pop>button:last-child i{transform:scale(.6)}' +
+      '.gm-selbar{position:absolute;left:0;right:0;top:0;min-height:100%;box-sizing:border-box;padding:8px 0 12px;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:10px;background:' + BG + ';border-bottom:1px solid rgba(128,128,128,.18);animation:gmsel .18s cubic-bezier(.2,0,0,1) both}.gm-selbar.out{animation:gmsel .16s reverse both}@keyframes gmsel{from{opacity:0;transform:translateY(-6px)}}' +
       '.gm-sh1{display:flex;align-items:center;gap:6px;padding:0 12px 0 6px}.gm-sh1 b{flex:1;font:800 18px/1 ' + F + '}' +
       '.gm-sx{all:unset;width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}.gm-sx i{width:22px;height:22px;background-color:' + T1 + ';-webkit-mask:url("' + gmIcon('close') + '") center/22px 22px no-repeat}' +
       '.gm-sall{all:unset;padding:8px 10px;font:700 14px/1 ' + F + ';color:' + AC + ';cursor:pointer}' +
-      '.gm-sacts{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none}.gm-sacts::-webkit-scrollbar{display:none}' +
-      '.gm-sa{all:unset;flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:20px;background:' + CH + ';color:' + T1 + ';font:700 13px/1 ' + F + ';cursor:pointer;transition:transform .15s}.gm-sa:active{transform:scale(.95)}' +
+      '.gm-sacts{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x;padding:0 16px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 20px),transparent)}.gm-sacts::-webkit-scrollbar{display:none}.gm-sacts::after{content:"";flex:none;width:8px}' +
+      '.gm-sa{all:unset;flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:20px;background:' + CH + ';color:' + T1 + ';font:700 13px/1 ' + F + ';cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .12s}.gm-sa:active{filter:brightness(.88)}' +
       '.gm-sa i{width:16px;height:16px;background-color:currentColor;-webkit-mask:center/16px 16px no-repeat}.gm-sa.p{background:' + AC + ';color:#fff}.gm-sa.red{color:#ff5a5f}' +
       '#glide-np{position:fixed;left:8px;right:8px;z-index:3;display:flex;align-items:center;gap:4px;height:60px;padding:0 6px 0 8px;border-radius:14px;background:linear-gradient(' + CH + ',' + CH + '),' + BG + ';color:' + T1 + ';box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 1px rgba(128,128,128,.14);overflow:hidden;font-family:' + F + ';cursor:pointer;-webkit-tap-highlight-color:transparent;will-change:transform}' +
       '#glide-np.np-in{animation:npin .32s cubic-bezier(.05,.7,.1,1) both}@keyframes npin{from{transform:translate3d(0,22px,0) scale(.97);opacity:0}}' +
@@ -6085,10 +6308,12 @@
   var GM_SH = 'glide:gmSearchHist';
   function gmDoSearch(q) {
     q = String(q || '').trim(); if (!q) return;
+    var from = '';
+    if (gmIsCho(q)) { var cm = gmChoMatch(q)[0]; if (cm) { from = q; q = cm.t; } }
     var h = (gmLsGet(GM_SH) || []).filter(function (x) { return x !== q; }); h.unshift(q); gmLsSet(GM_SH, h.slice(0, 20));
     gmSugClose();
     if (GM.input) { GM.input.value = q; GM.input.blur(); }
-    gmPush(); GM.q = q; GM.view = 'search'; gmSrch(true); gmRender(); if (GM.el) GM.el.scrollTop = 0;
+    gmPush(); GM.q = q; GM.qFrom = from; GM.qExact = false; GM.view = 'search'; gmSrch(true); gmRender(); if (GM.el) GM.el.scrollTop = 0;
   }
   // 검색 모드 (머리 줄 전체가 검색창). 검색 결과 화면에서도 켜 둠(검색어 보임). 끄면 탭·제목으로
   function gmSrchOn() { return !!(GM.top && GM.top.classList.contains('srch')); }
@@ -6105,26 +6330,100 @@
     gmSrch(false);
   }
   function gmSugClose() { if (GM.sug) { GM.sug.remove(); GM.sug = null; lastGeom = ''; reportGeom(); } clearTimeout(GM.sugT); }
+  // ---- 검색칸 아래 목록 (2026-12-01 검색 개선 5~7) ----
+  //  빈칸(검색 모드): 최근 검색어 · 많이 찾는 가수(멜론 TOP100 가수) · 지금 많이 듣는 노래 5곡(누르면 듣기) · 장르·무드 (멜론·유튜브 뮤직 검색 첫 화면처럼)
+  //  치는 중: 맨 위에 바로 가는 결과 — 가수(공식 아티스트 채널 사진) · 내 음악·차트에 있는 곡 — 그 아래 연관 검색어(노래와 상관없는 '근황'·'리액션'·'인테리어' 같은 것은 숨김)
+  //  초성만(ㄴㅈㅅ): 가수·곡 이름의 초성으로 찾음 (연관 검색어 주소는 초성을 영문 자판 글자로 바꿔 버림)
+  var GM_CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  function gmCho(t) { return String(t || '').toLowerCase().split('').map(function (c) { var k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? GM_CHO[Math.floor(k / 588)] : /[ㄱ-ㅎ0-9a-z]/.test(c) ? c : ''; }).join(''); }
+  function gmIsCho(q) { var t = String(q || '').replace(/\s+/g, ''); return t.length >= 2 && /^[ㄱ-ㅎ]+$/.test(t); }
+  // 초성으로 찾을 이름이 처음부터 없으면 못 찾으므로 많이 찾는 가수 이름을 조금 넣어 둠 (나머지는 차트·내 음악에서)
+  var GM_POP_ART = ['아이유', '뉴진스', '아이브', '에스파', '르세라핌', '블랙핑크', '방탄소년단', '세븐틴', '스트레이 키즈', '트와이스', '레드벨벳', '빅뱅', '지드래곤', '태연', '임영웅', '성시경', '박효신', '아이들', '있지', '엔믹스', '투어스', '라이즈', '데이식스', '잔나비', '악뮤', '볼빨간사춘기', '폴킴', '이무진', '김광석', '이문세', '백예린', '헤이즈', '크러쉬', '지코', '화사', '마마무', '오마이걸', '소녀시대', '샤이니', '엑소', '비투비', '에이티즈', '키스오브라이프', '베이비몬스터', '일릿', '로제', '제니', '리사', '지수', '정국', '지민', '장범준', '윤하', '이찬원', '영탁', '송가인', '멜로망스', '에일리', '다비치', '거미', '백지영', '김범수', '나얼', '이승철', '조용필', '아이콘', '위너', '엔하이픈', '투모로우바이투게더', '더보이즈', '플레이브', '하이키', '우디', '케이시', '정승환', '이승기', '십센치', '혁오', '검정치마'];
+  // 이 폰에서 아는 곡들: 차트(받아 둔 것) · 좋아요 · 최근 들은 곡 · 플레이리스트 · 들은 기록
+  var GM_KNOWN = { at: 0, songs: null, arts: null };
+  function gmKnownSongs() {
+    if (GM_KNOWN.songs && Date.now() - GM_KNOWN.at < 5000) return GM_KNOWN.songs;
+    var out = [], seen = {}, add = function (l) { (l || []).forEach(function (x) { if (x && x.id && !seen[x.id]) { seen[x.id] = 1; out.push(x); } }); };
+    try { add(gmRecentList()); } catch (e) { /* ignore */ }
+    try { plAll().forEach(function (p) { add(p.items); }); } catch (e) { /* ignore */ }
+    try { if (GM.cache.liked && GM.cache.liked.v) add(GM.cache.liked.v); } catch (e) { /* ignore */ }
+    for (var k in GM.cache) if (/^chart:/.test(k) && GM.cache[k].v) add(GM.cache[k].v);
+    try { add(gmStats().top); } catch (e) { /* ignore */ }
+    GM_KNOWN.songs = out; GM_KNOWN.arts = null; GM_KNOWN.at = Date.now();
+    return out;
+  }
+  function gmArtName(a) { return String(a || '').replace(/\s*-\s*(Topic|주제)$/i, '').replace(/\s*[\[(].*?[\])]\s*/g, ' ').replace(/\s+(official|vevo)$/i, '').trim(); }
+  function gmKnownArtists() {
+    var ks = gmKnownSongs(); if (GM_KNOWN.arts) return GM_KNOWN.arts;
+    var cnt = {}, name = {};
+    gmKnownSongs().forEach(function (x) { gmArtName(x.artist).split(/\s*[,&]\s*|\s+x\s+/i).forEach(function (a) { var n = gmNorm(a); if (n.length >= 2) { cnt[n] = (cnt[n] || 0) + 1; name[n] = name[n] || a; } }); var m = /\(([^()]{2,20})\)/.exec(String(x.artist || '')); if (m) { var n2 = gmNorm(m[1]); if (n2.length >= 2) { cnt[n2] = (cnt[n2] || 0) + 1; name[n2] = name[n2] || m[1]; } } });
+    GM_POP_ART.forEach(function (a) { var n = gmNorm(a); cnt[n] = (cnt[n] || 0) + 0.5; name[n] = name[n] || a; });
+    GM_KNOWN.arts = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).map(function (n) { return name[n]; });
+    void ks; return GM_KNOWN.arts;
+  }
+  // 초성 맞추기: 가수 이름·곡 제목 (앞부분이 맞는 것 먼저)
+  function gmChoMatch(q) {
+    var c = String(q).replace(/\s+/g, ''), out = [], seen = {};
+    var push = function (t, kind, it) { var k = gmNorm(t); if (!k || seen[k]) return; var ch = gmCho(t); var i = ch.indexOf(c); if (i < 0) return; seen[k] = 1; out.push({ t: t, kind: kind, it: it, pre: i === 0 ? 0 : 1 }); };
+    gmKnownArtists().forEach(function (a) { push(a, 'artist'); });
+    gmKnownSongs().forEach(function (x) { push(String(x.title || '').replace(/\s*[\[(].*?[\])]\s*/g, ' ').trim(), 'song', x); });
+    return out.sort(function (a, b) { return a.pre - b.pre || (a.kind === 'artist' ? 0 : 1) - (b.kind === 'artist' ? 0 : 1); }).slice(0, 8);
+  }
+  // 바로 가는 결과(치는 중): 아는 가수 이름이 그 글자로 시작 + 아는 곡 제목·가수에 그 글자 (최대 곡 3)
+  function gmDirect(q) {
+    var n = gmNorm(q); if (n.length < 2) return { artist: '', songs: [] };
+    var artist = gmKnownArtists().filter(function (a) { return gmNorm(a).indexOf(n) === 0; })[0] || '';
+    var songs = gmKnownSongs().filter(function (x) { return gmNorm(x.title).indexOf(n) >= 0 || gmNorm(x.artist).indexOf(n) === 0; }).slice(0, 3);
+    return { artist: artist, songs: songs };
+  }
+  // 노래와 상관없는 연관 검색어 숨김
+  var GM_SUG_OFF = /근황|반응|드라마(?!\s?ost)|복귀|논란|사건|소송|열애|이혼|인테리어|부동산|청약|매매|시세|전세|월세|관리비|드라마\s?(줄거리|결말|다시보기)|reaction|리액션|asmr|vlog|브이로그|먹방|\blol\b|직캠|fancam|예능|뉴스|news|인터뷰|interview|광고|cf\b|메이크업|makeup|패션|outfit|코디|공항|사복|움짤|짤|meme|밈|shorts|쇼츠|틱톡|tiktok|챌린지|challenge|프로필|나이|mbti|인스타|instagram|위버스|weverse/i;
   function gmSugShow() {
     var input = GM.input; if (!input || !GM.open) return;
     var q = input.value.trim();
     clearTimeout(GM.sugT);
-    if (!q) { gmSugDraw((gmLsGet(GM_SH) || []).slice(0, 6), true); return; }
+    if (!q) { gmSugEmpty(); return; }
+    if (gmIsCho(q)) { gmSugRender({ cho: gmChoMatch(q) }); return; }
+    var direct = gmDirect(q);
+    gmSugRender({ direct: direct, items: (gmLsGet(GM_SH) || []).filter(function (x) { return x.indexOf(q) === 0 && x !== q; }).slice(0, 2), nRecent: 9 });
     GM.sugT = G.setTimeout.call(W, function () {
       var want = q;
       fetch('https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&hl=ko&q=' + encodeURIComponent(want), { credentials: 'omit' })
         .then(function (r) { return r.json(); }).then(function (j) {
           if (!GM.input || GM.input.value.trim() !== want || document.activeElement !== GM.input) return;
-          var list = (j && j[1] || []).filter(function (x) { return typeof x === 'string' && x !== want; }).slice(0, 6);
+          var list = (j && j[1] || []).filter(function (x) { return typeof x === 'string' && x !== want && !GM_SUG_OFF.test(x); }).slice(0, 6);
           // 최근 검색어 중 지금 글자로 시작하는 것을 맨 위에
-          var rec = (gmLsGet(GM_SH) || []).filter(function (x) { return x.indexOf(want) === 0 && list.indexOf(x) === -1; }).slice(0, 2);
-          gmSugDraw(rec.concat(list).slice(0, 6), false, rec.length);
+          var rec = (gmLsGet(GM_SH) || []).filter(function (x) { return x.indexOf(want) === 0 && x !== want && list.indexOf(x) === -1; }).slice(0, 2);
+          gmSugRender({ direct: direct, items: rec.concat(list).slice(0, 6), nRecent: rec.length });
         }).catch(function () {});
-    }, 120);
+      // 가수 사진: 채널 검색(로그인 없이, 같은 글자는 다시 안 받음)으로 공식 아티스트면 맨 위 가수 줄에 사진
+      if (gmNorm(want).length >= 2) G.setTimeout.call(W, function () { if (!GM.input || GM.input.value.trim() !== want) return; gmGet('ai:' + want, function () { return gmArtistRaw(want); }).then(function (chs) {
+        if (!GM.input || GM.input.value.trim() !== want) return;
+        var inf = gmArtistPick(want, chs, {}); if (!inf) return;
+        GM.sugArt = { q: want, inf: inf };
+        if (GM.sug) { var row = GM.sug.querySelector('.gm-sg-art'); var nr = gmSugArtistRow(inf.name, inf); if (row) row.replaceWith(nr); else GM.sug.insertBefore(nr, GM.sug.firstChild); }
+      }, function () { /* 사진 없이 */ }); }, 260);
+    }, 160);
   }
-  function gmSugDraw(items, recent, nRecent) {
+  // 빈칸: 최근 검색어 → 많이 찾는 가수 → 지금 많이 듣는 노래 → 장르·무드
+  function gmSugEmpty() {
+    var rec = (gmLsGet(GM_SH) || []).slice(0, 6);
+    if (!gmSrchOn()) { if (rec.length) gmSugRender({ items: rec, recent: true }); else gmSugClose(); return; }
+    var ch = GM_CHARTS[0], c = GM.cache['chart:' + ch.id];
+    gmSugRender({ items: rec, recent: true, chart: c && c.v || null, chName: ch.name, genres: true });
+    if (!(c && c.v)) gmGet('chart:' + ch.id, function () { return gmChartList(ch); }).then(function (l) { if (GM.input && !GM.input.value.trim() && GM.sug && gmSrchOn()) gmSugRender({ items: (gmLsGet(GM_SH) || []).slice(0, 6), recent: true, chart: l, chName: ch.name, genres: true }); }, function () { /* 차트 없이 */ });
+  }
+  function gmSugArtistRow(name, inf) {
+    var img = inf && inf.img ? G.el('img', { src: inf.img, alt: '' }) : G.el('i', { 'class': 'gm-sg-av' });
+    var row = G.el('div', { 'class': 'gm-sg-row gm-sg-art', role: 'option' }, [img, G.el('div', {}, [G.el('b', { text: name }), G.el('span', { text: inf ? '가수 · 공식 아티스트' : '가수' })])]);
+    row.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); gmSugClose(); if (GM.input) GM.input.blur(); if (inf) GM.ainfo = inf; var h = (gmLsGet(GM_SH) || []).filter(function (x) { return x !== name; }); h.unshift(name); gmLsSet(GM_SH, h.slice(0, 20)); gmSrch(false); gmArtist(name); }, true);
+    return row;
+  }
+  function gmSugRender(o) {
     if (!GM.top) return;
-    if (!items.length) { gmSugClose(); return; }
+    var items = o.items || [];
+    var has = items.length || (o.cho && o.cho.length) || (o.direct && (o.direct.artist || o.direct.songs.length)) || o.genres;
+    if (!has) { gmSugClose(); return; }
     var box = GM.sug;
     if (!box) {
       box = GM.sug = G.el('div', { 'class': 'gm-sug', role: 'listbox' });
@@ -6139,15 +6438,39 @@
       var lab = GM.input.closest('.gm-search'), tr = GM.top.getBoundingClientRect(), lr = lab.getBoundingClientRect();
       box.style.left = Math.round(lr.left - tr.left) + 'px'; box.style.right = Math.round(tr.right - lr.right) + 'px'; box.style.top = Math.round(lr.bottom - tr.top + 6) + 'px';
     } catch (e) { /* ignore */ }
-    if (recent) {
+    var hd = function (t, btn) { return G.el('div', { 'class': 'gm-sg-hd' }, [G.el('span', { text: t }), btn || null]); };
+    var songRow = function (x, list, i) {
+      var row = G.el('div', { 'class': 'gm-sg-row gm-sg-song', role: 'option' }, [G.el('img', { src: 'https://i.ytimg.com/vi/' + x.id + '/mqdefault.jpg', alt: '' }), G.el('div', {}, [koT(G.el('b'), x.title, x.artist), G.el('span', { text: '노래 · ' + (x.artist || '') })])]);
+      row.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); gmSugClose(); if (GM.input) GM.input.blur(); if (list) gmPlay(list, i, false); else gmPlayOne(x); }, true);
+      return row;
+    };
+    // 초성
+    if (o.cho) {
+      if (!o.cho.length) box.appendChild(G.el('div', { 'class': 'gm-sg-none', text: '초성에 맞는 가수·노래가 없어요' }));
+      o.cho.forEach(function (m) {
+        if (m.kind === 'song' && m.it) { box.appendChild(songRow(m.it)); return; }
+        var row = G.el('div', { 'class': 'gm-sg-row', role: 'option' }, [G.el('i', { 'class': 'gm-sg-ic' }), G.el('span', { text: m.t })]);
+        row.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); gmDoSearch(m.t); }, true);
+        box.appendChild(row);
+      });
+      return;
+    }
+    // 바로 가는 결과
+    if (o.direct) {
+      var sa = GM.sugArt && GM.input && GM.sugArt.q === GM.input.value.trim() ? GM.sugArt.inf : null;
+      if (sa) box.appendChild(gmSugArtistRow(sa.name, sa));
+      else if (o.direct.artist) box.appendChild(gmSugArtistRow(o.direct.artist, null));
+      o.direct.songs.forEach(function (x) { box.appendChild(songRow(x)); });
+    }
+    if (o.recent && items.length) {
       var clr = G.el('button', { type: 'button', text: '전체 삭제' });
-      clr.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); gmLsSet(GM_SH, []); gmSugClose(); }, true);
-      box.appendChild(G.el('div', { 'class': 'gm-sg-hd' }, [G.el('span', { text: '최근 검색어' }), clr]));
+      clr.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); gmLsSet(GM_SH, []); gmSugShow(); }, true);
+      box.appendChild(hd('최근 검색어', clr));
     }
     items.forEach(function (t, i) {
-      var isRecent = recent || i < (nRecent || 0);
+      var isRecent = o.recent || i < (o.nRecent || 0);
       var row = G.el('div', { 'class': 'gm-sg-row' + (isRecent ? ' r' : ''), role: 'option' }, [G.el('i', { 'class': 'gm-sg-ic' }), G.el('span', { text: t })]);
-      row.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); gmDoSearch(t); }, true);
+      row.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.gm-sg-x,.gm-sg-fill')) return; e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); gmDoSearch(t); }, true);
       var side = isRecent
         ? G.el('button', { type: 'button', 'class': 'gm-sg-x', 'aria-label': '최근 검색어 지우기' })
         : G.el('button', { type: 'button', 'class': 'gm-sg-fill', 'aria-label': '검색창에 넣기' });
@@ -6159,7 +6482,29 @@
       row.appendChild(side);
       box.appendChild(row);
     });
+    // 빈칸 화면: 많이 찾는 가수 · 지금 많이 듣는 노래 · 장르·무드
+    if (o.chart && o.chart.length) {
+      var arts = [], seenA = {};
+      o.chart.slice(0, 40).forEach(function (x) { var a = gmArtName(x.artist); var n = gmNorm(a); if (n && !seenA[n] && arts.length < 8) { seenA[n] = 1; arts.push(a); } });
+      box.appendChild(hd('많이 찾는 가수'));
+      var chips = G.el('div', { 'class': 'gm-sg-chips' });
+      arts.forEach(function (a) { var b = G.el('button', { type: 'button', text: a }); b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); gmDoSearch(a); }, true); chips.appendChild(b); });
+      box.appendChild(chips);
+      box.appendChild(hd('지금 많이 듣는 노래 · ' + (o.chName || '')));
+      o.chart.slice(0, 5).forEach(function (x, i) { var row = songRow(x, o.chart, i); row.insertBefore(G.el('em', { 'class': 'gm-sg-rk', text: String(i + 1) }), row.firstChild); box.appendChild(row); });
+    }
+    if (o.genres) {
+      box.appendChild(hd('장르·무드'));
+      var grid = G.el('div', { 'class': 'gm-sg-chips gm-sg-gen' });
+      GM_GENRES.map(function (g) { return { n: g[0], c: g[1], q: '' }; }).concat(gmMoods().map(function (m) { return { n: m[0], c: m[1], q: m[2] }; })).forEach(function (g) {
+        var b = G.el('button', { type: 'button', style: '--gc:' + g.c }, [G.el('i'), g.n]);
+        b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); gmSugClose(); if (GM.input) GM.input.blur(); gmSrch(false); gmPush(); GM.view = 'genre'; GM.genre = g.n; GM.genreQ = g.q; gmRender(); GM.el.scrollTop = 0; }, true);
+        grid.appendChild(b);
+      });
+      box.appendChild(grid);
+    }
   }
+  function gmSugDraw(items, recent, nRecent) { gmSugRender({ items: items, recent: recent, nRecent: nRecent }); }
   function gmBuild() {
     if (GM.el && GM.el.isConnected) return;
     gmCss();
@@ -6327,7 +6672,7 @@
   function gmRow(list, i, rank, delta) {
     var it = list[i];
     var more = G.el('button', { type: 'button', 'aria-label': '곡 메뉴' }, [G.el('i')]);
-    more.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); gmMenu(it); }, true);
+    more.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); gmMenu(it, rank); }, true);
     var dl = null;
     if (rank && delta) {
       var dv = delta[it.id];
@@ -6336,7 +6681,7 @@
     var row = G.el('div', { 'class': 'gm-row' + (GM.sel && GM.sel.ids[it.id] ? ' sel' : '') + (it.id === gmNowVid() ? ' now' : ''), role: 'button', 'data-gid': it.id }, [
       rank ? G.el('div', { 'class': 'gm-rank' + (rank <= 3 ? ' t' : '') }, [G.el('span', { text: String(rank) }), dl]) : null,
       G.el('div', { 'class': 'gm-art' }, [G.el('img', { src: 'https://i.ytimg.com/vi/' + it.id + '/mqdefault.jpg', alt: '', loading: i < 12 ? 'eager' : 'lazy', decoding: 'async' })]),
-      G.el('div', { 'class': 'gm-txt' }, [koT(G.el('b'), it.title, it.artist), G.el('span', { text: it.artist + (it.len ? ' · ' + it.len : '') })]),
+      G.el('div', { 'class': 'gm-txt' }, [koT(G.el('b'), it.title, it.artist), G.el('span', {}, [it.kind ? G.el('em', { 'class': 'gm-kd', text: it.kind === 'live' ? '무대' : '커버' }) : null, it.artist + (it.len ? ' · ' + it.len : '')])]),
       more
     ]);
     row._gmIt = it;
@@ -6346,30 +6691,114 @@
       if (e.target.closest && e.target.closest('button')) return; e.preventDefault(); e.stopPropagation(); if (list.gmOne) gmPlayOne(it); else gmPlay(list, i, false);
     }, true);
     // 길게 누르면 여러 곡 고르기 시작 (이미 고르는 중이면 체크/해제)
-    var lp = null;
+    // 안드로이드 앱처럼 (2026-12-01 사용자: "꾹 누를 때 진동·눌리는 느낌·속도가 이상"): 0.12초 가만히 있으면 줄이 천천히 살짝 눌리고(.hold),
+    // 0.4초(안드로이드 기본 길게 누르기 시간)에 길게 누르기 진동과 함께 고름. 움직이거나(스크롤) 떼면 바로 풀림
+    var lp = null, hd = null;
     var lx = 0, ly = 0;
-    row.addEventListener('touchstart', function (e) { clearTimeout(lp); lx = e.touches[0].clientX; ly = e.touches[0].clientY; lp = setTimeout(function () { lp = 'fired'; gmSelToggle(it); }, 480); }, { passive: true });
-    row.addEventListener('touchmove', function (e) { if (lp === 'fired') return; var t = e.touches[0]; if (Math.abs(t.clientX - lx) > 10 || Math.abs(t.clientY - ly) > 10) clearTimeout(lp); }, { passive: true });
-    row.addEventListener('touchcancel', function () { if (lp !== 'fired') clearTimeout(lp); }, { passive: true });
-    row.addEventListener('touchend', function (e) { if (lp === 'fired') { if (e.cancelable) e.preventDefault(); lp = null; } else clearTimeout(lp); });
+    var lpStop = function () { clearTimeout(lp); clearTimeout(hd); hd = null; row.classList.remove('hold'); };
+    row.addEventListener('touchstart', function (e) {
+      lpStop(); if (e.touches.length !== 1 || (e.target.closest && e.target.closest('.pl-hdl'))) return;
+      lx = e.touches[0].clientX; ly = e.touches[0].clientY;
+      if (!GM.sel) hd = setTimeout(function () { row.classList.add('hold'); }, 120);
+      lp = setTimeout(function () { lpStop(); lp = 'fired'; gmSelToggle(it, 'long'); gmDragSelStart(row); }, 400);
+    }, { passive: true });
+    // 길게 누른 채 위아래로 끌면 지나간 곡을 연달아 고름 (갤러리 앱처럼, 2026-12-01 사용자). 목록 끝에 닿으면 저절로 굴러감
+    row.addEventListener('touchmove', function (e) {
+      var t = e.touches[0];
+      if (lp === 'fired') { if (e.cancelable) e.preventDefault(); gmDragSelMove(t.clientX, t.clientY); return; }
+      if (Math.abs(t.clientX - lx) > 10 || Math.abs(t.clientY - ly) > 10) lpStop();
+    }, { passive: false });
+    row.addEventListener('touchcancel', function () { if (lp !== 'fired') lpStop(); else { lp = null; gmDragSelEnd(); } }, { passive: true });
+    row.addEventListener('touchend', function (e) { if (lp === 'fired') { if (e.cancelable) e.preventDefault(); lp = null; gmDragSelEnd(); } else lpStop(); });
+    row.addEventListener('contextmenu', function (e) { e.preventDefault(); }, true);
     return row;
   }
   // ---- 여러 곡 고르기: 길게 누르면 시작, 위에 버튼 줄(플레이리스트에 담기·재생·다음에 재생·맨 뒤에 추가·빼기) ----
   function gmSelKey() { return [GM.view, GM.vpl, GM.plId, GM.chart, GM.year, GM.genre, GM.q, GM.artist, GM.aTab].join(':'); }
-  function gmSelToggle(it) {
+  // 진동: 고르기를 시작하는 길게 누르기 = 길게 누르기 진동, 고르는 중 체크/해제 = 짧은 틱 (예전엔 둘 다 '확인' 진동이라 어색했음)
+  function gmSelToggle(it, how) {
     if (!GM.el) return;
-    G.send('haptic', { kind: 'gesture' });
+    G.send('haptic', { kind: !GM.sel || how === 'long' ? 'long' : 'tick' });
     if (!GM.sel) GM.sel = { ids: {}, view: gmSelKey() };
-    if (GM.sel.ids[it.id]) delete GM.sel.ids[it.id]; else GM.sel.ids[it.id] = it;
+    var on = !GM.sel.ids[it.id];
+    if (on) GM.sel.ids[it.id] = it; else delete GM.sel.ids[it.id];
     if (!Object.keys(GM.sel.ids).length) { gmSelEnd(); return; }
     gmSelPaint();
+    if (on) { // 체크 표시가 톡 튀어나옴
+      [].forEach.call(GM.el.querySelectorAll('.gm-row[data-gid="' + it.id + '"]'), function (r) { r.classList.add('pop'); r.offsetWidth; r.classList.remove('pop'); });
+    }
   }
   function gmSelEnd() {
     if (!GM.sel) return;
     GM.sel = null;
+    gmActsLabel(0);
     if (GM.el) { GM.el.classList.remove('gm-selmode'); [].forEach.call(GM.el.querySelectorAll('.gm-row.sel'), function (r) { r.classList.remove('sel'); }); }
     var b = GM.top && GM.top.querySelector('.gm-selbar'); if (b) { b.classList.add('out'); G.setTimeout.call(W, function () { b.remove(); }, 160); }
   }
+  // ---- 끌어서 여러 곡 고르기: 길게 누른 곡(기준)부터 손가락이 있는 곡까지 기준 곡과 같은 상태(고름/해제)로, 범위 밖은 끌기 전 상태로 되돌림 ----
+  var DS = null;
+  function gmDragSelStart(row) {
+    if (!GM.sel || !GM.body) return;
+    var rows = [].slice.call(GM.body.querySelectorAll('.gm-row')).filter(function (r) { return r._gmIt; });
+    var a = rows.indexOf(row); if (a < 0) return;
+    var base = {}; for (var k in GM.sel.ids) base[k] = GM.sel.ids[k];
+    DS = { rows: rows, a: a, cur: a, on: !!GM.sel.ids[row._gmIt.id], base: base, y: 0, x: 0, raf: 0 };
+    GM.dragging = true; lastPull = null; reportPull(); // 앱에 바로 알림: 목록 맨 위에서 아래로 끌 때 앱의 당겨서 새로고침이 손가락을 가져가 목록을 새로 불러왔음(폰)
+  }
+  function gmDragSelAt(x, y) {
+    var el = document.elementFromPoint(Math.max(1, Math.min(innerWidth - 1, x)), y), r = el && el.closest ? el.closest('.gm-row') : null;
+    var i = r ? DS.rows.indexOf(r) : -1;
+    if (i < 0) { // 줄 사이·목록 밖: 가장 가까운 줄 (맨 위·맨 아래 넘어가면 끝 줄)
+      var first = DS.rows[0].getBoundingClientRect(), last = DS.rows[DS.rows.length - 1].getBoundingClientRect();
+      if (y < first.top) i = 0; else if (y > last.bottom) i = DS.rows.length - 1; else return;
+    }
+    if (i === DS.cur) return;
+    var lo = Math.min(DS.a, i), hi = Math.max(DS.a, i), changed = false, inR = {}, its = {};
+    DS.rows.forEach(function (rw, k) { var it = rw._gmIt; its[it.id] = it; if (k >= lo && k <= hi) inR[it.id] = 1; });
+    Object.keys(its).forEach(function (id) {
+      var want = inR[id] ? DS.on : !!DS.base[id];
+      if (!!GM.sel.ids[id] !== want) { changed = true; if (want) GM.sel.ids[id] = its[id]; else delete GM.sel.ids[id]; }
+    });
+    DS.cur = i;
+    if (changed) { G.send('haptic', { kind: 'tick' }); if (DS.on && !Object.keys(GM.sel.ids).length) GM.sel.ids[DS.rows[DS.a]._gmIt.id] = DS.rows[DS.a]._gmIt; gmSelPaint(); }
+  }
+  function gmDragSelMove(x, y) {
+    if (!DS || !GM.sel) return;
+    DS.x = x; DS.y = y;
+    gmDragSelAt(x, y);
+    if (!DS.raf) DS.raf = W.requestAnimationFrame(gmDragSelScroll);
+  }
+  // 손가락이 목록 위·아래 끝 72px 안이면 그만큼 빠르게 굴리며 계속 고름
+  function gmDragSelScroll() {
+    if (!DS || !GM.sel) { if (DS) DS.raf = 0; return; }
+    DS.raf = 0;
+    var m = GM.el, top = (GM.top ? GM.top.getBoundingClientRect().bottom : 0), bot = innerHeight - 140, v = 0; // 아래는 막대·메뉴 자리
+    if (DS.y > bot - 72) v = Math.min(1, (DS.y - (bot - 72)) / 72) * 16;
+    else if (DS.y < top + 72) v = -Math.min(1, (top + 72 - DS.y) / 72) * 16;
+    if (!v) return;
+    var before = m.scrollTop; m.scrollTop += v;
+    if (m.scrollTop !== before) gmDragSelAt(DS.x, DS.y);
+    DS.raf = W.requestAnimationFrame(gmDragSelScroll);
+  }
+  function gmDragSelEnd() {
+    if (!DS) return;
+    if (DS.raf) W.cancelAnimationFrame(DS.raf);
+    DS = null; GM.dragging = false; lastPull = null; reportPull();
+    if (GM.sel && !Object.keys(GM.sel.ids).length) gmSelEnd();
+  }
+  // 고르는 중이면 목록 위 '전체 듣기'·셔플·담기(+)는 고른 곡에만 (2026-12-01 사용자: "+ 누르니 모든 노래가 들어옴")
+  function gmActsLabel(n) {
+    if (!GM.body) return;
+    [].forEach.call(GM.body.querySelectorAll('.gm-srow .gh-pill'), function (b) { var t = b.lastChild; if (t && t.nodeType === 3) t.textContent = n ? n + '곡 재생' : '전체 재생'; b.classList.toggle('on', !!n); });
+    [].forEach.call(GM.body.querySelectorAll('.gm-pacts,.gm-aacts'), function (a) { a.classList.toggle('on', !!n); });
+    [].forEach.call(GM.body.querySelectorAll('.gh-row'), function (a) { var hm = a.closest('.gm-hero'), m = a.querySelector('.gh-meta') || (hm && hm.querySelector('.gh-meta')); if (m) m.textContent = n ? '선택한 ' + n + '곡' : m.getAttribute('data-txt'); a.classList.toggle('on', !!n); });
+    [].forEach.call(GM.body.querySelectorAll('.gm-acts'), function (a) {
+      var p = a.querySelector('.p'), t = p && p.lastChild; if (t && t.nodeType === 3) t.textContent = n ? '선택한 ' + n + '곡 듣기' : '전체 듣기';
+      [].forEach.call(a.querySelectorAll('.s'), function (b) { var lb = b.getAttribute('data-lb') || b.getAttribute('aria-label') || ''; if (!b.getAttribute('data-lb')) b.setAttribute('data-lb', lb); if (lb) b.setAttribute('aria-label', n ? '선택한 곡 ' + lb : lb); });
+      a.classList.toggle('on', !!n);
+    });
+  }
+  function gmSelOr(list) { var s = GM.sel ? gmSelItems() : []; return s.length ? s : list; }
   // 고른 곡: 화면 목록 순서대로 (같은 곡이 두 번 보여도 한 번)
   function gmSelItems() {
     if (!GM.sel) return [];
@@ -6377,6 +6806,82 @@
     [].forEach.call(GM.body.querySelectorAll('.gm-row'), function (r) { var it = r._gmIt; if (it && GM.sel.ids[it.id] && !seen[it.id]) { seen[it.id] = 1; out.push(it); } });
     Object.keys(GM.sel.ids).forEach(function (id) { if (!seen[id]) out.push(GM.sel.ids[id]); });
     return out;
+  }
+  // ---- 고른 곡 삭제 (2026-12-01 사용자: "노래 리스트 삭제 기능"). 지울 수 있는 목록에서만 버튼이 보임 ----
+  //  내 플레이리스트 = 그 목록에서 빼기 · 최근 들은 곡 = 최근 목록에서 지움 · 자주 듣는·다시 듣기·30분 믹스 = 그 곡의 들은 기록을 지움(이 폰에만)
+  //  → 바로 지우고 5초 동안 '되돌리기'. 좋아요한 곡 = 유튜브 좋아요 취소(계정에 반영)라 묻고 나서
+  function gmRerenderKeep() {
+    var keep = GM.el ? GM.el.scrollTop : 0;
+    gmRender();
+    var put = function () { if (GM.el) GM.el.scrollTop = keep; };
+    put(); G.setTimeout.call(W, put, 0); G.setTimeout.call(W, put, 80); // 목록이 한 박자 늦게 그려지는 화면(vpl)도 같은 자리
+  }
+  // 되돌리기: 뺀 곡만 원래 자리에 다시 넣음 (그 사이 담은 곡·바꾼 순서는 그대로)
+  function plRestore(pid, before, ids) {
+    var q = plGet(pid); if (!q) return; var want = {}; ids.forEach(function (id) { want[id] = 1; });
+    var have = {}; q.items.forEach(function (x) { have[x.id] = 1; });
+    before.forEach(function (x, i) { if (want[x.id] && !have[x.id]) { q.items.splice(Math.min(i, q.items.length), 0, x); have[x.id] = 1; } });
+    plPut(q); if (GM.view === 'pl' && GM.plId === pid) gmRerenderKeep();
+  }
+  function gmSelDelFn() {
+    var v = GM.view, k = GM.vpl;
+    if (v === 'pl' && GM.plId) {
+      return function (items) {
+        var p = plGet(GM.plId); if (!p) return; var del = {}; items.forEach(function (x) { del[x.id] = 1; });
+        var before = p.items.slice();
+        p.items = p.items.filter(function (x) { return !del[x.id]; }); plPut(p); gmSelEnd(); gmRerenderKeep();
+        gmToast(items.length + '곡을 플레이리스트에서 뺐어요', function () { plRestore(p.id, before, Object.keys(del)); });
+      };
+    }
+    if (v !== 'vpl') return null;
+    if (k === 'recent') {
+      return function (items) {
+        var del = {}; items.forEach(function (x) { del[x.id] = 1; });
+        var all = gmLsGet(GM_RECENT) || [], gone = all.filter(function (x) { return x && del[x.id]; });
+        gmLsSet(GM_RECENT, all.filter(function (x) { return !(x && del[x.id]); })); gmSelEnd(); gmRerenderKeep();
+        gmToast(items.length + '곡을 최근 들은 곡에서 지웠어요', function () {
+          var now = gmLsGet(GM_RECENT) || [], have = {}; now.forEach(function (x) { if (x) have[x.id] = 1; });
+          gmLsSet(GM_RECENT, now.concat(gone.filter(function (x) { return !have[x.id]; })).sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).slice(0, 100));
+          if (GM.view === 'vpl' && GM.vpl === 'recent') gmRerenderKeep();
+        });
+      };
+    }
+    if (k === 'top' || k === 'again' || k === 'mix') {
+      return function (items) {
+        var del = {}; items.forEach(function (x) { del[x.id] = 1; });
+        var lg = gmLsGet(GM_LOG) || [], gone = lg.filter(function (x) { return x && del[x.id]; });
+        gmLsSet(GM_LOG, lg.filter(function (x) { return !(x && del[x.id]); })); gmSelEnd(); gmRerenderKeep();
+        gmToast(items.length + '곡의 들은 기록을 지웠어요', function () {
+          var now = gmLsGet(GM_LOG) || [];
+          gmLsSet(GM_LOG, now.concat(gone).sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).slice(-3000));
+          if (GM.view === 'vpl' && GM.vpl === k) gmRerenderKeep();
+        });
+      };
+    }
+    if (k === 'liked') {
+      return function (items) {
+        var yes = G.el('button', { type: 'button', 'class': 'pl-ok red', text: '좋아요 취소' });
+        yes.addEventListener('click', function (ev) {
+          ev.preventDefault(); ev.stopPropagation(); gmMenuClose(); gmSelEnd();
+          gmToast(items.length + '곡의 좋아요를 취소하는 중…');
+          var ok = 0, i = 0, gone = {};
+          (function next() { // 한 곡씩 (한꺼번에 보내면 유튜브가 막을 수 있음)
+            if (i >= items.length) {
+              var c = GM.cache && GM.cache.liked;
+              if (c && c.v) c.v = c.v.filter(function (x) { return !gone[x.id]; });
+              gmToast(ok === items.length ? ok + '곡의 좋아요를 취소했어요' : ok ? ok + '곡만 취소했어요 · ' + (items.length - ok) + '곡은 못 했어요' : '좋아요를 취소하지 못했어요 · 로그인을 확인해 주세요');
+              log('info', '음악 좋아요 여러 곡 취소: ' + ok + '/' + items.length);
+              if (GM.view === 'vpl' && GM.vpl === 'liked') gmRerenderKeep();
+              return;
+            }
+            var it = items[i++];
+            gmYtAuth('like/removelike', { target: { videoId: it.id } }).then(function (j) { if (!j) throw new Error('no auth'); ok++; gone[it.id] = 1; gmLikedMark(it.id, false); }).catch(function () { /* 못 한 곡은 그대로 남음 */ }).then(next);
+          })();
+        }, true);
+        gmSheet([G.el('div', { 'class': 'gm-sh' }, [G.el('div', {}, [G.el('b', { text: items.length + '곡의 좋아요를 취소할까요?' }), G.el('span', { text: '유튜브 계정의 좋아요에서도 빠져요' })])]), G.el('div', { 'class': 'pl-ask' }, [yes])], 'pl-sheet');
+      };
+    }
+    return null;
   }
   function gmSelAllRows() { var seen = {}, out = []; [].forEach.call(GM.body.querySelectorAll('.gm-row'), function (r) { var it = r._gmIt; if (it && !seen[it.id]) { seen[it.id] = 1; out.push(it); } }); return out; }
   function gmSelPaint() {
@@ -6401,20 +6906,19 @@
         return b;
       };
       var q = function (x) { return { id: x.id, title: x.title, ch: x.artist }; };
+      var del = gmSelDelFn();
       var acts = G.el('div', { 'class': 'gm-sacts' }, [
         act('p', 'add', '플레이리스트에 담기', function (items) { plPick(items, gmSelEnd); }),
+        del ? act('red', 'trash', '삭제', del) : null, // 지울 수 있는 목록이면 두 번째 칸(320px 화면에서도 밀지 않고 보임)
         act('', 'play', '재생', function (items) { gmSelEnd(); gmPlay(items, 0, false); }),
-        act('', 'list', '다음에 재생', function (items) { if (!npActive()) { gmSelEnd(); gmPlay(items, 0, false); return; } items.slice().reverse().forEach(function (x) { gmQSend('queueAdd', Object.assign({ front: true }, q(x))); }); gmSelEnd(); gmToast(items.length + '곡을 다음에 재생해요'); }),
-        act('', 'add', '맨 뒤에 추가', function (items) { if (!npActive()) { gmSelEnd(); gmPlay(items, 0, false); return; } items.forEach(function (x) { gmQSend('queueAdd', q(x)); }); gmSelEnd(); gmToast(items.length + '곡을 재생 대기열 맨 뒤에 추가했어요'); }),
-        GM.view === 'pl' && GM.plId ? act('red', 'close', '빼기', function (items) {
-          var p = plGet(GM.plId); if (!p) return; var del = {}; items.forEach(function (x) { del[x.id] = 1; });
-          p.items = p.items.filter(function (x) { return !del[x.id]; }); plPut(p); gmSelEnd(); var keep = GM.el.scrollTop; gmRender(); GM.el.scrollTop = keep; gmToast(items.length + '곡을 뺐어요');
-        }) : null
+        act('', 'list', '다음에 재생', function (items) { if (!npActive()) { gmSelEnd(); gmPlay(items, 0, false); return; } items.slice().reverse().forEach(function (x) { gmQSend('queueAdd', Object.assign({ front: true, quiet: true }, q(x))); }); gmSelEnd(); gmToast(items.length + '곡을 다음에 재생해요'); }),
+        act('', 'add', '맨 뒤에 추가', function (items) { if (!npActive()) { gmSelEnd(); gmPlay(items, 0, false); return; } items.forEach(function (x) { gmQSend('queueAdd', Object.assign({ quiet: true }, q(x))); }); gmSelEnd(); gmToast(items.length + '곡을 재생 대기열 맨 뒤에 추가했어요'); })
       ]);
       bar = G.el('div', { 'class': 'gm-selbar' }, [G.el('div', { 'class': 'gm-sh1' }, [x, G.el('b', { 'class': 'gm-sn' }), allB]), acts]);
       GM.top.appendChild(bar);
     }
     bar.querySelector('.gm-sn').textContent = n + '곡 선택';
+    gmActsLabel(n);
     bar.querySelector('.gm-sall').textContent = allOn ? '선택 해제' : '전체 선택';
   }
   // ---- 음악 탭 아래 막대 (멜론·스포티파이처럼): 지금 듣는 곡(앱이 nowPlaying 으로 알림) 또는 마지막으로 들은 곡 · 이전/재생/다음 ----
@@ -6589,11 +7093,21 @@
     // 아래로 밀어 치운 막대: 그 곡이 꺼진 뒤(active false) 다시 듣기 시작하면 다시 나타남
     if (!NP.d || !NP.d.active) NP.gone = ''; else if (NP.dismissed && NP.d.vid !== NP.gone) NP.dismissed = false;
     npDraw(); });
-  function gmToast(text) {
+  // undo 를 주면 오른쪽에 '되돌리기' (5초)
+  function gmToast(text, undo) {
     var t = document.getElementById('glide-gm-toast');
-    if (!t) { t = G.el('div', { id: 'glide-gm-toast', 'data-glide': 'music', style: 'position:fixed;left:16px;right:16px;bottom:90px;z-index:2147483647;padding:12px 16px;border-radius:10px;background:#323232;color:#fff;font:400 14px/1.35 Roboto,sans-serif;pointer-events:none;transition:opacity .2s' }); document.body.appendChild(t); }
-    t.textContent = text; t.style.opacity = '1';
-    clearTimeout(GM.toastT); GM.toastT = setTimeout(function () { t.style.opacity = '0'; }, 1800);
+    if (!t) {
+      t = G.el('div', { id: 'glide-gm-toast', 'data-glide': 'music', style: 'position:fixed;left:16px;right:16px;bottom:90px;z-index:2147483647;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:#323232;color:#fff;font:400 14px/1.35 Roboto,sans-serif;pointer-events:none;transition:opacity .2s;-webkit-user-select:none;user-select:none' }, [G.el('span', { style: 'flex:1;min-width:0' }), G.el('button', { type: 'button', text: '되돌리기', style: 'all:unset;flex:none;color:#8fa3ff;font-weight:700;padding:4px 2px;margin:-4px 0;cursor:pointer;white-space:nowrap' })]);
+      t.lastChild.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); var f = t._undo; t._undo = null; t.style.opacity = '0'; t.style.pointerEvents = 'none'; if (f) { G.send('haptic', { kind: 'tick' }); f(); } }, true);
+      document.body.appendChild(t);
+    }
+    t.firstChild.textContent = text; t._undo = undo || null;
+    // 아래 '지금 듣는 곡' 막대가 떠 있으면 그 위로 (막대를 덮었음, 2026-12-01 폰 검수)
+    var npb = document.getElementById('glide-np'), nr = npb && !npb.hidden && npb.getClientRects().length ? npb.getBoundingClientRect() : null;
+    t.style.bottom = (nr && nr.height ? Math.max(90, Math.round(innerHeight - nr.top + 8)) : 90) + 'px';
+    t.lastChild.style.display = undo ? '' : 'none'; t.style.pointerEvents = undo ? 'auto' : 'none';
+    t.style.opacity = '1';
+    clearTimeout(GM.toastT); GM.toastT = setTimeout(function () { t.style.opacity = '0'; t.style.pointerEvents = 'none'; t._undo = null; }, undo ? 5000 : 1800);
   }
   // ---- 음악 첫 화면 '전체' (시안 A 홈 피드형, 2026-11-30): 바로가기 6칸 · 멜론 TOP100 위 5곡 · 나를 위한 믹스.
   // 이미 있는 화면으로 들어가는 입구만 모음 (좋아요·최근·플레이리스트·30분 믹스·자주 듣는 곡·다시 듣기·가수 = 원래 '내 음악' 목록, 차트 = '차트')
@@ -6655,6 +7169,64 @@
       body.appendChild(row);
     }
   }
+  // ---- 시안 E 매거진 (2026-12-01 사용자가 시안 캔버스에서 E 고름): 작은 머리말 + 큰 제목 + 표지 4장 + 곡 수·시간 칩 + 담기·셔플·둥근 ▶ ----
+  // 예전 '굵은 제목 + 회색 설명 한 줄' 머리는 사용자: "너무 고전적이고 세련되지 않음"
+  function gmSecsOf(list) { return (list || []).reduce(function (t, x) { return t + ((x && (x.secs || gmSecs(x.len))) || 0); }, 0); }
+  function gmMetaText(list) { var t = gmSecsOf(list); return (list || []).length + '곡' + (t > 60 ? ' · ' + gmDur(t) : ''); }
+  function gmAgo(sec) { if (!(sec >= 0)) return ''; var d = sec / 86400; return d < 1 ? '오늘' : d < 7 ? Math.floor(d) + '일 전' : d < 30 ? Math.floor(d / 7) + '주 전' : d < 365 ? Math.floor(d / 30) + '개월 전' : Math.floor(d / 365) + '년 전'; }
+  function gmWeekLabel() { var d = new Date(); return (d.getMonth() + 1) + '월 ' + Math.ceil(d.getDate() / 7) + '주'; }
+  function gmMosaic(list, cls) {
+    var seen = {}, ids = [];
+    (list || []).forEach(function (x) { if (x && x.id && !seen[x.id] && ids.length < 4) { seen[x.id] = 1; ids.push(x.id); } });
+    var box = G.el('div', { 'class': (cls || 'gh-mos') + (ids.length >= 4 ? '' : ' one'), 'aria-hidden': 'true' });
+    (ids.length >= 4 ? ids : ids.slice(0, 1)).forEach(function (id) { box.appendChild(G.el('img', { src: 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg', alt: '', decoding: 'async' })); });
+    return box;
+  }
+  function gmIb(cls, label, icon, fn) {
+    var b = G.el('button', { type: 'button', 'class': 'gh-b ' + (cls || ''), 'aria-label': label }, [G.el('i', { style: '-webkit-mask-image:url("' + gmIcon(icon) + '")' })]);
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); fn(); }, true);
+    return b;
+  }
+  function gmPill(cls, text, icon, fn) {
+    var b = G.el('button', { type: 'button', 'class': 'gh-pill ' + (cls || '') }, [icon ? G.el('i', { style: '-webkit-mask-image:url("' + gmIcon(icon) + '")' }) : null, text]);
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); fn(); }, true);
+    return b;
+  }
+  // 목록 위 단추 줄 (고르는 중이면 고른 곡에만): 곡 수·시간 칩 · 담기 · 셔플 · ▶
+  function gmHeroRow(list, o) {
+    o = o || {};
+    var meta = G.el('span', { 'class': 'gh-meta', text: gmMetaText(list) });
+    meta.setAttribute('data-txt', meta.textContent);
+    var play = o.play || function () { var l = gmSelOr(list); gmSelEnd(); gmPlay(l, 0, false); };
+    return G.el('div', { 'class': 'gh-row' }, [meta, G.el('span', { 'class': 'gh-sp' }),
+      o.noAdd ? null : gmIb('', '담기', 'plus', function () { var sel = !!GM.sel; plPick(gmSelOr(list), sel ? gmSelEnd : null); }),
+      gmIb('', '셔플', 'shuffle', function () { var l = gmSelOr(list); gmSelEnd(); gmPlay(l, 0, 'all'); }),
+      gmIb('gh-play', '전체 재생', 'play', play)]);
+  }
+  function gmHero(o) {
+    var list = o.list || [];
+    var tx = G.el('div', { 'class': 'gh-tx' }, [o.eb ? G.el('div', { 'class': 'gm-eb', text: o.eb }) : null, G.el('h2', { text: o.title })]);
+    var row = list.length ? gmHeroRow(list, o) : null;
+    if (row) tx.appendChild(row.querySelector('.gh-meta')); // 곡 수·시간은 제목 아래 (단추 줄에 두면 320px·글자 110% 에서 '1시간 …'으로 잘렸음, 폰)
+    var top = G.el('div', { 'class': 'gh-top' }, [tx, list.length && !o.noMos ? gmMosaic(list) : null]);
+    return G.el('div', { 'class': 'gm-hero' }, [top, row]);
+  }
+  // 큰 곡 카드 (최신 음악 맨 위 곡): 그 곡 그림이 바탕, 누르면 목록 처음부터
+  function gmFeature(list, eb) {
+    var x = list[0];
+    var c = G.el('button', { type: 'button', 'class': 'gm-feat', 'aria-label': x.title + ' 재생' }, [
+      G.el('img', { src: 'https://i.ytimg.com/vi/' + x.id + '/hqdefault.jpg', alt: '', decoding: 'async' }),
+      G.el('div', {}, [G.el('div', { 'class': 'gm-eb', text: eb }), koT(G.el('b'), x.title, x.artist), G.el('span', { text: x.artist + (x.len ? ' · ' + x.len : '') })]),
+      G.el('i')]);
+    c.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (GM.sel) return; G.send('haptic', { kind: 'gesture' }); gmPlay(list, 0, false); }, true);
+    return c;
+  }
+  // 섹션 머리: 제목 + 오른쪽 글자 단추(전체 N곡)
+  function gmSec(title, more, fn) {
+    var b = more ? G.el('button', { type: 'button', text: more }) : null;
+    if (b) b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); fn(b); }, true);
+    return G.el('div', { 'class': 'gm-sec' }, [G.el('h3', { text: title }), b]);
+  }
   function gmList(list, ranked, delta) {
     var box = G.el('div', {});
     list.forEach(function (x, i) { box.appendChild(gmRow(list, i, ranked ? i + 1 : 0, delta)); });
@@ -6663,9 +7235,9 @@
   }
   function gmActs(list, inPl) {
     return G.el('div', { 'class': 'gm-acts' }, [
-      gmBtn('p', '전체 듣기', 'play', function () { gmPlay(list, 0, false); }),
-      gmBtn('s ic', '셔플', 'shuffle', function () { gmPlay(list, 0, 'all'); }),
-      inPl ? null : gmBtn('s ic', '담기', 'plus', function () { plPick(list); })
+      gmBtn('p', '전체 듣기', 'play', function () { var l = gmSelOr(list); gmSelEnd(); gmPlay(l, 0, false); }),
+      gmBtn('s ic', '셔플', 'shuffle', function () { var l = gmSelOr(list); gmSelEnd(); gmPlay(l, 0, 'all'); }),
+      inPl ? null : gmBtn('s ic', '담기', 'plus', function () { var sel = !!GM.sel; plPick(gmSelOr(list), sel ? gmSelEnd : null); })
     ]);
   }
   // 받은 목록은 30분 동안 다시 쓰기 (탭을 오갈 때마다 다시 받지 않게)
@@ -6731,7 +7303,7 @@
       }, fail);
     } else if (view === 'new') {
       // 멜론 '최신음악 전체·국내·해외'처럼 나눠 봄
-      var nseg = G.el('div', { 'class': 'gm-seg' }), nk = GM.newKind || 'all';
+      var nseg = G.el('div', { 'class': 'gm-seg gm-ul' }), nk = GM.newKind || 'all';
       [['all', '전체'], ['kr', '국내'], ['global', '해외']].forEach(function (k) {
         var b = G.el('button', { type: 'button', 'aria-pressed': String(nk === k[0]), text: k[1] });
         b.addEventListener('click', function (e) { e.preventDefault(); GM.newKind = k[0]; gmRender(); }, true);
@@ -6740,15 +7312,21 @@
       body.appendChild(nseg);
       body.appendChild(load);
       gmGet('new:' + nk, function () {
-        var qs = nk === 'kr' ? [gmSearch('신곡 MV', 'EgQIAxAB'), gmSearch('신곡 발매 뮤직비디오', 'EgQIAxAB')] : nk === 'global' ? [gmSearch('new song official audio', 'EgQIAxAB'), gmSearch('official music video new', 'EgQIAxAB')] : [gmSearch('신곡 MV', 'EgQIAxAB'), gmSearch('new song official audio', 'EgQIAxAB')];
-        return Promise.all(qs).then(function (r) { var seen = {}; var hang = /[ㄱ-힝]/; return gmDedupe(r[0].concat(r[1]).filter(function (x) { if (seen[x.id]) return false; seen[x.id] = 1; if (nk === 'global' && hang.test(x.title + x.artist)) return false; return true; })).slice(0, 60); });
+        // 공식 채널 곡만 남기면 한 쪽(20개 안팎)으로는 10곡 남짓이라 세 쪽씩 (2026-12-01 폰: 11곡)
+        var nq = function (q) { return gmSearchDeep(q, 'EgQIAxAB', 3).then(function (r) { return r.items; }); };
+        var qs = nk === 'kr' ? [nq('신곡 MV'), nq('신곡 발매 뮤직비디오')] : nk === 'global' ? [nq('new song official audio'), nq('official music video new')] : [nq('신곡 MV'), nq('new song official audio')];
+        return Promise.all(qs).then(function (r) { var seen = {}; var hang = /[ㄱ-힝]/; return gmDedupe(r[0].concat(r[1]).filter(function (x) { if (seen[x.id]) return false; seen[x.id] = 1; if (nk === 'global' && hang.test(x.title + x.artist)) return false; return true; })).slice(0, 120); });
       }).then(function (list) {
         if (token !== GM.token) return;
         load.remove();
         list = gmPure(list);
-        body.appendChild(G.el('div', { 'class': 'gm-head' }, [G.el('div', {}, [G.el('h2', { text: nk === 'kr' ? '국내 최신 음악' : nk === 'global' ? '해외 최신 음악' : '최신 음악' }), G.el('p', { text: '이번 주에 나온 노래' })])]));
-        body.appendChild(gmActs(list));
-        body.appendChild(gmList(list, false));
+        var offi = list.filter(function (x) { return gmOfficial(x) && !GM_NOISE.test(x.raw || x.title || '') && !/teaser|티저|trailer|트레일러|\bfilm\b|highlight medley|하이라이트 메들리|spoiler/i.test(x.raw || x.title || ''); }); // 공식 채널 곡만 (2026-12-01 검수: 해외에 펀자브 채널·국내에 예능 무대)
+        if (offi.length >= 8) list = offi;
+        body.insertBefore(gmHero({ eb: 'NEW RELEASES · ' + gmWeekLabel(), title: nk === 'kr' ? '국내 최신 음악' : nk === 'global' ? '해외 최신 음악' : '최신 음악', list: list }), nseg);
+        if (!list.length) { body.appendChild(G.el('div', { 'class': 'gm-note', text: '찾은 노래가 없어요' })); return; }
+        body.appendChild(gmFeature(list, '이번 주 신곡'));
+        var rest = list.slice(1); rest.gmOne = false;
+        body.appendChild(gmList(rest, false));
       }, fail);
     } else if (view === 'genre') {
       if (!GM.genre) {
@@ -6775,9 +7353,8 @@
         gmGet('genre:' + q0, function () { return gmSearchSongs(q0).then(gmDedupe); }).then(function (list) {
           if (token !== GM.token) return;
           load.remove();
-          list = gmPure(list);
-          body.appendChild(G.el('div', { 'class': 'gm-head' }, [G.el('div', {}, [G.el('h2', { text: g0 }), G.el('p', { text: GM.genreQ ? g0 + '에 어울리는 노래' : '많이 듣는 ' + g0 + ' 노래' })])]));
-          body.appendChild(gmActs(list));
+          list = gmGenreClean(list);
+          body.appendChild(gmHero({ eb: GM.genreQ ? '무드·상황' : '장르', title: g0, list: list }));
           body.appendChild(gmList(list, false));
         }, fail);
       }
@@ -6791,61 +7368,140 @@
     } else if (view === 'pl') {
       plView(body);
     } else if (view === 'artist') {
-      var an = GM.artist, at = GM.aTab || 'top';
-      var back = G.el('button', { type: 'button', 'class': 'gm-back' }, [G.el('i'), '뒤로']);
-      back.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); gmArtistBack(); }, true);
-      body.appendChild(back);
-      var avatar = G.el('img', { alt: '' });
-      body.appendChild(G.el('div', { 'class': 'gm-ahead' }, [avatar, G.el('div', {}, [G.el('h2', { text: an }), G.el('p', { text: '가수' })])]));
-      var aseg = G.el('div', { 'class': 'gm-seg' });
-      [['top', '인기곡'], ['new', '최신곡']].forEach(function (t) {
-        var b = G.el('button', { type: 'button', 'aria-pressed': String(at === t[0]), text: t[1] });
-        b.addEventListener('click', function (e) { e.preventDefault(); GM.aTab = t[0]; gmRender(); }, true);
-        aseg.appendChild(b);
-      });
-      body.appendChild(aseg);
+      // 시안 E: 사진이 화면 위를 채우고 이름이 사진 위에 · 셔플 재생·믹스·담기 · 인기곡 5(전체 보기) · 최신 발매 카드 + 최신곡
+      var an = GM.artist;
+      var abg = G.el('img', { alt: '', decoding: 'async' }), aeb = G.el('div', { 'class': 'gm-eb', text: '가수' }), asub = G.el('p', { text: '' });
+      var hb = G.el('button', { type: 'button', 'class': 'gm-hb', 'aria-label': '뒤로' }, [G.el('i')]);
+      hb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); gmArtistBack(); }, true);
+      body.appendChild(G.el('div', { 'class': 'gm-ah' }, [abg, hb, G.el('div', { 'class': 'gm-ahx' }, [aeb, G.el('h2', { text: an }), asub])]));
+      var aTop = [], aNew = [], subs = '';
+      var aSub = function () { asub.textContent = [subs, aTop.length ? '노래 ' + aTop.length + '곡' : ''].filter(Boolean).join(' · '); };
+      var aShow = function (inf) { if (!inf || token !== GM.token) return; if (inf.img) { abg.src = String(inf.img).replace(/=s\d+-/, '=s900-'); abg.setAttribute('data-real', '1'); } aeb.textContent = '공식 아티스트'; subs = inf.subs || ''; aSub(); };
+      if (GM.ainfo && GM.ainfo.name === an) aShow(GM.ainfo);
+      else gmGet('ai:' + an, function () { return gmArtistRaw(an); }).then(function (chs) { aShow(gmArtistPick(an, chs, {})); }, function () { /* 곡 그림 그대로 */ });
+      body.appendChild(G.el('div', { 'class': 'gm-aacts' }, [
+        gmPill('p sl', '셔플 재생', 'shuffle', function () { if (aTop.length) { var l = gmSelOr(aTop); gmSelEnd(); gmPlay(l, 0, 'all'); } }),
+        gmPill('o', '믹스', null, function () { if (aTop[0]) gmPlayOne(aTop[0]); }), // 대표곡 + 비슷한 곡 이어 듣기
+        G.el('span', { 'class': 'gh-sp' }),
+        gmIb('sl', '담기', 'plus', function () { if (aTop.length) { var sel = !!GM.sel; plPick(gmSelOr(aTop), sel ? gmSelEnd : null); } })]));
       body.appendChild(load);
-      var getA = at === 'new' ? function () { return gmSearch(an, 'CAISAhAB').then(function (l) { return gmDedupe(gmByArtist(l, an)).slice(0, 40); }); }
-        : function () { return gmSearchSongs(an).then(function (l) { return gmDedupe(gmByArtist(l, an)).slice(0, 50); }); };
-      gmGet('a' + at + ':' + an, getA).then(function (list) {
+      // 그 가수의 곡만: 검색과 같은 정확도 거르기 + 공식 채널이거나 채널·가수 칸에 그 이름(한글↔영어 짝)인 곡 (2026-12-01 검수: 인기곡 1·2위가 연예 뉴스·리액션 영상이었음)
+      var aClean = function (l, n) {
+        var d = gmDedupe(l), al = gmAliasLearn({}, d), rel = gmRelevance(gmPure(d), an, al, true), aw = gmNorm(an);
+        var mine = rel.filter(function (x) { return gmOfficial(x) || gmHasW(gmWords(x.artist + ' ' + (x.ch || '')), aw, al); });
+        if (mine.length >= 5) return mine.slice(0, n);
+        return rel.length >= 5 ? rel.slice(0, n) : gmDedupe(gmByArtist(l, an)).slice(0, n);
+      };
+      var TEASE = /teaser|티저|trailer|트레일러|\bfilm\b|highlight medley|하이라이트 메들리|spoiler/i;
+      var pTop = gmGet('atop:' + an, function () { return gmSearchSongs(an, 2).then(function (l) { return gmSortList(aClean(l, 50), 'view'); }); });
+      // 최신곡: 날짜순 검색만으로는 공식 곡이 적어 거르기가 비었음 → 인기 검색과 합쳐 거른 뒤 날짜순 (티저·필름은 뺌)
+      var pNew = gmGet('anew:' + an, function () { return Promise.all([gmSearch(an, 'CAISAhAB'), gmSearchSongs(an, 2)]).then(function (r) { return gmSortList(aClean(r[0].concat(r[1]), 80).filter(function (x) { return !TEASE.test(x.raw || x.title || ''); }), 'new').slice(0, 40); }); }).catch(function () { return []; });
+      Promise.all([pTop, pNew]).then(function (r) {
         if (token !== GM.token) return;
         load.remove();
-        list = gmPure(list);
-        if (list[0]) avatar.src = 'https://i.ytimg.com/vi/' + list[0].id + '/mqdefault.jpg';
-        if (!list.length) { body.appendChild(G.el('div', { 'class': 'gm-note', text: '찾은 노래가 없어요' })); return; }
-        body.appendChild(gmActs(list));
-        body.appendChild(gmList(list, at === 'top'));
+        aTop = gmPure(r[0] || []); aNew = gmPure(r[1] || []).filter(function (x) { return x.age >= 0; });
+        aSub();
+        if (aTop[0] && !abg.getAttribute('data-real')) abg.src = 'https://i.ytimg.com/vi/' + aTop[0].id + '/hqdefault.jpg';
+        if (!aTop.length) { body.appendChild(G.el('div', { 'class': 'gm-note', text: '찾은 노래가 없어요' })); return; }
+        var topBox = gmList(aTop.slice(0, 5), true);
+        body.appendChild(gmSec('인기곡', aTop.length > 5 ? '전체 ' + aTop.length + '곡' : '', function (b) {
+          var all = b.getAttribute('data-all') !== '1';
+          var nb = gmList(all ? aTop : aTop.slice(0, 5), true); topBox.replaceWith(nb); topBox = nb;
+          b.setAttribute('data-all', all ? '1' : ''); b.textContent = all ? '접기' : '전체 ' + aTop.length + '곡';
+        }));
+        body.appendChild(topBox);
+        if (aNew.length) {
+          body.appendChild(gmSec('최신 발매'));
+          var x = aNew[0];
+          var rel = G.el('button', { type: 'button', 'class': 'gm-rel' }, [G.el('img', { src: 'https://i.ytimg.com/vi/' + x.id + '/mqdefault.jpg', alt: '' }),
+            G.el('div', {}, [G.el('div', { 'class': 'gm-eb', text: gmAgo(x.age) }), koT(G.el('b'), x.title, x.artist), G.el('span', { text: x.artist + (x.len ? ' · ' + x.len : '') })])]);
+          rel.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (GM.sel) return; G.send('haptic', { kind: 'gesture' }); gmPlay(aNew, 0, false); }, true);
+          body.appendChild(rel);
+          if (aNew.length > 1) body.appendChild(gmList(aNew.slice(1, 6), false));
+        }
       }, fail);
     } else if (view === 'search') {
       var q = GM.q;
+      // 고친 검색어로 보여 주는 중이면 맨 위 한 줄: "‘뉴진스’ 결과예요 · ‘뉴진즈’로 찾기" (멜론 '혹시 이것을 찾으셨나요?')
+      if (GM.qFrom) {
+        var orig = GM.qFrom, again = G.el('button', { type: 'button', text: '‘' + orig + '’로 찾기' });
+        again.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); GM.q = orig; GM.qFrom = ''; GM.qExact = true; if (GM.input) GM.input.value = orig; gmRender(); }, true);
+        body.appendChild(G.el('div', { 'class': 'gm-corr' }, [G.el('span', { text: '‘' + q + '’ 결과예요' }), again]));
+      }
+      // 장르·무드 낱말: 그 장르 목록(장르 화면과 같은 목록)을 결과로
+      var gq = gmGenreOf(q);
+      if (gq && !GM.qExact) {
+        body.appendChild(load);
+        gmGet('genre:' + gq.q, function () { return gmSearchSongs(gq.q).then(gmDedupe); }).then(function (gl) {
+          if (token !== GM.token) return;
+          load.remove();
+          var glist = gmGenreClean(gl);
+          var openG = G.el('button', { type: 'button', 'class': 'gm-gcard' }, [G.el('div', {}, [G.el('div', { 'class': 'gm-eb', text: gq.mood ? '무드·상황' : '장르' }), G.el('b', { text: gq.name })]), G.el('i')]);
+          openG.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' }); gmPush(); GM.view = 'genre'; GM.genre = gq.name; GM.genreQ = gq.mood ? gq.q : ''; gmSrch(false); gmRender(); GM.el.scrollTop = 0; }, true);
+          body.appendChild(openG);
+          var gcnt = G.el('b', { text: gq.name + ' ' + glist.length + '곡' });
+          body.appendChild(G.el('div', { 'class': 'gm-srow' }, [gcnt, G.el('span', { 'class': 'gh-sp' }), gmPill('s', '전체 재생', 'play', function () { var l = gmSelOr(glist); gmSelEnd(); gmPlay(l, 0, false); })]));
+          body.appendChild(gmList(glist, false));
+        }, fail);
+        return;
+      }
       body.appendChild(load);
-      gmGet('q:' + q, function () { return gmSearchSongs(q, 3).then(gmDedupe); }).then(function (list) {
+      // 가수 프로필은 곡과 같이 받아 한 번에 그림 (늦게 끼어들어 목록이 밀리지 않게). 채널 검색이 실패해도 곡은 그대로
+      var aiP = gmGet('ai:' + q, function () { return gmArtistRaw(q); }).catch(function () { return []; });
+      Promise.all([gmGet('q:' + q, function () { return gmSearchSongs(q, 3).then(gmDedupe); }), aiP]).then(function (both) {
+        var list = both[0];
         if (token !== GM.token) return;
         load.remove();
         var al = gmAliasLearn({}, list), rel = gmRelevance(gmPure(list), q, al, true), strictMore = true;
-        if (!rel.length) { rel = gmRank(gmPure(list), q); strictMore = false; } // 맞는 곡이 없으면 예전 방식
+        var ainfo = gmArtistPick(q, both[1], al);
+        // 곡 제목으로 찾았으면 가수 카드 없음 ('Love wins all' 에 아이유 카드가 떴음: 결과 제목의 괄호 짝으로 곡 제목↔가수가 이어졌던 것)
+        var qn0 = gmNorm(q), sameTitle = list.filter(function (x) { return gmNorm(String(x.title || '').replace(/\(.*?\)|\[.*?\]/g, '')) === qn0; }).length;
+        // 결과 제목이 검색어와 같은 곡이 많으면(15% 넘게) 곡 검색 — 가수 이름 자체(채널·주제 이름)로 찾은 게 아니면 카드 안 띄움 (짝으로 이어진 '뉴진스'는 제목 같은 곡이 적어 그대로)
+        var isName = ainfo && (ainfo.names || []).concat([gmNorm(ainfo.name)]).indexOf(qn0) >= 0;
+        if (ainfo && sameTitle >= Math.max(2, list.length * 0.15) && !isName) ainfo = null;
+        if (!rel.length) { // 맞는 곡이 없으면 예전 방식 — 다만 검색어 낱말이 하나라도 든 곡만 (엉터리 글자를 넣으면 아무 영상 8곡이 나왔음, 2026-12-01 검수)
+          var qw = gmWords(q).map(gmNorm).filter(function (w) { return w.length >= 2; });
+          rel = gmRank(gmPure(list), q).filter(function (x) { var ws = gmWords(x.title + ' ' + x.artist + ' ' + (x.ch || '')); return qw.some(function (w) { return gmHasW(ws, w, al); }); });
+          strictMore = false;
+        }
+        if (rel.length < 3 && !GM.qFrom && !GM.qExact) {
+          var cq = (GM.scorr || {})[q] || (rel.length ? '' : gmGuessWord(q, list));
+          if (cq && gmNorm(cq) !== gmNorm(q)) {
+            log('info', '음악 검색 교정: ' + q + ' → ' + cq);
+            GM.qFrom = q; GM.q = cq; if (GM.input) GM.input.value = cq;
+            gmRender(); return;
+          }
+        }
+        // 가수 이름으로 찾았으면(가수 카드가 뜸) 그 가수의 곡만: 공식 채널이거나 채널·가수 칸에 그 이름 (끝으로 내리면 연예 뉴스 영상이 섞였음, 2026-12-01)
+        var isArt = function (x) { if (gmOfficial(x)) return true; var ws = gmWords(x.artist + ' ' + (x.ch || '')), cn = gmNorm(x.ch); return [gmNorm(q)].concat(ainfo.names || [gmNorm(ainfo.name)]).some(function (n) { return n && (cn === n || cn.indexOf(n) >= 0 || gmHasW(ws, n, al)); }); };
+        var artistOnly = function (l) { if (!ainfo) return l; var m = l.filter(function (x) { return isArt(x) && !gmNonSong(x, q) && (!x.secs || x.secs <= 420); }); return m.length >= Math.min(15, l.length * 0.5) ? m : l; }; // 가수 채널 이름·@핸들·괄호 속 이름까지 (아이유 ↔ 'IU' 채널)
+        rel = artistOnly(rel);
         list = gmSortList(rel, GM.ssort);
         list.gmOne = true; // 곡 하나를 누르면 그 곡 + 비슷한 곡 (결과 순서로 이어 듣지 않음). '전체 듣기'는 결과 순서대로
-        var cnt = G.el('p', { text: '검색 결과 ' + list.length + '곡' });
-        body.appendChild(G.el('div', { 'class': 'gm-head' }, [G.el('div', {}, [G.el('h2', { text: '‘' + q + '’' }), cnt])]));
-        if (!list.length) { body.appendChild(G.el('div', { 'class': 'gm-note', text: '찾은 노래가 없어요' })); return; }
-        var seg = G.el('div', { 'class': 'gm-seg gm-sort' });
-        GM_SORTS.forEach(function (o) {
-          var b = G.el('button', { type: 'button', 'aria-pressed': String((GM.ssort || 'rel') === o[0]), text: o[1] });
-          b.addEventListener('click', function (e) {
-            e.preventDefault(); e.stopPropagation();
-            if ((GM.ssort || 'rel') === o[0]) return;
-            G.send('haptic', { kind: 'gesture' });
-            GM.ssort = o[0];
-            [].forEach.call(seg.children, function (c) { c.setAttribute('aria-pressed', String(c === b)); });
-            var sorted = gmSortList(rel, GM.ssort);
-            list.splice.apply(list, [0, list.length].concat(sorted)); // 전체 듣기·곡 줄이 같은 배열을 봄
-            var nb = gmList(list, false); nb.classList.add('gm-resort'); box.replaceWith(nb); box = nb;
-          }, true);
-          seg.appendChild(b);
-        });
-        body.appendChild(seg);
-        body.appendChild(gmActs(list));
+        // 시안 E: 맨 위 '가장 잘 맞는 결과'(가수) 큰 카드 · '노래 N곡' 줄(정렬 고르기·전체 재생)
+        if (ainfo) { body.appendChild(G.el('div', { 'class': 'gm-eb gm-ebp', text: '가장 잘 맞는 결과' })); body.appendChild(gmArtistCard(ainfo, function () { var l = gmByArtist(list, ainfo.name); gmPlay(l.length ? l : list, 0, 'all'); })); }
+        var cnt = G.el('b', { text: '노래 ' + list.length + '곡' });
+        if (!list.length) { body.appendChild(G.el('div', { 'class': 'gm-srow' }, [G.el('b', { text: '‘' + q + '’' })])); body.appendChild(G.el('div', { 'class': 'gm-note', text: '찾은 노래가 없어요' })); return; }
+        var sortName = function () { return (GM_SORTS.filter(function (o) { return o[0] === (GM.ssort || 'rel'); })[0] || GM_SORTS[0])[1]; };
+        var sortB = G.el('button', { type: 'button', 'class': 'gm-sortb' }, [sortName(), G.el('i')]);
+        sortB.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation(); G.send('haptic', { kind: 'gesture' });
+          gmSheet([G.el('div', { 'class': 'gm-sh' }, [G.el('div', {}, [G.el('b', { text: '정렬' })])])].concat(GM_SORTS.map(function (o) {
+            var on = (GM.ssort || 'rel') === o[0];
+            var b = G.el('button', { type: 'button', 'class': 'gm-mi' + (on ? ' on' : '') }, [G.el('i', { style: '-webkit-mask-image:url("' + gmIcon(on ? 'play' : 'list') + '")' }), G.el('span', { text: o[1] })]);
+            b.addEventListener('click', function (ev) {
+              ev.preventDefault(); ev.stopPropagation(); gmMenuClose();
+              if (on) return;
+              GM.ssort = o[0]; sortB.firstChild.textContent = o[1];
+              var sorted = gmSortList(rel, GM.ssort);
+              list.splice.apply(list, [0, list.length].concat(sorted)); // 전체 재생·곡 줄이 같은 배열을 봄
+              var nb = gmList(list, false); nb.classList.add('gm-resort'); box.replaceWith(nb); box = nb;
+            }, true);
+            return b;
+          })), 'pl-sheet');
+        }, true);
+        body.appendChild(G.el('div', { 'class': 'gm-srow' }, [cnt, G.el('span', { 'class': 'gh-sp' }), sortB,
+          gmPill('s', '전체 재생', 'play', function () { var l = gmSelOr(list); gmSelEnd(); gmPlay(l, 0, false); })]));
         var box = gmList(list, false), tail = G.el('div', { 'class': 'gm-load', text: '' });
         body.appendChild(box); body.appendChild(tail);
         // 끝까지 내리면 다음 묶음 (같은 곡·이미 있는 곡은 빼고 아래에 붙임)
@@ -6859,11 +7515,12 @@
             var have = {}; list.forEach(function (x) { have[gmKey(x)] = 1; have[x.id] = 1; });
             gmAliasLearn(al, more);
             var add = gmRelevance(gmPure(gmDedupe(more)).filter(function (x) { return !have[x.id] && !have[gmKey(x)]; }), q, al, strictMore);
+            if (ainfo) add = add.filter(function (x) { return isArt(x) && !gmNonSong(x, q) && (!x.secs || x.secs <= 420); });
             rel = rel.concat(add);
             if ((GM.ssort || 'rel') === 'rel') add.forEach(function (x) { list.push(x); box.appendChild(gmRow(list, list.length - 1, 0)); });
             else if (add.length) { var sorted2 = gmSortList(rel, GM.ssort); list.splice.apply(list, [0, list.length].concat(sorted2)); var nb2 = gmList(list, false); box.replaceWith(nb2); box = nb2; }
             if (GM.sel) gmSelPaint();
-            cnt.textContent = '검색 결과 ' + list.length + '곡';
+            cnt.textContent = '노래 ' + list.length + '곡';
             var c = (GM.sconts || {})[q];
             if (!c || (!c[0] && !c[1])) { done = true; tail.textContent = ''; } else tail.textContent = add.length ? '' : '';
             if (!add.length && !done) G.setTimeout.call(W, function () { GM.moreFn && GM.moreFn(); }, 300); // 이번 묶음이 다 걸러졌으면 한 번 더
@@ -7027,7 +7684,7 @@
       '#glide-mp .cmhd{flex:none;touch-action:none}#glide-mp .cmg{width:36px;height:4px;margin:8px auto 4px;border-radius:2px;background:rgba(255,255,255,.28)}' +
       '#glide-mp .cmt{display:flex;align-items:center;gap:8px;padding:4px 8px 6px 18px}#glide-mp .cmt b{font:800 17px/1.3 ' + F + '}#glide-mp .cmt span{flex:1;font:500 14px/1.3 ' + F + ';color:rgba(255,255,255,.55)}' +
       '#glide-mp .cmx{all:unset;flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:20px;cursor:pointer}#glide-mp .cmx:active{background:rgba(255,255,255,.1)}#glide-mp .cmx i{width:20px;height:20px;background-color:#fff;-webkit-mask:url("' + gmIcon('close') + '") center/20px 20px no-repeat}' +
-      '#glide-mp .cmso{flex:none;display:flex;gap:8px;padding:2px 18px 10px;border-bottom:1px solid rgba(255,255,255,.07)}#glide-mp .cmso button{all:unset;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.1);font:600 13px/1 ' + F + ';color:rgba(255,255,255,.85);cursor:pointer}#glide-mp .cmso button[aria-pressed=true]{background:#fff;color:#111}' +
+      '#glide-mp .cmso{flex:none;display:flex;gap:8px;padding:2px 18px 10px;border-bottom:1px solid rgba(255,255,255,.07)}#glide-mp .cmso button{all:unset;padding:10px 14px;border-radius:8px;background:rgba(255,255,255,.1);font:600 13px/1 ' + F + ';color:rgba(255,255,255,.85);cursor:pointer}#glide-mp .cmso button[aria-pressed=true]{background:#fff;color:#111}' +
       '#glide-mp .cmbd{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 0 calc(16px + env(safe-area-inset-bottom))}' +
       '#glide-mp .cmr{display:flex;gap:12px;padding:10px 18px}#glide-mp .cmr img{flex:none;width:28px;height:28px;border-radius:14px;background:rgba(255,255,255,.1)}#glide-mp .cmr>div{flex:1;min-width:0}' +
       '#glide-mp .cmr small{display:block;font:500 12px/1.3 ' + F + ';color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
