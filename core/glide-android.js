@@ -59,7 +59,7 @@
   // 스타일 (버튼, PIP, 확대, 안내 문구)
   // ===========================================================================
   var BTN = 'glide-header-button', ANIM = 'glide-x-header';
-  var LOGO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232F4BF0'/%3E%3Cstop offset='1' stop-color='%231A2BA8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='108' height='108' rx='30' fill='url%28%23g%29'/%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='12'%3E%3Cpath d='M30 32L50 54L30 76' stroke='%237D8FFF'/%3E%3Cpath d='M56 32L76 54L56 76' stroke='%23DDF46A'/%3E%3C/g%3E%3C/svg%3E";
+  var LOGO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='20' fill='%2316161B'/%3E%3Ccircle cx='54' cy='54' r='33' fill='none' stroke='%23FFFFFF' stroke-opacity='.18' stroke-width='12'/%3E%3Cpath d='M54 21A33 33 0 1 1 21 54' fill='none' stroke='%23EE2B2B' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M44 38L71 54L44 70Z' fill='%23FFFFFF' stroke='%23FFFFFF' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E"; // 로고 '진행 링 재생' (design/logo-small.svg, 2026-12-01)
   var LOCK_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E";
   var SUN_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E";
   var ROT_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='3' width='10' height='18' rx='2'/%3E%3Cpath d='M3 12a9 9 0 0 1 3-6.7M21 12a9 9 0 0 1-3 6.7'/%3E%3Cpath d='M3 5v3h3M21 19v-3h-3'/%3E%3C/svg%3E";
@@ -231,6 +231,20 @@
     css += '@media (orientation:portrait){html.glide-notop ytm-engagement-panel{top:56.25vw!important}}' +
       'html.glide-notop ytm-related-chip-cloud-renderer{position:relative!important;top:auto!important;transform:none!important;height:auto!important;' +
       'opacity:1!important;pointer-events:auto!important;display:block!important;transition:none!important;z-index:auto!important}\n';
+    // 넓은 가로 화면(펼친 폴드·태블릿, 폭 931px 이상): 유튜브 웹은 오른쪽 칸(추천 목록·댓글·설명 창·재생목록)을 256px 로 고정해
+    // 댓글이 한 줄에 열몇 자뿐이었음 (2026-12-01 사용자 "댓글창이 너무 좁아"). 오른쪽 칸 전체를 화면의 40%(320~500px)로 넓히고
+    // 영상 칸(ytm-watch margin-right)도 같이 줄임. 상단 바를 숨긴 영상 화면이면 칸 위 48px 빈 띠도 없앰
+    var RW = 'min(500px,max(320px,40vw))';
+    css += '@media (min-width:931px) and (orientation:landscape){' +
+      'html ytm-watch{margin-right:' + RW + '!important}' +
+      // 영상 칸(고정 위치, 유튜브 right:256px). 전체화면·앱 전체화면·PIP 에서는 유튜브·Glide 규칙 그대로
+      'html:not(.glide-full):not(.glide-pip):not(:has(:fullscreen)) body:not(.page-shorts):not([faux-fullscreen=true]) .player-container{right:' + RW + '!important}' +
+      'html ytm-single-column-watch-next-results-renderer .related-items-container,html ytm-single-column-watch-next-results-renderer>ytm-playlist,' +
+      'html ytm-single-column-watch-next-results-renderer .playlist-content,html .playlist-entrypoint-background-protection,html ytm-playlist-panel-entry-point,' +
+      'html ytm-engagement-panel:not(.is-shorts-style):not(.ignore-landscape-max-width){width:' + RW + '!important}' +
+      'html.glide-notop ytm-single-column-watch-next-results-renderer .related-items-container,html.glide-notop ytm-single-column-watch-next-results-renderer>ytm-playlist,' +
+      'html.glide-notop ytm-engagement-panel:not(.is-shorts-style):not(.force-fullscreen){top:0!important}' +
+      'html.glide-notop ytm-single-column-watch-next-results-renderer .related-items-container{bottom:0!important;height:auto!important}}\n';
     // 댓글 창 안쪽: 유튜브 앱처럼 촘촘하게 (2026-11-20 같은 폰 비교). 프로필 사진 24px·글 칸 48px부터, '자세히 알아보기'는 작은 한 줄,
     // 댓글 입력칸은 아래에 붙은 막대(누르면 키보드 바로 위에 입력창 — 실기 확인). 막대 배경은 창 배경을 물려받음(밝게·어둡게 모두)
     // 주의: 댓글 본문도 <button>(YtmCommentRendererContent)이라 답글 칸의 button 전체를 건드리면 답글이 찌그러짐 → '답글 더보기' 버튼만
