@@ -1,12 +1,13 @@
 {
-  "versionCode": 30014,
-  "versionName": "1.0.14",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.14.apk",
-  "sha256": "f81a1cb4b74274655a7edb357273c3fb0a8cacafba35b3b6315277f0e1e61b15",
-  "size": 4802468,
+  "versionCode": 30015,
+  "versionName": "1.0.15",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.15.apk",
+  "sha256": "e6aaae40c2eca4b194ef5dc33554da4e07b5bcce3f3c4364ceca83a7a3e1aa63",
+  "size": 4805320,
   "notes": [
-    "앱 로고가 바뀌었어요: 검은 바탕에 빨간 진행 링과 재생 버튼 (앱 아이콘·알림·시작 화면)",
-    "펼친 폴드·태블릿처럼 넓은 가로 화면에서 댓글 창과 오른쪽 추천 목록이 넓어졌어요 (예전엔 한 줄에 몇 글자뿐)"
+    "유튜브가 영상 아래 버튼 줄을 새 모양으로 보여 줄 때도 채널 이름·구독자 수, 좋아요 수, 오프라인 저장·장면 저장·Glide 버튼이 그대로 보여요",
+    "아래 추천 목록을 내린 채 전체화면을 오가도 보던 자리가 그대로 남아요 (예전엔 나오면 엉뚱한 영상들이 보였음)",
+    "전체화면으로 바꿀 때 화면 처리가 조금 가벼워졌어요"
   ],
   "date": "2026-12-01"
 }

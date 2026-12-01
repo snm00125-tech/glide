@@ -82,6 +82,8 @@
       '#glide-bright-bar>b{position:absolute;left:0;right:0;bottom:8px;height:20px;background:url("' + SUN_ICON + '") center/18px 18px no-repeat;filter:invert(.6);pointer-events:none}\n';
     css += '[data-glide-fb]{display:none!important}\n';
     css += '.ytVideoSubtitleViewModelSubstring[data-glide-dup]{display:none!important}\n';
+    // 전체화면을 오가는 동안 문서 높이 붙잡기 (fspHold): 가로에서 목록이 짧아져 스크롤이 맨 아래로 밀리며 목록을 더 불러오던 것
+    css += 'html.glide-fsh{min-height:var(--glide-fsh)!important}\n';
     css += 'html.glide-pip #glide-bright-btn,html.glide-pip #glide-bright-bar{display:none!important}\n';
     // 전체화면 가로·세로 바꾸기 버튼 (오른쪽 가운데, 화면 가장자리 여백만큼 안쪽)
     css += '#glide-rot-btn{all:unset;position:fixed;right:calc(16px + env(safe-area-inset-right,0px));top:50%;width:44px;height:44px;margin-top:-22px;border-radius:22px;z-index:2147483647;pointer-events:auto;cursor:pointer;' +
@@ -158,6 +160,16 @@
       // (2026-11-26: 버튼이 적어 줄에 남는 자리가 있으면 좋아요가 47px 들여 있었음, 412px 실제 사이트)
       'html.glide-owner .slim-video-action-bar-actions .slim-subscribe-button + .slim_video_action_bar_renderer_button{margin-left:0!important}' +
       'html:not(.glide-owner) #glide-owner{display:none!important}' +
+      // 새 모양(yt-compactify, 2026-12 유튜브 A/B): 사진·구독만 있고 이름이 없던 줄 → 위와 같이 Glide 채널 줄을 위에, 유튜브 사진은 그 줄의 사진 자리로,
+      // 구독 버튼은 숨기고(Glide 줄의 구독이 대신 누름), 아이콘 버튼들은 유튜브 앱처럼 왼쪽부터 글자 있는 알약으로 (넘치면 옆으로 넘김)
+      'html.glide-owner yt-compactify-video-action-bar-view-model{position:relative!important;margin-top:50px!important;padding-left:0!important;padding-right:0!important}' +
+      'html.glide-owner yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelChannelBarContainer{position:absolute!important;left:12px!important;top:-41px!important;width:32px!important;height:32px!important;overflow:hidden!important;z-index:1!important}' +
+      'html.glide-owner yt-compactify-video-action-bar-view-model .ytChannelBarHeaderViewModelHost{margin:0!important;padding:0!important}' +
+      'html.glide-owner yt-compactify-video-action-bar-view-model .ytCompactChannelBarViewModelButtons{display:none!important}' +
+      // 유튜브는 버튼들이 칸에 맞는지 잰 뒤에야 보이게 함(opacity 0 → 1). 글자를 붙여 넘치니 끝내 투명으로 남았음 → 늘 보임, 넘치면 옆으로 넘김
+      'yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelActionButtons{justify-content:flex-start!important;overflow-x:auto!important;scrollbar-width:none!important;margin:0!important;padding:0 8px!important;opacity:1!important;pointer-events:auto!important}' +
+      'yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelActionButtons::-webkit-scrollbar{display:none}' +
+      'yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelActionButtons>*{margin:0!important;flex:none!important}' +
       '#glide-owner{position:absolute;left:0;right:0;top:-50px;height:50px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:6px 12px 4px 12px}' +
       '#glide-owner .gw-ch{display:flex;align-items:center;gap:12px;min-width:0;flex:1;text-decoration:none;color:inherit}' +
       '#glide-owner .gw-ch img{width:32px;height:32px;border-radius:50%;flex:none;object-fit:cover;background:rgba(128,128,128,.2)}' +
@@ -201,7 +213,8 @@
     css += '.ytLockupViewModelHost>yt-touch-feedback-shape{display:none!important}' +
       // 대신 Glide 누름 표시(아래 '누른 순간 반응'): 손가락이 머문 항목에만, 스크롤하면 바로 사라짐
       '#glide-press{position:fixed;z-index:3;pointer-events:none;border-radius:12px;opacity:0;background:rgba(0,0,0,.08);transition:opacity .15s ease-out}#glide-press.d{background:rgba(255,255,255,.13)}#glide-press.on{opacity:1;transition:opacity .05s ease-in}' +
-      ':is(ytm-rich-item-renderer,ytm-video-with-context-renderer,ytm-compact-video-renderer,yt-lockup-view-model,ytm-media-item),:is(ytm-rich-item-renderer,ytm-video-with-context-renderer,ytm-compact-video-renderer,yt-lockup-view-model,ytm-media-item) *{-webkit-tap-highlight-color:transparent!important}\n';
+      // 탭 강조색은 물려받는 속성이라 항목에만 줌 (예전 '항목 *' 규칙은 모든 요소를 검사해 화면 전환 때 스타일 계산이 무거웠음, 2026-12-01 폰 측정 — 안쪽 1078개 모두 투명 확인)
+      ':is(ytm-rich-item-renderer,ytm-video-with-context-renderer,ytm-compact-video-renderer,yt-lockup-view-model,ytm-media-item){-webkit-tap-highlight-color:transparent!important}\n';
     // 전체화면 제목 줄 (1.8.9): 유튜브 앱처럼 조작부가 보일 때 왼쪽 위에 ⌄ · 제목(굵게 18) · 채널 이름(회색 12). 아래 '전체화면 제목 줄' 참고
     css += '#glide-fstitle{display:flex;align-items:center;gap:4px;padding:9px 0 0 4px;max-width:100%;box-sizing:border-box;pointer-events:none}#glide-fstitle[hidden]{display:none}' +
       '#glide-fstitle.gf-abs{position:absolute;left:0;top:0;right:176px;max-width:none;z-index:1}' +
@@ -305,7 +318,10 @@
     var HWP = [];
     // 다 본 영상 막대도 yt-progress-bar·role=slider 라 태그·역할로는 못 가름 → 미리보기 플레이어 칸 안인지로만
     var HW_NOT = ':not(#video-preview-portal *, ytm-video-preview *, yt-inline-player-controls *, #movie_player *, ytm-inline-playback-renderer *)';
-    for (var hw = 90; hw <= 100; hw++) { HWP.push('[aria-valuetext="' + hw + '%"]' + HW_NOT); HWP.push('.thumbnail-overlay-resume-playback-progress[style*="width: ' + hw + '"]' + HW_NOT); }
+    // 90~99%·100% 를 조건 두 개로 (예전엔 11개 → 항목마다 안쪽 요소 전부를 22가지로 검사해, 위 탭 강조색 규칙과 합쳐 전체화면 전환 때
+    // 스타일 계산이 약 15% 더 걸렸음, 2026-12-01 폰 측정). '9%'·'9.5%' 는 안 걸리게
+    HWP.push('[aria-valuetext^="9"][aria-valuetext$="%"]:not([aria-valuetext="9%"]):not([aria-valuetext^="9."])' + HW_NOT, '[aria-valuetext="100%"]' + HW_NOT);
+    for (var hw = 90; hw <= 100; hw++) HWP.push('.thumbnail-overlay-resume-playback-progress[style*="width: ' + hw + '"]' + HW_NOT);
     css += 'html.glide-hw :is(ytm-rich-item-renderer,ytm-video-with-context-renderer,ytm-compact-video-renderer,ytm-media-item,yt-lockup-view-model):has(:is(' + HWP.join(',') + ')){display:none!important}\n';
     css += 'h2.ytVideoMetadataViewModelTitle .ytAttributedStringHost{white-space:normal!important;line-height:inherit!important}' +
       // 유튜브가 제목 칸 높이를 45px로 고정해 둘째 줄 아래가 잘렸음(줄 높이 26px × 2 = 52px, 실기 확인) → 줄 높이를 유튜브 앱처럼 줄이고 높이는 2줄만큼
@@ -416,6 +432,62 @@
     return null;
   }
   function resized() { try { W.dispatchEvent(new Event('resize')); } catch (e) { /* ignore */ } }
+  // ---- 전체화면을 오가도 보던 자리 그대로 (2026-12-01 폰 측정, 사용자: "전체모드·일반모드 바꿀 때 버벅일 때가 있어") ----
+  // 전체화면 동안 화면 폭이 바뀌면(가로) 아래 추천 목록의 배치가 달라져 브라우저가 스크롤 위치를 옮김 → 나오면 전혀 다른 영상들이 보였음
+  // (폴드2: 밀어서 전체화면 17412 → 21595 · 24844, 유튜브 전체화면 버튼 21595 → 12327, 그 사이 목록을 더 불러오기도 함).
+  // 전체화면이 아닐 때의 위치를 폭·영상과 함께 기억했다가, 전체화면에서 나와 같은 폭이 되면 1.5초 동안 그 자리로 (손가락이 닿으면 그만)
+  var FSP = { y: 0, w: 0, vid: '', wAt: 0, was: false, until: 0, lock: 0, rzAt: 0, exitAt: 0 };
+  function fspVid() { return new URLSearchParams(location.search).get('v') || ''; }
+  function fspNote() {
+    if (!onWatch()) { FSP.was = false; FSP.until = 0; document.documentElement.classList.remove('glide-fsh'); return; }
+    var now = Date.now();
+    if (inFull()) {
+      if (!FSP.was) { FSP.was = true; FSP.until = 0; }
+      return;
+    }
+    if (FSP.was) {
+      FSP.was = false;
+      FSP.until = now + 1500;
+      FSP.exitAt = now;
+      [60, 200, 400, 700, 1000, 1400].forEach(function (ms) { G.setTimeout.call(W, fspNote, ms); });
+      G.setTimeout.call(W, fspRelease, 1600);
+    }
+    if (now < FSP.until) {
+      if (innerWidth === FSP.w && fspVid() === FSP.vid && Math.abs(W.scrollY - FSP.y) > 2) {
+        // 배치가 바뀐 직후(나온 지 0.35초 안, 화면 크기가 바뀐 지 0.5초 안)에 생긴 차이만 되돌림.
+        // 그 밖의 스크롤은 유튜브·사용자가 옮긴 것이라 그대로 두고 그만함 (나온 직후 페이지가 스크롤한 것까지 되돌렸음 — android-page 시험)
+        if (now - FSP.exitAt < 350 || now - FSP.rzAt < 500) W.scrollTo(0, FSP.y);
+        else FSP.until = 0;
+      }
+      return;
+    }
+    // 전체화면 버튼을 누른 직후는 기억하지 않음: 유튜브가 전체화면을 켜기 직전에 먼저 맨 위로 올림(폰 기록: 0.035초 전) → 0을 보던 자리로 기억했었음
+    if (now < FSP.lock) return;
+    if (document.documentElement.classList.contains('glide-fsh')) fspRelease(); // 버튼을 눌렀는데 전체화면이 안 열렸으면 붙잡은 높이를 풂
+    // 폭이 막 바뀐 동안(폰을 돌려 전체화면으로 들어가는 중 등)은 기억하지 않음
+    if (FSP.w && innerWidth !== FSP.w) { if (!FSP.wAt) FSP.wAt = now; if (now - FSP.wAt < 1500) return; }
+    FSP.wAt = 0; FSP.w = innerWidth; FSP.vid = fspVid(); FSP.y = W.scrollY;
+  }
+  // 가로 전체화면에서는 목록 칸이 짧아져(폰: 문서 높이 25240 → 14112) 스크롤 위치가 맨 아래로 밀리고, 유튜브가 끝까지 내린 줄 알고
+  // 목록을 12개씩 더 불러왔음(전환 중 쓸데없는 받기·그리기). 들어가는 순간의 문서 높이를 붙잡아 둠(html.glide-fsh, 나온 뒤 풂)
+  function fspHold() {
+    if (!onWatch() || inFull()) return;
+    var de = document.documentElement;
+    FSP.w = innerWidth; FSP.vid = fspVid(); FSP.y = W.scrollY; FSP.wAt = 0; FSP.lock = Date.now() + 1200;
+    de.style.setProperty('--glide-fsh', de.scrollHeight + 'px');
+    de.classList.add('glide-fsh');
+  }
+  function fspRelease() { if (!inFull() && Date.now() >= FSP.until) document.documentElement.classList.remove('glide-fsh'); }
+  document.addEventListener('click', function (e) {
+    var t = e.target, btn = null;
+    try { btn = t && t.closest ? t.closest(A.fullscreenButtons.join(',')) : null; } catch (err) { btn = null; }
+    if (btn) fspHold();
+  }, true);
+  W.addEventListener('scroll', fspNote, { passive: true });
+  W.addEventListener('resize', function () { FSP.rzAt = Date.now(); fspNote(); }, true);
+  document.addEventListener('fullscreenchange', fspNote);
+  W.addEventListener('glide:fullstate', fspNote);
+  W.addEventListener('touchstart', function () { FSP.until = 0; }, { capture: true, passive: true });
 
   // 앱에 페이지 안 전체화면(유튜브 가짜 전체화면·앱 대체 전체화면) 상태를 알림 → 앱이 시스템 바를 숨기고 화면 방향을 맞춤
   // (브라우저 전체화면은 앱이 직접 알게 되므로 제외)
@@ -587,6 +659,7 @@
   }, true);
   function setAppFull(on) {
     if (on === appFull()) return;
+    if (on) fspHold();
     document.documentElement.classList.toggle('glide-full', on);
     if (!on) { document.documentElement.classList.remove('glide-zoom'); CENTER = false; } // 페이지가 스스로 끈 경우에도 (다음 위로 밀기 전체화면이 곧바로 풀렸음 — 전수조사 반영)
     ytFsUi(on);
@@ -1792,6 +1865,10 @@
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); onClick(); }, true);
     return b;
   }
+  // 영상 아래 버튼 줄: 예전 모양(ytm-slim-video-action-bar-renderer)과 새 모양(yt-compactify-video-action-bar-view-model, 2026-12 유튜브 A/B 시험 —
+  // 사진·구독 버튼만 있고 채널 이름·구독자 수가 없음, 버튼은 아이콘만). 두 모양 모두 Glide 채널 줄·글자 버튼을 붙임
+  var ABAR = 'ytm-slim-video-action-bar-renderer, yt-compactify-video-action-bar-view-model';
+  var BAR_SEL = 'ytm-slim-video-action-bar-renderer .slim-video-action-bar-actions, yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelActionButtons';
   // 버튼 줄의 '더보기(⋯)' 버튼 칸: Glide 버튼은 그 앞에 (유튜브 앱처럼 ⋯가 맨 끝)
   function moreSlot(bar) {
     var m = bar.querySelector('button[aria-label="더보기"], button[aria-label="More actions"], button[aria-label="추가 작업"]');
@@ -1812,7 +1889,7 @@
   })();
   function ensureSaveButton() {
     if (!onWatch() || !S().enabled || CAP) return;
-    var bar = document.querySelector('ytm-slim-video-action-bar-renderer .slim-video-action-bar-actions');
+    var bar = document.querySelector(BAR_SEL);
     if (!bar) return;
     var slot = moreSlot(bar);
     if (S().saveButton && !bar.querySelector('#glide-save-btn')) {
@@ -1835,6 +1912,11 @@
       if (slot) bar.insertBefore(g, slot); else bar.appendChild(g);
       if (!injected) { injected = true; G.send('headerButton', { ok: true }); log('info', '영상 아래 버튼 줄에 Glide 버튼 추가'); }
     }
+    // ⋯ 가 Glide 버튼보다 늦게 그려지면 앞에 끼어 있었음(새 모양, 실제 사이트) → Glide 버튼(우리 것)만 ⋯ 앞으로 옮김
+    if (slot) ['glide-save-btn', 'glide-frame-btn', 'glide-row-btn'].forEach(function (id) {
+      var c = document.getElementById(id);
+      if (c && c.parentNode === bar && (slot.compareDocumentPosition(c) & 4)) bar.insertBefore(c, slot);
+    });
     labelActions(bar);
     ensureOwnerRow(bar);
     subDedupe();
@@ -1890,9 +1972,19 @@
   // 유튜브 요소는 옮기지 않고(유튜브가 다시 그리면 깨짐) Glide 줄을 따로 만들어 보여 주고, 원래 사진·구독 버튼은 숨김.
   // 구독 버튼은 유튜브 구독 버튼을 대신 누름(구독 취소 확인 창 등 유튜브 동작 그대로). 글자·상태는 유튜브 버튼을 따라감
   var OWN = { miss: 0, href: '' };
+  // 새 모양의 채널 사진(유튜브 버튼)을 누르면 유튜브가 영상 웹뷰 안에서 채널로 옮겨 감 → 이름을 누를 때와 같이 Glide 채널 링크로
+  W.addEventListener('click', function (e) {
+    var t = e.target, h = t && t.closest && t.closest('yt-compactify-video-action-bar-view-model yt-channel-bar-header-view-model');
+    var link = h && document.querySelector('#glide-owner .gw-ch');
+    if (!link || link.getAttribute('href') === '#') return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    link.click();
+  }, true);
   function ensureOwnerRow(bar) {
-    var icon = bar.querySelector('a.slim-video-owner-icon'), subWrap = bar.querySelector('.slim-subscribe-button');
-    var host = bar.closest('ytm-slim-video-action-bar-renderer');
+    var host = bar.closest(ABAR);
+    var compact = !!host && host.tagName === 'YT-COMPACTIFY-VIDEO-ACTION-BAR-VIEW-MODEL';
+    var icon = compact ? host.querySelector('yt-channel-bar-header-view-model') : bar.querySelector('a.slim-video-owner-icon');
+    var subWrap = compact ? host.querySelector('yt-subscribe-button-view-model') : bar.querySelector('.slim-subscribe-button');
     var row = document.getElementById('glide-owner');
     if (!host) return;
     if (!icon) {
@@ -1902,23 +1994,26 @@
     }
     OWN.miss = 0;
     // '김치와 마라탕, 구독자 1.46만명. 채널로 이동합니다.' → 이름, 구독자 수 (유튜브 앱은 '1.46만'처럼 짧게)
-    var m = /^(.*?),\s*구독자\s*([\d.,]+\s*[천만억]?)\s*명/.exec(icon.getAttribute('aria-label') || '');
-    var en = !m && /^(.*?),\s*([\d.,]+[KMB]?)\s*subscribers/i.exec(icon.getAttribute('aria-label') || '');
+    var m = /^(.*?),?\s*구독자\s*([\d.,]+\s*[천만억]?)\s*명/.exec(icon.getAttribute('aria-label') || '');
+    var en = !m && /^(.*?),?\s*([\d.,]+[KMB]?)\s*subscribers/i.exec(icon.getAttribute('aria-label') || '');
     var name = m ? m[1] : en ? en[1] : (icon.getAttribute('aria-label') || '').split(',')[0];
     var count = m ? m[2] : en ? en[2] : '';
     // 구독자 수 옆에 올린 때 ('1.46만 · 3일 전', 2026-11-23 사용자). 플레이어 정보의 게시일(이 영상 것일 때만)
     var age = ownerAge();
     if (age) count = count ? count + ' · ' + age : age;
     var img = icon.querySelector('img'), src = img && img.getAttribute('src');
+    var vm0 = compact ? curChannel() : null;
+    var href = icon.getAttribute('href') || (vm0 && vm0.channelId ? '/channel/' + vm0.channelId : '#');
     var subBtn = subWrap && subWrap.querySelector('button');
     var subText = subBtn ? (subBtn.textContent || '').trim() : '';
     if (!row || row.parentNode !== host) {
       if (row) row.remove();
-      var a = G.el('a', { 'class': 'gw-ch', href: icon.getAttribute('href') || '#' }, [G.el('img', { alt: '' }), G.el('b'), G.el('span')]);
+      // 새 모양의 채널 사진은 링크가 아닌 유튜브 버튼이라 주소가 없음 → 채널 ID 로 만든 주소(예전 모양처럼 링크 가로채기가 둘러보기로 보냄)
+      var a = G.el('a', { 'class': 'gw-ch', href: href }, [G.el('img', { alt: '' }), G.el('b'), G.el('span')]);
       var sb = G.el('button', { type: 'button', 'class': 'gw-sub' });
       sb.addEventListener('click', function (e) {
         e.preventDefault(); e.stopPropagation();
-        var real = document.querySelector('ytm-slim-video-action-bar-renderer .slim-subscribe-button button');
+        var real = document.querySelector('ytm-slim-video-action-bar-renderer .slim-subscribe-button button, yt-compactify-video-action-bar-view-model yt-subscribe-button-view-model button');
         if (real) real.click();
         G.setTimeout.call(W, function () { ensureSaveButton(); }, 400);
       }, true);
@@ -1939,7 +2034,7 @@
     var bellBtn = row.querySelector('.gw-bell');
     if (bellBtn) { bellBtn.hidden = !vm; bellBtn.setAttribute('aria-pressed', String(bellOn)); bellBtn.setAttribute('aria-label', bellOn ? '새 영상 알림 끄기' : '새 영상 알림 켜기'); }
     var link = row.firstChild;
-    if (link.getAttribute('href') !== icon.getAttribute('href')) link.setAttribute('href', icon.getAttribute('href') || '#');
+    if (link.getAttribute('href') !== href) link.setAttribute('href', href);
     if (src && link.firstChild.getAttribute('src') !== src) link.firstChild.setAttribute('src', src);
     if (link.children[1].textContent !== name) link.children[1].textContent = name;
     if (link.children[2].textContent !== count) link.children[2].textContent = count;
@@ -2003,7 +2098,6 @@
   // 버튼 줄 옆으로 넘기기: 글자를 붙여 줄이 화면보다 길어졌는데, 유튜브의 영상 아래 영역 처리기(.watch-below-the-player ontouchmove)가
   // 모든 손가락 움직임을 preventDefault 해서 웹 엔진이 옆으로 넘기지 않았음 (실기 확인) → 이 줄에서 시작한 가로 움직임은 Glide가 직접 넘김
   var RS = null;
-  var BAR_SEL = 'ytm-slim-video-action-bar-renderer .slim-video-action-bar-actions';
   var rsGlide = 0; // 관성 세대: 다시 잡으면 앞 관성을 멈춤 (손가락과 번갈아 움직여 떨렸음 — 전수조사 반영)
   W.addEventListener('touchstart', function (e) {
     RS = null;
@@ -3784,7 +3878,7 @@
   G.onCommand('queueNext', function () { quAdvance('다음 버튼'); });
   // 영상 화면: 버튼 줄 아래 '다음에 재생 N개' 줄
   function quRow() {
-    var host = role() === 'player' && onWatch() ? document.querySelector('ytm-slim-video-action-bar-renderer') : null;
+    var host = role() === 'player' && onWatch() ? document.querySelector(ABAR) : null;
     // 영상 화면을 벗어나면(작은 플레이어를 닫아 홈으로 옮김 등) 목록 창도 닫음 — 다음 영상 위에 남아 있었음 (독립 검토 반영)
     if (!host && QU.sheet) quSheetClose();
     if (!host || !QU.items.length || !S().enabled) { if (QU.row) { QU.row.remove(); QU.row = null; } return; }
