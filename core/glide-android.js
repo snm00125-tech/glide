@@ -1290,7 +1290,10 @@
   document.addEventListener('touchcancel', lpClear, { capture: true, passive: true });
   // 길게 누르면 웹뷰가 띄우는 링크·이미지 메뉴(웹 느낌)를 막음
   // 입력칸(검색·댓글·추천 주제 검색)은 그대로: 막으면 붙여넣기·글자 선택이 안 됨 (전수조사 반영)
-  document.addEventListener('contextmenu', function (e) { var t = e.target; if (t && t.closest && t.closest('input, textarea, [contenteditable=""], [contenteditable="true"]')) return; if (S().enabled && onYT()) e.preventDefault(); }, true);
+  // 게시판(커뮤니티·멤버십) 글 본문도 그대로: 길게 눌러 글을 골라 복사할 수 있게 (2026-12-03 사용자: "멤버십 게시판도 복사")
+  //  — 이 contextmenu 를 막으면 안드로이드 웹뷰는 글 선택도 시작하지 않음
+  var POST_TEXT = '.ytmBackstagePostRendererHostContentText, ytm-backstage-post-renderer #content-text, ytm-post-renderer #content-text';
+  document.addEventListener('contextmenu', function (e) { var t = e.target; if (t && t.closest && t.closest('input, textarea, [contenteditable=""], [contenteditable="true"], ' + POST_TEXT)) return; if (S().enabled && onYT()) e.preventDefault(); }, true);
 
   // ---------------------------------------------------------------- 누른 순간 반응 (2026-11-20 사용자: "유튜브 앱은 누르면 바로 반응하는데 Glide는 둔탁")
   // 안드로이드 앱(유튜브 앱)처럼: 손가락이 닿고 90ms 동안 거의 안 움직이면 그 항목 위에 옅은 누름 표시, 움직이면(스크롤) 바로 지움, 아주 빠른 탭은 뗄 때 잠깐 보임.
@@ -3023,6 +3026,33 @@
     if (r === 'browse' && u.pathname === '/watch') { stopAll(e); G.send('openVideo', { url: u.href, from: openFrom(a) }); }
     else if (r === 'player' && u.pathname !== '/watch') { stopAll(e); G.send('openBrowse', { url: u.href }); }
   }, true);
+
+  // ===========================================================================
+  // 댓글·설명의 바깥 링크 (2026-12-03 사용자: "댓글에 링크가 안 눌려")
+  // 유튜브 웹은 바깥 링크(www.youtube.com/redirect?q=…)를 누르면 기본 이동을 막고 window.open(새 창)으로 엶.
+  // 앱 웹뷰는 새 창을 안 만들어서(javaScriptCanOpenWindowsAutomatically false) 아무 일도 안 일어났음.
+  // → 새 창 대신 진짜 주소(q)로 이동하는 링크를 그 자리에서 누름: 사용자가 누른 직후라 앱(shouldOverrideUrlLoading)이 브라우저 등 다른 앱으로 엶
+  // ===========================================================================
+  (function () {
+    var orig = W.open;
+    if (typeof orig !== 'function') return;
+    W.open = function (url) {
+      try {
+        var u = new URL(String(url || ''), location.href);
+        if (/(^|\.)youtube\.com$/.test(u.hostname) && u.pathname === '/redirect' && u.searchParams.get('q')) u = new URL(u.searchParams.get('q'));
+        var yt = /(^|\.)(youtube\.com|youtu\.be)$/.test(u.hostname);
+        if (!yt && /^(https?|mailto|tel|sms|market):$/.test(u.protocol)) {
+          var a = document.createElement('a');
+          a.href = u.href; a.setAttribute('data-glide-nav', '1'); a.style.display = 'none';
+          (document.body || document.documentElement).appendChild(a);
+          a.click(); a.remove();
+          log('info', '바깥 링크 열기: ' + u.hostname);
+          return null;
+        }
+      } catch (e) { /* 아래 원래 동작 */ }
+      return orig.apply(this, arguments);
+    };
+  })();
 
   // ===========================================================================
   // 시청 기록은 지문 뒤로 (2026-11-21, 사용자: "기록은 계속 저장되되, 개인정보니까 내 지문이 있어야만 볼 수 있게").
