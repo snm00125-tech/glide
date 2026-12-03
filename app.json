@@ -1,13 +1,12 @@
 {
-  "versionCode": 30017,
-  "versionName": "1.0.17",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.17.apk",
-  "sha256": "99c553e0f298f06343a399f58801d5440324ba77c3fcec8a6a16629eecd7b5f2",
-  "size": 4824064,
+  "versionCode": 30018,
+  "versionName": "1.0.18",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.18.apk",
+  "sha256": "72a5c22a557018d5cecc0ebbb9197303dab07e8c3862fcb4f286f08e74a1580f",
+  "size": 4826568,
   "notes": [
-    "댓글과 게시판(커뮤니티·멤버십) 글에 있는 바깥 링크를 누르면 이제 열려요",
-    "게시판 글 본문을 길게 누르면 글을 골라 복사할 수 있어요",
-    "동영상 대본을 '파일로 저장'하면 다운로드 › Glide 대본 폴더에 글 파일로 남아요"
+    "Glide Music 멜론 TOP100이 멜론 앱과 같은 차트(최근 24시간)로 바뀌었어요. 순위·제목·가수·순위 변동이 멜론 그대로이고, 다른 가수가 부른 곡이 섞이지 않아요",
+    "영상 화면에서 올린 때가 구독자 수 옆이 아니라 유튜브 앱처럼 조회수 옆에 나와요"
   ],
-  "date": "2026-12-03"
+  "date": "2026-12-04"
 }

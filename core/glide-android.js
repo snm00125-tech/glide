@@ -2193,25 +2193,6 @@
     G.send('frame', { data: url.slice(url.indexOf(',') + 1), w: c.width, h: c.height, title: (vd && vd.title) || document.title || '', id: (vd && vd.video_id) || '', t: Math.floor(v.currentTime || 0) });
     log('info', '장면 저장 ' + c.width + 'x' + c.height + ' ' + Math.floor(v.currentTime || 0) + '초');
   }
-  // 올린 때: '방금 · N분 전 · N시간 전 · N일 전 · N주 전 · N개월 전 · N년 전' (플레이어 정보 publishDate/uploadDate, 지금 영상 것만)
-  function ownerAge() {
-    try {
-      var p = mainPlayer(), pr = p && p.getPlayerResponse && p.getPlayerResponse(), v = new URLSearchParams(location.search).get('v');
-      if (!pr || !pr.videoDetails || pr.videoDetails.videoId !== v || pr.videoDetails.isLive) return '';
-      var mf = pr.microformat && pr.microformat.playerMicroformatRenderer;
-      var d = mf && (mf.publishDate || mf.uploadDate); if (!d) return '';
-      var t = Date.parse(d); if (!isFinite(t)) return '';
-      if (!/T/.test(d) && Date.now() - t < 86400000) return '오늘'; // 날짜만 있는 경우
-      var s = (Date.now() - t) / 1000;
-      if (s < 0) s = 0;
-      if (s < 3600) return s < 60 ? '방금' : Math.floor(s / 60) + '분 전';
-      if (s < 86400) return Math.floor(s / 3600) + '시간 전';
-      if (s < 86400 * 7) return Math.floor(s / 86400) + '일 전';
-      if (s < 86400 * 30) return Math.floor(s / (86400 * 7)) + '주 전';
-      if (s < 86400 * 365) return Math.floor(s / (86400 * 30)) + '개월 전';
-      return Math.floor(s / (86400 * 365)) + '년 전';
-    } catch (e) { return ''; }
-  }
   // 채널 줄: 유튜브 앱처럼 [사진 채널 이름 구독자 수 ......... 구독] 한 줄 (모바일 웹은 사진·구독 버튼이 버튼 줄 맨 앞에 끼어 있고 이름이 없음).
   // 유튜브 요소는 옮기지 않고(유튜브가 다시 그리면 깨짐) Glide 줄을 따로 만들어 보여 주고, 원래 사진·구독 버튼은 숨김.
   // 구독 버튼은 유튜브 구독 버튼을 대신 누름(구독 취소 확인 창 등 유튜브 동작 그대로). 글자·상태는 유튜브 버튼을 따라감
@@ -2242,9 +2223,7 @@
     var en = !m && /^(.*?),?\s*([\d.,]+[KMB]?)\s*subscribers/i.exec(icon.getAttribute('aria-label') || '');
     var name = m ? m[1] : en ? en[1] : (icon.getAttribute('aria-label') || '').split(',')[0];
     var count = m ? m[2] : en ? en[2] : '';
-    // 구독자 수 옆에 올린 때 ('1.46만 · 3일 전', 2026-11-23 사용자). 플레이어 정보의 게시일(이 영상 것일 때만)
-    var age = ownerAge();
-    if (age) count = count ? count + ' · ' + age : age;
+    // 구독자 수 옆 올린 때('1.46만 · 3일 전')는 뺌 (2026-12-04 사용자: 시간이 잘못 나옴 → 삭제)
     var img = icon.querySelector('img'), src = img && img.getAttribute('src');
     var vm0 = compact ? curChannel() : null;
     var href = icon.getAttribute('href') || (vm0 && vm0.channelId ? '/channel/' + vm0.channelId : '#');
@@ -5587,7 +5566,88 @@
   function gmChartList(ch) {
     var ids = [ch.list].concat(ch.alt || []), i = 0;
     var next = function () { var id = ids[i++]; if (!id) return Promise.resolve([]); return gmPlaylist(id, 100).then(function (l) { return l && l.length >= 50 ? l : next(); }, next); };
+    if (ch.id === 'melon') return gmMelonChart().catch(function (e) { log('warn', '멜론 차트 원본 못 받음 → 재생목록으로: ' + (e && e.message || e)); return next(); });
     return next();
+  }
+  // ---- 멜론 TOP100 원본 (2026-12-04 사용자: 멜론 앱과 순위가 아예 다르고 이상한 노래가 들어옴) ----
+  // 옮겨 둔 재생목록은 '일간' 차트(멜론 앱 TOP100은 24시간 이용량)이고, 곡을 옮기다 다른 가수 커버·같은 이름 다른 곡이 섞였음.
+  // 앱(1.0.18~)이 멜론 차트 페이지를 /glide-melon 으로 넘겨 주면 그 순위·제목·가수대로, 곡마다 유튜브에서 찾아 붙임
+  // (찾은 결과는 멜론 곡 번호로 30일 기억 → 다음부터는 새로 들어온 곡만 찾음). 예전 앱이면 재생목록 그대로
+  var GM_MELON_MAP = 'glide:gmMelonMap';
+  function gmMelonRows() {
+    return fetch('/glide-melon', { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (h) {
+      // 글자로 읽음 (유튜브 페이지는 Trusted Types 때문에 DOMParser 로 HTML 을 못 읽음)
+      // 글자 기호: &#39; · &#x27; · &Eacute;(ROSÉ) 같은 악센트 글자는 글자+기호를 합쳐서
+      var ACC = { acute: '́', grave: '̀', uml: '̈', circ: '̂', tilde: '̃', cedil: '̧', ring: '̊' };
+      var out = [], txt = function (s) { return String(s || '').replace(/<[^>]*>/g, '').replace(/&#(\d+);/g, function (a, n) { return String.fromCharCode(+n); }).replace(/&#x([0-9a-f]+);/gi, function (a, n) { return String.fromCharCode(parseInt(n, 16)); })
+        .replace(/&([A-Za-z])(acute|grave|uml|circ|tilde|cedil|ring);/g, function (a, c, k) { return (c + ACC[k]).normalize('NFC'); }).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#039;/g, "'").replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ').trim(); };
+      String(h).split(/<tr\b/).forEach(function (tr) {
+        var no = /^[^>]*data-song-no="(\d+)"/.exec(tr), t = /class="ellipsis rank01">[\s\S]*?<a\b[^>]*>([\s\S]*?)<\/a>/.exec(tr); if (!no || !t) return;
+        var rk = /class="rank\s*">\s*(\d+)/.exec(tr), r2 = /class="ellipsis rank02">([\s\S]*?)<span class="checkEllipsis"/.exec(tr) || /class="ellipsis rank02">([\s\S]*?)<\/div>/.exec(tr);
+        var ar = r2 ? (r2[1].match(/<a\b[^>]*>[\s\S]*?<\/a>/g) || []).map(txt).filter(Boolean) : [];
+        var w = /class="rank_wrap">([\s\S]*?)<\/span>\s*<\/div>/.exec(tr), wc = w ? w[1] : '', n = parseInt((txt(wc).match(/\d+/g) || ['0']).pop(), 10) || 0;
+        var chg = !w ? null : /rank_new/.test(wc) ? 'new' : /rank_up/.test(wc) ? n : /rank_down/.test(wc) ? -n : 0;
+        out.push({ no: no[1], rank: rk ? +rk[1] : out.length + 1, title: txt(t[1]), artist: ar.join(', '), chg: chg });
+      });
+      if (out.length < 50) throw new Error('곡 ' + out.length + '개');
+      return out;
+    });
+  }
+  // 비교용: 괄호(피처링·영문 제목) 빼고 글자만. 가수는 'RESCENE (리센느)' → ['rescene', '리센느']
+  function gmMlT(s) { return String(s || '').toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^0-9a-z぀-ヿ一-鿿가-힣]/g, ''); }
+  function gmMlA(s) { return String(s || '').split(/[,&()]|\s+x\s+|feat\.?/i).map(gmNorm).filter(function (x) { return x.length >= 2; }); }
+  // 유튜브 곡이 이 멜론 곡인지: 2 = 제목·가수 둘 다, 1 = 가수만 (영문 제목으로 올라온 공식 음원), 0 = 아님
+  // 제목은 '백화요란 (Inside Out)' 처럼 괄호 안 영문 제목으로 올라온 공식 음원도 맞음 (Narr.·Feat. 괄호는 제목 아님)
+  function gmMlTs(t) {
+    var a = [gmMlT(t)];
+    (String(t || '').match(/\(([^)]*)\)/g) || []).forEach(function (x) { if (!/feat|narr|prod|with|sung by|inst|ver\.?/i.test(x)) a.push(gmMlT(x.slice(1, -1))); });
+    return a.filter(function (x) { return x.length >= 1; });
+  }
+  // 곡이 아닌 영상(커버·직캠·예고·안무·리믹스·몇 시간 반복)은 안 붙임. 방송 무대·라이브·클립은 다른 게 없을 때만
+  // (2026-12-04 검사: 2013년 음악 방송 무대, 'FILM' 예고, 불후의 명곡·런닝맨·스케치북 무대가 붙었음)
+  var GM_MELON_BAD = /cover|커버|직캠|fancam|sped up|slowed|nightcore|피아노|piano|\binst\b|교차편집|teaser|티저|trailer|\bfilm\b|highlight|하이라이트|spoiler|dance practice|안무|performance video|choreography|remix|\b8d\b|1시간|1 hour|반복/i;
+  var GM_MELON_SOFT = /\blive\b|라이브|stage|무대|방송|\bkbs\b|\bmbc|\bsbs\b|jtbc|\btvn\b|m\s?countdown|엠카|음악중심|music\s?core|인기가요|뮤직뱅크|music bank|show champion|쇼챔|the show|더쇼|스케치북|sketchbook|불후의|immortal songs|더 시즌즈|the seasons|tonight show|런닝맨|스브스|야외녹음실|1thek live|killing voice|킬링보이스|clip|클립|풀버전|선공개|\bver\b|버전|reaction/i;
+  // 점수: 3 = 제목·가수 맞는 보통 영상, 2 = 제목·가수 맞는 방송·라이브, 1 = 가수만 맞는 공식 채널 (영문 제목 음원). +0.5 공식 채널, +0.5 음원(- Topic)
+  function gmMelonFit(m, x) {
+    var tt = x.raw || x.title || '', hay = gmNorm(tt + ' ' + x.ch + ' ' + x.artist), raw = gmMlT(tt), yt = gmMlT(x.title);
+    var aHit = gmMlA(m.artist).some(function (a) { return hay.indexOf(a) >= 0; });
+    var tHit = gmMlTs(m.title).some(function (tn) { return raw.indexOf(tn) >= 0 || (yt.length >= 2 && tn.indexOf(yt) >= 0); });
+    if (GM_NOISE.test(tt) || GM_MELON_BAD.test(tt)) return 0;
+    var soft = GM_MELON_SOFT.test(tt + ' ' + (x.ch || ''));
+    var s = aHit && tHit ? (soft ? 2 : 3) : aHit && gmOfficial(x) && !soft ? 1 : 0;
+    if (s && gmOfficial(x)) s += 0.5;
+    if (s && /-\s*Topic$/i.test(x.ch || '')) s += 0.5;
+    return s;
+  }
+  function gmMelonFind(m) {
+    return gmSearch(m.artist.replace(/\(.*?\)/g, ' ') + ' ' + m.title).then(function (r) {
+      var best = null, bs = 0; // 같은 점수면 앞(유튜브가 더 맞다고 본 것)
+      r.slice(0, 15).forEach(function (x) { var s = gmMelonFit(m, x); if (s > bs) { bs = s; best = x; } });
+      return best;
+    }, function () { return null; });
+  }
+  function gmMelonChart() {
+    return gmMelonRows().then(function (rows) {
+      var map = gmLsGet(GM_MELON_MAP) || {}, now = Date.now(), todo = [];
+      rows.forEach(function (m) { var c = map[m.no]; if (!(c && c.it && now - c.at < 30 * 864e5)) todo.push(m); });
+      var k = 0;
+      function worker() { var m = todo[k++]; if (!m) return Promise.resolve(); return gmMelonFind(m).then(function (x) { if (x) map[m.no] = { it: x, at: now }; return worker(); }); }
+      var ws = []; for (var j = 0; j < 6; j++) ws.push(worker());
+      return Promise.all(ws).then(function () {
+        var keep = {}, seen = {}, out = [];
+        rows.forEach(function (m) {
+          var c = map[m.no]; if (!c || !c.it || seen[c.it.id]) return; seen[c.it.id] = 1; keep[m.no] = c;
+          var it = {}; for (var p in c.it) it[p] = c.it[p];
+          it.title = m.title; it.artist = m.artist; it.rank = m.rank; it.chg = m.chg; it.melon = m.no;
+          out.push(it);
+        });
+        gmLsSet(GM_MELON_MAP, keep); // 차트에서 빠진 곡은 지움 (기억이 계속 늘지 않게)
+        log('info', '멜론 TOP100 원본: ' + rows.length + '곡 중 ' + out.length + '곡 찾음 (새로 찾음 ' + todo.length + ')');
+        if (out.length < 50) throw new Error('찾은 곡 ' + out.length + '개');
+        out.melon = true;
+        return out;
+      });
+    });
   }
   var GM_GENRES = [['발라드', '#5B7CFA'], ['댄스', '#FF5A7A'], ['힙합', '#2B2B2B'], ['R&B', '#8B5CF6'], ['인디', '#22A06B'], ['록', '#E4572E'],
     ['트로트', '#F59E0B'], ['OST', '#0EA5E9'], ['팝송', '#EC4899'], ['재즈', '#7C5A3A'], ['클래식', '#64748B'], ['로파이', '#14B8A6']];
@@ -6118,6 +6178,7 @@
   }
   // ---- 차트 순위 변동 (멜론처럼 ▲3 ▼2 NEW): 차트가 바뀌면 지난 순위를 기억해 두고 비교 (이 폰에만) ----
   function gmChartDelta(id, list) {
+    if (list.melon) { var mo = {}; list.forEach(function (x) { mo[x.id] = x.chg == null ? 0 : x.chg; }); return mo; } // 멜론 원본: 멜론이 알려 준 변동 그대로
     var key = 'glide:gmChart:' + id, st = gmLsGet(key) || {}, now = {};
     list.forEach(function (x, i) { now[x.id] = i + 1; });
     var sig = list.slice(0, 30).map(function (x) { return x.id; }).join(',');
@@ -7379,6 +7440,7 @@
   }
   function gmRow(list, i, rank, delta) {
     var it = list[i];
+    if (rank && list.melon && it.rank) rank = it.rank; // 멜론 원본: 유튜브에서 못 찾은 곡이 있어도 순위는 멜론 그대로
     var more = G.el('button', { type: 'button', 'aria-label': '곡 메뉴' }, [G.el('i')]);
     more.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); gmMenu(it, rank); }, true);
     var dl = null;
@@ -8012,7 +8074,7 @@
         if (token !== GM.token) return;
         load.remove();
         var delta = gmChartDelta(ch.id, list);
-        body.appendChild(G.el('div', { 'class': 'gm-cap', text: (ch.cap || '') + (delta ? ' · 지난 차트와 비교' : '') }));
+        body.appendChild(G.el('div', { 'class': 'gm-cap', text: list.melon ? '멜론 TOP100 · 최근 24시간 이용량 · 매시간 갱신' : (ch.cap || '') + (delta ? ' · 지난 차트와 비교' : '') }));
         body.appendChild(gmActs(list));
         body.appendChild(gmList(list, true, delta));
       }, fail);
