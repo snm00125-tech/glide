@@ -72,6 +72,24 @@
     // 아이콘은 배경 이미지로: 유튜브 CSS가 상단 바 안 SVG의 색칠을 덮어써서 안 보이는 문제를 피함
     css += '#' + BTN + '{all:unset;box-sizing:border-box;width:40px;height:40px;margin:0 2px;border-radius:20px;display:inline-block;cursor:pointer;flex:none;pointer-events:auto;position:relative;z-index:1;-webkit-tap-highlight-color:transparent;' +
       'background:url("' + LOGO + '") center/26px 26px no-repeat}' + '#' + BTN + ':active{background-color:rgba(127,127,127,.2)}\n';
+    // 반쯤 접기: 영상 칸을 접힌 선 위까지 (위 'flex' 명령)
+    css += 'html.glide-flex:not([data-glide-music]):not(.glide-full) #player-container-id #player.player-size{padding-bottom:0!important;height:var(--glide-flex-top)!important;max-height:none!important}' +
+      'html.glide-flex:not([data-glide-music]):not(.glide-full) ytm-watch .player-size.player-placeholder{padding-bottom:0!important;height:var(--glide-flex-bottom)!important}' +
+      'html.glide-flex.glide-full:not([data-glide-music]):not(.glide-flexx) #player-container-id,html.glide-flex.glide-full:not([data-glide-music]):not(.glide-flexx) #player-container-id #player,html.glide-flex.glide-full:not([data-glide-music]):not(.glide-flexx) #player-control-container{height:var(--glide-flex-top)!important;bottom:auto!important}\n';
+    css += '#glide-flexctl{position:fixed;left:0;right:0;bottom:0;top:var(--glide-flex-bottom);z-index:2147483647;display:flex;flex-direction:column;background:#0f0f0f;color:#f1f1f1;border-radius:14px 14px 0 0;' +
+      'font:400 14px/1.3 Roboto,"Noto Sans KR",sans-serif;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#glide-flexctl[hidden]{display:none}' +
+      '#glide-flexctl .hd{position:relative;flex:none;display:flex;align-items:center;height:56px;padding:0 8px 0 20px;border-bottom:1px solid rgba(255,255,255,.12);font-size:18px;font-weight:500}#glide-flexctl .hd span{flex:1}' +
+      '#glide-flexctl .grip{position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(255,255,255,.3)}' +
+      '#glide-flexctl button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;border-radius:50%}#glide-flexctl button:active{background:rgba(255,255,255,.12)}' +
+      '#glide-flexctl svg{width:24px;height:24px;fill:currentColor}#glide-flexctl svg.fl{transform:scaleX(-1)}#glide-flexctl .x{width:44px;height:44px}' +
+      '#glide-flexctl .bd{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;padding:4px 20px 12px}' +
+      '#glide-flexctl .tt{text-align:center;font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#glide-flexctl .ch{text-align:center;font-size:13px;color:#aaa;margin-top:-6px}' +
+      '#glide-flexctl .row{display:flex;justify-content:space-around;align-items:center}#glide-flexctl .row button{width:56px;height:56px}#glide-flexctl .row svg{width:32px;height:32px}' +
+      '#glide-flexctl .row .big{width:72px;height:72px}#glide-flexctl .row .big svg{width:48px;height:48px}' +
+      '#glide-flexctl .row button span{position:absolute;top:50%;left:50%;transform:translate(-50%,-30%);font-size:9px;font-weight:700}' +
+      '#glide-flexctl .tm{font-size:13px;color:#f1f1f1}#glide-flexctl .bar{position:relative;height:24px;margin:-8px 0 0;touch-action:none;cursor:pointer}' +
+      '#glide-flexctl .tr{position:absolute;left:0;right:0;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}#glide-flexctl .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}' +
+      '#glide-flexctl .ld{background:rgba(255,255,255,.4)}#glide-flexctl .pl{background:#f00}#glide-flexctl .tr b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#f00;transition:transform .1s}#glide-flexctl.drag .tr b{transform:scale(1.4)}\n';
     css += '#glide-gesture-hint{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:2147483647;padding:7px 14px;border-radius:18px;background:rgba(0,0,0,.72);color:#fff;' +
       'font:600 13px/1.2 Pretendard,Roboto,system-ui,sans-serif;pointer-events:none;transition:opacity .15s}#glide-gesture-hint[hidden]{display:none}\n';
     // 노래 재생 화면: 맨 위(18px)에 뜨면 '지금 재생 중 · 남은 곡' 머리글 글자와 겹쳐 읽기 어려워 머리글 바로 아래로, 조금 더 진하게
@@ -652,7 +670,7 @@
   }
   function watchFaux() {
     if (!document.body || typeof MutationObserver !== 'function') return;
-    new MutationObserver(function () { if (!fauxFull()) document.documentElement.classList.remove('glide-zoom'); reportFull(); })
+    new MutationObserver(function () { if (!fauxFull()) (document.documentElement.classList.remove('glide-zoom'), zmScale(1)); reportFull(); })
       .observe(document.body, { attributes: true, attributeFilter: ['faux-fullscreen'] });
     reportFull();
   }
@@ -756,7 +774,7 @@
     if (grace) { clearTimeout(ROT.t); ROT.t = G.setTimeout.call(W, function () { try { rotUpdate(); } catch (e) { /* ignore */ } }, 820); }
   }
   G.onCommand('brightness', function (arg) { if (arg && typeof arg.v === 'number' && arg.v >= 0 && !BR.touched) { BR.v = arg.v; if (BR.open) brShow(arg.v); } });
-  document.addEventListener('fullscreenchange', function () { if (!fullscreenEl()) document.documentElement.classList.remove('glide-zoom'); });
+  document.addEventListener('fullscreenchange', function () { if (!fullscreenEl()) (document.documentElement.classList.remove('glide-zoom'), zmScale(1)); });
 
   // 유튜브 전체화면 조작부 (1.8.9): Glide 손동작·회전 전체화면(html.glide-full)에서도 유튜브가 '전체화면'으로 알게 해서
   // 유튜브가 전체화면 조작부를 그리게 함 — 맨 아래 좋아요·싫어요·공유·저장 줄과 '동영상 더보기', 그 위로 올라간 진행 막대·시간·'동영상 정보'
@@ -812,7 +830,7 @@
     if (on === appFull()) return;
     if (on) fspHold();
     document.documentElement.classList.toggle('glide-full', on);
-    if (!on) { document.documentElement.classList.remove('glide-zoom'); CENTER = false; } // 페이지가 스스로 끈 경우에도 (다음 위로 밀기 전체화면이 곧바로 풀렸음 — 전수조사 반영)
+    if (!on) { (document.documentElement.classList.remove('glide-zoom'), zmScale(1)); CENTER = false; } // 페이지가 스스로 끈 경우에도 (다음 위로 밀기 전체화면이 곧바로 풀렸음 — 전수조사 반영)
     ytFsUi(on);
     reportFull();
     // 플레이어가 새 크기에 맞춰 영상·자막 크기를 다시 계산하게
@@ -1005,10 +1023,149 @@
   W.addEventListener('yt-navigate-finish', leftWatch, true);
   W.addEventListener('popstate', leftWatch, true);
 
-  function setZoom(on) {
-    document.documentElement.classList.toggle('glide-zoom', on);
-    hint(on ? '화면에 맞게 확대' : '원래 크기', 900);
+  // 반쯤 접기 (테이블 모드): 앱이 접힌 선 위치(영상 웹뷰 기준 CSS 픽셀)를 알려 주면 영상을 접힌 선 위쪽에 맞춤 — 유튜브 앱과 같음 (2026-12-05 사용자 요청)
+  //  · 영상 화면: 영상 칸 = 접힌 선 위까지, 제목·댓글은 접힌 선 아래부터  · 전체화면: 영상을 위쪽 절반에. 음악 화면은 그대로
+  G.onCommand('flex', function (a) {
+    var h = document.documentElement, on = !!(a && a.on && a.top > 120 && a.top < innerHeight - 60);
+    if (on) { h.style.setProperty('--glide-flex-top', a.top + 'px'); h.style.setProperty('--glide-flex-bottom', Math.max(a.top, a.bottom || 0) + 'px'); }
+    if (h.classList.contains('glide-flex') !== on) {
+      h.classList.toggle('glide-flex', on); FX.closed = false; h.classList.remove('glide-flexx'); log('info', on ? '반쯤 접음 → 영상을 접힌 선(' + a.top + 'px) 위로' : '반쯤 접기 끝 → 원래 배치');
+      // 유튜브 앱처럼 영상을 보다 반쯤 접으면 전체화면(위 영상 + 아래 동영상 컨트롤)으로, 다시 펴면 원래 화면으로 (2026-12-05 2차 사용자: 나눠지기는 하는데 전체화면으로 안 바뀜)
+      // 접은 채 사용자가 직접 전체화면을 나가면 그대로 둠 (접는 순간에만 바꿈). 음악 화면은 그대로
+      if (on && !inFull() && onWatch() && !h.hasAttribute('data-glide-music')) { goFull('반쯤 접음'); FX.auto = appFull(); }
+      else if (!on && FX.auto) { FX.auto = false; if (appFull()) setAppFull(false); }
+    }
+    fxSync();
+    // 유튜브가 영상 크기를 다시 계산하게
+    [60, 400].forEach(function (ms) { G.setTimeout.call(W, function () { W.dispatchEvent(new Event('resize')); }, ms); });
+  });
+  // 반쯤 접은 전체화면: 접힌 선 아래 '동영상 컨트롤' 창 (유튜브 앱 실기 녹화 그대로: 제목·채널, 이전·10초 뒤로·재생·10초 앞으로·다음, 시간, 진행 막대, ✕)
+  // ✕ = 창을 닫고 영상을 다시 화면 전체로 (다시 접었다 펴면 또 나옴)
+  var FX = { el: null, closed: false, drag: false, auto: false };
+  var FX_ICON = {
+    prev: 'M6 6h2v12H6zm3.5 6l8.5 6V6z', next: 'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z',
+    play: 'M8 5v14l11-7z', pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
+    replay: 'M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z',
+    close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'
+  };
+  function fxIcon(d, flip) { return G.el('svg', { viewBox: '0 0 24 24', 'class': flip ? 'fl' : '' }, [G.el('path', { d: d })]); }
+  function fxVideo() { return (mainPlayer() || document).querySelector('video'); }
+  function fxOn() { return document.documentElement.classList.contains('glide-flex') && inFull() && !FX.closed && !document.documentElement.hasAttribute('data-glide-music') && onWatch(); }
+  function fxAct(k) {
+    var v = fxVideo(), p = mainPlayer();
+    G.send('haptic', { kind: 'gesture' });
+    if (!v) return;
+    if (k === 'play') { if (v.ended) v.currentTime = 0; if (v.paused || v.ended) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else v.pause(); }
+    else if (k === 'back' || k === 'fwd') { var end = isFinite(v.duration) && v.duration > 0 ? v.duration - 0.5 : Infinity; v.currentTime = Math.max(0, Math.min(end, v.currentTime + (k === 'back' ? -10 : 10))); }
+    else if (k === 'next') { if (p && typeof p.nextVideo === 'function') p.nextVideo(); }
+    else if (k === 'prev') { if (v.currentTime > 3) v.currentTime = 0; else if (p && typeof p.previousVideo === 'function') p.previousVideo(); else v.currentTime = 0; }
+    fxTick();
   }
+  function fxBuild() {
+    var mk = function (k, label, icon, flip, big) {
+      var b = G.el('button', { type: 'button', 'class': 'b ' + k + (big ? ' big' : ''), 'aria-label': label }, [fxIcon(icon, flip)]);
+      if (k === 'back' || k === 'fwd') b.appendChild(G.el('span', { text: '10' }));
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); fxAct(k); });
+      return b;
+    };
+    var close = G.el('button', { type: 'button', 'class': 'x', 'aria-label': '닫기' }, [fxIcon(FX_ICON.close)]);
+    close.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); FX.closed = true; log('info', '반쯤 접기: 동영상 컨트롤 닫음 → 영상 화면 전체'); fxSync(); W.dispatchEvent(new Event('resize')); });
+    var bar = G.el('div', { 'class': 'bar' }, [G.el('div', { 'class': 'tr' }, [G.el('i', { 'class': 'ld' }), G.el('i', { 'class': 'pl' }), G.el('b')])]);
+    var el = G.el('div', { id: 'glide-flexctl', 'data-glide': 'flex' }, [
+      G.el('div', { 'class': 'hd' }, [G.el('i', { 'class': 'grip' }), G.el('span', { text: '동영상 컨트롤' }), close]),
+      G.el('div', { 'class': 'bd' }, [
+        G.el('div', { 'class': 'tt' }), G.el('div', { 'class': 'ch' }),
+        G.el('div', { 'class': 'row' }, [mk('prev', '이전 동영상', FX_ICON.prev), mk('back', '10초 뒤로', FX_ICON.replay), mk('play', '재생', FX_ICON.pause, false, true), mk('fwd', '10초 앞으로', FX_ICON.replay, true), mk('next', '다음 동영상', FX_ICON.next)]),
+        G.el('div', { 'class': 'tm' }), bar
+      ])
+    ]);
+    // 진행 막대: 누르거나 끌어서 이동
+    var seekAt = function (x) { var v = fxVideo(), r = bar.getBoundingClientRect(); if (!v || !isFinite(v.duration) || !r.width) return; v.currentTime = Math.max(0, Math.min(1, (x - r.left) / r.width)) * v.duration; fxTick(); };
+    bar.addEventListener('pointerdown', function (e) { FX.drag = true; bar.setPointerCapture(e.pointerId); el.classList.add('drag'); seekAt(e.clientX); e.preventDefault(); e.stopPropagation(); });
+    bar.addEventListener('pointermove', function (e) { if (FX.drag) seekAt(e.clientX); });
+    ['pointerup', 'pointercancel'].forEach(function (t) { bar.addEventListener(t, function () { FX.drag = false; el.classList.remove('drag'); }); });
+    // 창 안의 손동작이 영상 손동작(밀기·두 번 탭)으로 가지 않게
+    ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'click', 'dblclick'].forEach(function (t) { el.addEventListener(t, function (e) { e.stopPropagation(); }, false); });
+    return el;
+  }
+  function fxTick() {
+    if (!FX.el || FX.el.hidden) return;
+    var v = fxVideo(), p = mainPlayer(), d = {};
+    try { d = (p && p.getVideoData && p.getVideoData()) || {}; } catch (e) { d = {}; }
+    var q = function (s) { return FX.el.querySelector(s); };
+    if (q('.tt').textContent !== (d.title || '')) q('.tt').textContent = d.title || '';
+    if (q('.ch').textContent !== (d.author || '')) q('.ch').textContent = d.author || '';
+    if (!v) return;
+    var dur = isFinite(v.duration) ? v.duration : 0, t = v.currentTime || 0;
+    q('.tm').textContent = sbFmt(t) + ' / ' + sbFmt(dur);
+    q('.bar .pl').style.width = q('.bar b').style.left = (dur ? Math.min(100, t / dur * 100) : 0) + '%';
+    var bf = 0; try { if (v.buffered.length) bf = v.buffered.end(v.buffered.length - 1); } catch (e) { /* ignore */ }
+    q('.bar .ld').style.width = (dur ? Math.min(100, bf / dur * 100) : 0) + '%';
+    var st = v.ended ? 'replay' : v.paused ? 'play' : 'pause', pb = q('.b.play');
+    if (pb.getAttribute('data-st') !== st) { pb.setAttribute('data-st', st); pb.setAttribute('aria-label', st === 'pause' ? '일시정지' : st === 'replay' ? '다시 보기' : '재생'); pb.querySelector('path').setAttribute('d', FX_ICON[st]); }
+  }
+  function fxSync() {
+    var on = fxOn(), h = document.documentElement;
+    h.classList.toggle('glide-flexx', document.documentElement.classList.contains('glide-flex') && FX.closed);
+    if (!on) { if (FX.el) FX.el.hidden = true; return; }
+    if (!FX.el) FX.el = fxBuild();
+    var parent = fullscreenEl() || document.body;
+    if (FX.el.parentNode !== parent) parent.appendChild(FX.el);
+    FX.el.hidden = false; fxTick();
+  }
+  ['timeupdate', 'play', 'pause', 'ended', 'durationchange', 'loadedmetadata', 'progress'].forEach(function (t) { document.addEventListener(t, function () { if (FX.el && !FX.el.hidden) fxTick(); }, true); });
+  // 전체화면 켜고 끔·영상 화면 이동에 맞춰 (반쯤 접힌 동안만 0.5초마다 확인)
+  (function fxLoop() { try { if (document.documentElement.classList.contains('glide-flex') || (FX.el && !FX.el.hidden)) fxSync(); } catch (e) { /* ignore */ } G.setTimeout.call(W, fxLoop, 500); })();
+  // 영상 확대 (전체화면 두 손가락): 유튜브 앱처럼 벌리는 동안 영상이 손가락을 따라 커지고, 손을 떼면 '화면 채우기'나 '원래 크기'로 부드럽게 맞춰짐
+  // (2026-12-05 사용자: 확대 모션·기능을 유튜브 앱 수준으로. 예전엔 손을 뗄 때 한 번에 바뀌기만 했음). 크기 = --glide-zs (영상 칸을 꽉 채우는 배율까지)
+  // (2026-12-05 2차 사용자: 화면 채우기까지만 커지고 유튜브 앱처럼 5배 넘게 안 커짐, 확대한 뒤 초점(보는 자리)도 옮길 수 있어야 함)
+  //  → 최대 8배, 두 손가락 가운데를 기준으로 커지고, 두 손가락을 함께 옮기거나 한 손가락으로 끌면 보는 자리가 움직임. 영상 밖 빈칸은 안 보이게 막음
+  var ZMAX = 8, ZM = { s: 1, x: 0, y: 0 };
+  function zmGeom() {
+    var v = (mainPlayer() || document).querySelector('video'), p = mainPlayer();
+    if (!v || !p || !v.videoWidth || !v.videoHeight) return null;
+    var r = p.getBoundingClientRect(), ar = v.videoWidth / v.videoHeight;
+    if (!r.width || !r.height) return null;
+    var cw = Math.min(r.width, r.height * ar), ch = cw / ar;
+    return { w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2, cw: cw, ch: ch, fill: Math.max(1, Math.max(r.width / cw, r.height / ch)) };
+  }
+  function zmFill() { var g = zmGeom(); return g ? g.fill : 1; }
+  // 옮긴 거리 제한: 커진 영상이 화면보다 클 때 그 넘친 만큼만 (작으면 가운데)
+  function zmClamp(g, s, x, y) {
+    var mx = g ? Math.max(0, (s * g.cw - g.w) / 2) : 0, my = g ? Math.max(0, (s * g.ch - g.h) / 2) : 0;
+    return { x: Math.max(-mx, Math.min(mx, x)), y: Math.max(-my, Math.min(my, y)) };
+  }
+  function zmScale(s, x, y) {
+    ZM.s = s; ZM.x = x || 0; ZM.y = y || 0;
+    var st = document.documentElement.style;
+    st.setProperty('--glide-zs', String(Math.round(s * 1000) / 1000));
+    st.setProperty('--glide-zx', Math.round(ZM.x) + 'px'); st.setProperty('--glide-zy', Math.round(ZM.y) + 'px');
+  }
+  function zmOn() { return document.documentElement.classList.contains('glide-zoom'); }
+  // 채우기보다 더 커져 있음 = 한 손가락 끌기가 보는 자리 옮기기
+  function zmPanning() { return zmOn() && ZM.s > zmFill() * 1.02; }
+  function zmLabel(s) { return (Math.round(s * 10) / 10).toFixed(1) + '배'; }
+  // 손을 뗐을 때: 1.08배 아래 = 원래 크기, 채우기 아래 = 벌렸으면 채우기·오므렸으면 원래 크기, 채우기 근처 = 채우기, 그 위 = 그 배율 그대로(최대 8배)
+  function zmSettle(out, quiet) {
+    var h = document.documentElement, g = zmGeom(), fill = g ? g.fill : 1, s = ZM.s, t;
+    h.classList.remove('glide-zlive');
+    if (s < 1.08 || (s < fill * 0.97 && !out)) { h.classList.remove('glide-zoom'); zmScale(1); if (!quiet) hint('원래 크기', 900); return; }
+    if (s < fill * 1.06) { h.classList.add('glide-zoom'); zmScale(fill); if (!quiet) hint('화면 채우기', 900); return; }
+    s = Math.min(ZMAX, s); t = zmClamp(g, s, ZM.x, ZM.y);
+    h.classList.add('glide-zoom'); zmScale(s, t.x, t.y);
+    if (!quiet) hint(zmLabel(s), 900);
+  }
+  function setZoom(on, quiet) {
+    var h = document.documentElement;
+    h.classList.remove('glide-zlive');
+    h.classList.toggle('glide-zoom', on);
+    zmScale(on ? zmFill() : 1);
+    if (!quiet) hint(on ? '화면 채우기' : '원래 크기', 900);
+  }
+  // 화면 크기·영상이 바뀌면: 채우기였으면 새 채우기 배율로, 더 크게 본 중이면 배율은 두고 옮긴 거리만 다시 제한
+  function zmRefit() { if (!zmOn()) return; var g = zmGeom(); if (!g) return; if (ZM.s <= g.fill * 1.06) zmScale(g.fill); else { var t = zmClamp(g, ZM.s, ZM.x, ZM.y); zmScale(ZM.s, t.x, t.y); } }
+  W.addEventListener('resize', zmRefit);
+  document.addEventListener('loadedmetadata', zmRefit, true);
 
   // 누르는 동안 2배속: 원래 배속은 손을 떼면 그대로 돌려놓고, 코어·편의 기능이 이 변화를 사용자 배속으로 기억하지 않게 표시
   var hold = { timer: 0, active: false, prev: 1, video: null };
@@ -1115,6 +1272,8 @@
     G.setTimeout.call(W, function () { document.removeEventListener('click', h, true); }, 400);
     log('info', '영상 아래 밀어 탐색: ' + sbFmt(sb.t0) + ' → ' + sbFmt(sb.to));
   }, { capture: true, passive: false });
+  // 확대 도중 손이 취소되면(시스템이 가로챔) 하던 상태로 되돌림
+  document.addEventListener('touchcancel', function () { if (document.documentElement.classList.contains('glide-zlive')) zmSettle(true, true); }, { capture: true, passive: true });
   document.addEventListener('touchcancel', function () { SB = null; if (sbEl) sbEl.hidden = true; }, { capture: true, passive: true });
 
   // ---------------------------------------------------------------------------
@@ -1233,6 +1392,9 @@
       T.pinch = dist(e.touches[0], e.touches[1]);
       T.pinchNow = T.pinch;
       T.multi = true;
+      T.zg = zmGeom(); T.z0 = zmOn() ? ZM.s : 1; T.zx = zmOn() ? ZM.x : 0; T.zy = zmOn() ? ZM.y : 0;
+      T.zm = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 };
+      T.pan = null;
       holdEnd();
       return;
     }
@@ -1242,13 +1404,14 @@
     var edge = inFull() && (t.clientY < A.edgeTopPx || t.clientY > innerHeight - A.edgeBottomPx);
     var on = !edge && onPlayer(e.target) && !isControl(e.target) && (onWatch() || inFull());
     T = { x: t.clientX, y: t.clientY, t: Date.now(), onPlayer: on, moved: false, dir: null, multi: false, pinch: 0, pinchNow: 0 };
+    if (on && inFull() && zmPanning()) T.pan = { x: ZM.x, y: ZM.y };
     // 전체화면에 창(동영상 더보기·설정·화질·메뉴)이 떠 있으면 아래로 밀기는 그 창 몫: 유튜브 앱은 창만 내려가는데 Glide는 전체화면을 꺼 버렸음 (사용자 제보)
     if (inFull()) {
       T.panel = !!fsPanel(); T.sheet = T.panel || anySheet();
       // 위로 밀기 → 동영상 더보기: 가로 전체화면은 유튜브 아래 조작부 칸(.player-controls-bottom)이 화면 아래 절반을 덮어 onPlayer 가 아니어도 받음 (진행 막대·가장자리·열린 창만 제외)
       // 진행 막대 위에서 시작해도 세로로 분명히 민 것이면 연다(fsBar: 손을 뗄 때 가로 이동이 거의 없어야 함). 조작부가 떠 있으면 막대의 터치 범위가
       // 아래 칸까지 넓어서, 예전처럼 막대 시작을 빼면 창을 닫은 뒤의 위로 밀기가 자주 무시됐음 (폴드2 실기, 2026-11-25)
-      T.fsUp = !edge && !T.sheet;
+      T.fsUp = !edge && !T.sheet && !T.pan;
       T.fsBar = !!(e.target && e.target.closest && e.target.closest('[role="slider"], .ytProgressBarLineHost, ytm-progress-bar, .ytm-progress-bar, .ytp-progress-bar-container, .watch-page-progress-bar'));
     }
     if (on && !nearScrubber(t) && !isButton(e.target)) {
@@ -1396,6 +1559,18 @@
     if (T.multi && e.touches.length === 2) {
       T.pinchNow = dist(e.touches[0], e.touches[1]);
       if (e.cancelable) e.preventDefault(); // 페이지 확대 대신 영상 확대
+      // 손가락을 따라 크기 바꾸기 (원래 크기 아래·채우기 위로는 살짝만 더 가고 고무줄처럼 버팀)
+      // 두 손가락 가운데 아래의 영상 자리가 손가락을 따라가게 (함께 옮기면 보는 자리도 움직임)
+      if (T.pinch && T.zg) {
+        var g = T.zg, zs = T.z0 * T.pinchNow / T.pinch;
+        if (zs > ZMAX) zs = ZMAX + (zs - ZMAX) * 0.25; else if (zs < 1) zs = 1 - (1 - zs) * 0.25;
+        var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        var lx = (T.zm.x - g.cx - T.zx) / T.z0, ly = (T.zm.y - g.cy - T.zy) / T.z0;
+        var zt = zmClamp(g, Math.max(1, zs), mx - g.cx - zs * lx, my - g.cy - zs * ly);
+        document.documentElement.classList.add('glide-zlive');
+        zmScale(zs, zt.x, zt.y);
+        if (zs > g.fill * 1.06) { var lb = zmLabel(Math.min(ZMAX, zs)); if (lb !== T.zlb) { T.zlb = lb; hint(lb, 900); } }
+      }
       return;
     }
     var t = e.touches[0];
@@ -1405,6 +1580,12 @@
       T.moved = true;
       holdEnd();
       T.dir = ady > adx * 1.4 ? (dy < 0 ? 'up' : 'down') : 'side';
+    }
+    // 크게 확대한 동안 한 손가락으로 끌기 = 보는 자리 옮기기 (밀기 손동작 대신)
+    if (T.pan) {
+      if (e.cancelable) e.preventDefault();
+      if (T.moved && inFull() && zmOn()) { var pt2 = zmClamp(zmGeom(), ZM.s, T.pan.x + dx, T.pan.y + dy); document.documentElement.classList.add('glide-zlive'); zmScale(ZM.s, pt2.x, pt2.y); }
+      return;
     }
     // 세로 화면에서 위로, 전체화면에서 아래로 미는 동작은 페이지 스크롤 대신 손동작으로.
     // 브라우저는 처음 취소할 수 있는 touchmove 하나로 스크롤 여부를 정하므로, 방향이 확정되기 전이라도 맞는 쪽이면 막음
@@ -1450,12 +1631,14 @@
       if (cur.pinch && cur.pinchNow) {
         var r = cur.pinchNow / cur.pinch;
         cur.pinch = 0; // 손가락마다 touchend가 오므로 한 번만 적용
-        if (r > A.pinchRatio) setZoom(true);
-        else if (r < 1 / A.pinchRatio) setZoom(false);
+        // 조금만 벌려도(8%) 채우기, 조금만 오므려도 원래대로. 그 사이면 하던 상태로 되돌아감
+        var was = zmOn(), s0 = cur.z0 || 1;
+        zmSettle(r > 1, Math.abs(r - 1) < 0.04 && was === (s0 > 1));
       }
       return;
     }
     var t = e.changedTouches[0];
+    if (cur.pan) { document.documentElement.classList.remove('glide-zlive'); if (cur.moved) return; }
     if (cur.fired) {
       // 밀기 도중 전체화면으로 바꾸면 화면 배치가 바뀌어, 손을 뗄 때 브라우저가 클릭을 하나 만들어 조작 버튼을 켰다 껐다 함 (페이지 테스트에서 확인) → 그 클릭만 막음
       var until = Date.now() + 350;

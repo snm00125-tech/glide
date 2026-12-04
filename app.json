@@ -1,11 +1,12 @@
 {
-  "versionCode": 30021,
-  "versionName": "1.0.21",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.21.apk",
-  "sha256": "11b8a44b56d4df666f90b7deb99199d8a7de4ffd0ba4fd538e8b8d4d89411007",
-  "size": 4827976,
+  "versionCode": 30022,
+  "versionName": "1.0.22",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.22.apk",
+  "sha256": "27b704b725c88401b183f1ae24826fde1a1289f23cf36498013ee82b4347e7c5",
+  "size": 4898566,
   "notes": [
-    "폰의 밝은·어두운 모드가 바뀐 뒤 검색창 글자가 안 보이고 검색 필터(전체·기간)가 빈칸으로 나오던 문제를 고쳤어요"
+    "전체화면에서 두 손가락으로 벌리면 영상이 손가락을 따라 부드럽게 커지고, 화면 채우기를 넘어 최대 8배까지 확대돼요. 확대한 채 한 손가락으로 끌면 보는 자리를 옮길 수 있어요",
+    "폴드를 펼쳐 영상을 보다 반쯤 접으면 유튜브 앱처럼 위쪽에 영상, 아래쪽에 재생·10초 이동·이전/다음 버튼과 진행 막대가 나와요. 다시 펴면 원래 화면으로 돌아와요"
   ],
-  "date": "2026-12-04"
+  "date": "2026-12-05"
 }
