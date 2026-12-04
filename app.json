@@ -1,11 +1,11 @@
 {
-  "versionCode": 30020,
-  "versionName": "1.0.20",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.20.apk",
-  "sha256": "4f4d3e41e334a245f1c362c29a7f93ef5c8ed15a2f377d66757bca44af38df67",
-  "size": 4827616,
+  "versionCode": 30021,
+  "versionName": "1.0.21",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.21.apk",
+  "sha256": "11b8a44b56d4df666f90b7deb99199d8a7de4ffd0ba4fd538e8b8d4d89411007",
+  "size": 4827976,
   "notes": [
-    "구독 탭 위 채널 줄이 유튜브 앱처럼 바뀌었어요. 옆으로 밀어 넘길 수 있고, 사진이 커지고 아래에 채널 이름이 나와요. 오른쪽 ‘전체’를 누르면 구독 채널 전체를 볼 수 있어요"
+    "폰의 밝은·어두운 모드가 바뀐 뒤 검색창 글자가 안 보이고 검색 필터(전체·기간)가 빈칸으로 나오던 문제를 고쳤어요"
   ],
   "date": "2026-12-04"
 }

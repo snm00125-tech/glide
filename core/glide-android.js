@@ -119,6 +119,11 @@
       '#glide-sg .sgc.on{background:#0f0f0f;color:#fff}#glide-sg .sgc.add{padding:0 11px;font-size:17px}' +
       'html.glide-rec-dark #glide-sg .sgc{background:rgba(255,255,255,.1);color:#f1f1f1}html.glide-rec-dark #glide-sg .sgc.on{background:#f1f1f1;color:#0f0f0f}' +
       '[data-glide-sgx]{display:none!important}' +
+      // 밝은/어두운 모드가 섞일 때 (2026-12-04 사용자 캡처: 검색창 칸이 밝은 회색이라 글자 안 보임, 필터 상자가 흰 칸만). 유튜브는 모드별 스타일 파일에 이 세 곳 색을 직접 박아 둠
+      // (밝은 파일 #f1f1f1 · 어두운 파일 #212121) → 폰 모드가 바뀌어 글자색(변수)만 바뀌면 흰 바탕에 흰 글자. 실제 글자색(glide-rec-dark)에 맞춰 다시 칠함
+      'html.glide-rec-dark ytm-select:not(.language-picker-dropdown *){background:#212121!important}html:not(.glide-rec-dark) ytm-select:not(.language-picker-dropdown *){background:#f1f1f1!important}' +
+      'html.glide-rec-dark .mobile-topbar-header[data-mode=searching]{background-color:#212121!important}html:not(.glide-rec-dark) .mobile-topbar-header[data-mode=searching]{background-color:#f1f1f1!important}' +
+      'html.glide-rec-dark .bottom-menu-cancel{border-top-color:#212121!important}html:not(.glide-rec-dark) .bottom-menu-cancel{border-top-color:#f1f1f1!important}' +
       // 구독 탭 위 채널 사진 줄 = 유튜브 앱처럼 (2026-12-04 사용자: 가로로 안 넘어가고 이름 없고 작음). 모바일 웹은 '>'(전체)가 있으면 줄을 overflow:hidden·사진 32px·이름 없이 그림
       '.YtmChannelListSubMenuRendererHost{align-items:flex-start!important}' +
       '.YtmChannelListSubMenuRendererAvatars{height:auto!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;scrollbar-width:none;padding:6px 0 4px 6px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.YtmChannelListSubMenuRendererAvatars::-webkit-scrollbar{display:none}' +
