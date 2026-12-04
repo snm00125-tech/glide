@@ -172,6 +172,9 @@
       'html.glide-owner yt-compactify-video-action-bar-view-model{position:relative!important;margin-top:46px!important;padding-left:0!important;padding-right:0!important}' +
       'html.glide-owner yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelChannelBarContainer{position:absolute!important;left:12px!important;top:-48px!important;width:32px!important;height:32px!important;overflow:hidden!important;z-index:1!important}' +
       'html.glide-owner yt-compactify-video-action-bar-view-model .ytChannelBarHeaderViewModelHost{margin:0!important;padding:0!important}' +
+      // 새 모양은 사진 칸이 최소 48px(누르는 자리)이고 사진을 그 가운데 둬서 이름·구독자 수보다 8px 아래였음 (2026-12-04 사용자 캡처: 펼친 폴드 줄 안 맞음) → 32px, 위에 붙임
+      'html.glide-owner yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelChannelBarContainer,html.glide-owner yt-compactify-video-action-bar-view-model .ytCompactChannelBarViewModelHost{min-width:0!important;min-height:0!important;max-height:32px!important;align-items:flex-start!important;justify-content:flex-start!important}' +
+      'html.glide-owner yt-compactify-video-action-bar-view-model .ytChannelBarHeaderViewModelAvatar{margin:0!important}' +
       'html.glide-owner yt-compactify-video-action-bar-view-model .ytCompactChannelBarViewModelButtons{display:none!important}' +
       // 유튜브는 버튼들이 칸에 맞는지 잰 뒤에야 보이게 함(opacity 0 → 1). 글자를 붙여 넘치니 끝내 투명으로 남았음 → 늘 보임, 넘치면 옆으로 넘김
       'yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelActionButtons{justify-content:flex-start!important;overflow-x:auto!important;scrollbar-width:none!important;margin:0!important;padding:0 8px!important;opacity:1!important;pointer-events:auto!important}' +
