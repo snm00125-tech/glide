@@ -1,11 +1,11 @@
 {
-  "versionCode": 30019,
-  "versionName": "1.0.19",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.19.apk",
-  "sha256": "895966e5f65bacf193b8f1f530b2540b32cca657e86f022e7bab278054e00317",
-  "size": 4826760,
+  "versionCode": 30020,
+  "versionName": "1.0.20",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.20.apk",
+  "sha256": "4f4d3e41e334a245f1c362c29a7f93ef5c8ed15a2f377d66757bca44af38df67",
+  "size": 4827616,
   "notes": [
-    "영상 화면의 채널 사진·이름·구독자 수가 한 줄로 가지런히 맞춰져요 (펼친 폴드 등에서 사진이 아래로 내려가 있었어요)"
+    "구독 탭 위 채널 줄이 유튜브 앱처럼 바뀌었어요. 옆으로 밀어 넘길 수 있고, 사진이 커지고 아래에 채널 이름이 나와요. 오른쪽 ‘전체’를 누르면 구독 채널 전체를 볼 수 있어요"
   ],
   "date": "2026-12-04"
 }

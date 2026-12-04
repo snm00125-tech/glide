@@ -119,6 +119,20 @@
       '#glide-sg .sgc.on{background:#0f0f0f;color:#fff}#glide-sg .sgc.add{padding:0 11px;font-size:17px}' +
       'html.glide-rec-dark #glide-sg .sgc{background:rgba(255,255,255,.1);color:#f1f1f1}html.glide-rec-dark #glide-sg .sgc.on{background:#f1f1f1;color:#0f0f0f}' +
       '[data-glide-sgx]{display:none!important}' +
+      // 구독 탭 위 채널 사진 줄 = 유튜브 앱처럼 (2026-12-04 사용자: 가로로 안 넘어가고 이름 없고 작음). 모바일 웹은 '>'(전체)가 있으면 줄을 overflow:hidden·사진 32px·이름 없이 그림
+      '.YtmChannelListSubMenuRendererHost{align-items:flex-start!important}' +
+      '.YtmChannelListSubMenuRendererAvatars{height:auto!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;scrollbar-width:none;padding:6px 0 4px 6px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.YtmChannelListSubMenuRendererAvatars::-webkit-scrollbar{display:none}' +
+      '.YtmChannelListSubMenuAvatarRendererHost{position:relative;width:64px;margin:0!important;vertical-align:top;text-align:center}' +
+      '.YtmChannelListSubMenuAvatarRendererHost a{display:flex!important;flex-direction:column;align-items:center;padding:2px 0;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
+      '.YtmChannelListSubMenuAvatarRendererProfileIcon,.YtmChannelListSubMenuAvatarRendererLargeIcon{width:48px!important;height:48px!important;border-radius:50%;overflow:hidden;flex:none}' +
+      '.YtmChannelListSubMenuAvatarRendererProfileIcon img,.YtmChannelListSubMenuAvatarRendererLargeIcon img{width:100%!important;height:100%!important;border-radius:50%;object-fit:cover}' +
+      '.YtmChannelListSubMenuAvatarRendererHost a[data-glide-nm]::after{content:attr(data-glide-nm);display:block;max-width:60px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 12px/16px Roboto,"Noto Sans KR",sans-serif;color:#0f0f0f}' +
+      'html.glide-rec-dark .YtmChannelListSubMenuAvatarRendererHost a[data-glide-nm]::after,html[dark] .YtmChannelListSubMenuAvatarRendererHost a[data-glide-nm]::after{color:#f1f1f1}' +
+      '.YtmChannelListSubMenuAvatarRendererHost[status=unread]::after,.YtmChannelListSubMenuAvatarRendererHost[status=live]::after{position:absolute;top:40px;left:calc(50% + 12px);width:10px!important;height:10px!important;margin:0!important;border:2px solid #fff;box-sizing:content-box}' +
+      'html.glide-rec-dark .YtmChannelListSubMenuAvatarRendererHost[status]::after,html[dark] .YtmChannelListSubMenuAvatarRendererHost[status]::after{border-color:#0f0f0f}' +
+      '.channel-list-sub-menu-show-all{flex:none;display:flex!important;align-items:center;height:52px;margin-top:6px;padding:0 14px 0 8px;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
+      '.channel-list-sub-menu-show-all>*{display:none!important}.channel-list-sub-menu-show-all::before{content:"전체";font:500 14px/1 Roboto,"Noto Sans KR",sans-serif;color:#065fd4}' +
+      'html.glide-rec-dark .channel-list-sub-menu-show-all::before,html[dark] .channel-list-sub-menu-show-all::before{color:#3ea6ff}' +
       '#glide-sg-empty{padding:28px 16px;text-align:center;font:400 14px/1.4 Roboto,"Noto Sans KR",sans-serif;opacity:.7}#glide-sg-empty[hidden]{display:none}' +
       '#glide-sgs-scrim{position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,0);transition:background .2s}#glide-sgs-scrim.in{background:rgba(0,0,0,.5)}' +
       '#glide-sgs{position:fixed;left:0;right:0;bottom:0;z-index:2147483647;max-height:82vh;display:flex;flex-direction:column;border-radius:16px 16px 0 0;background:#fff;color:#0f0f0f;' +
@@ -3403,6 +3417,17 @@
     chip('add', '＋', 'add');
     el.lastChild.setAttribute('aria-label', '묶음 만들기');
   }
+  // 채널 사진 아래 이름 (모바일 웹은 '>'가 있으면 이름을 안 그림 → 링크의 읽어 주기 이름을 글자로). 가로로 넘기게 했으니 읽어 주기 숨김도 풂
+  function sgBarNames() {
+    var box = document.querySelector('.YtmChannelListSubMenuRendererAvatars');
+    if (!box) return;
+    if (box.getAttribute('aria-hidden') === 'true') box.removeAttribute('aria-hidden');
+    [].forEach.call(box.querySelectorAll('.YtmChannelListSubMenuAvatarRendererHost a'), function (a) {
+      if (a.parentNode.querySelector('h4')) return;
+      var n = String(a.getAttribute('aria-label') || '').replace(/\s*[,·•-]?\s*(새 (콘텐츠|동영상|영상)|라이브|실시간|live now|new content)[^]*$/i, '').trim();
+      if (n && a.getAttribute('data-glide-nm') !== n) a.setAttribute('data-glide-nm', n);
+    });
+  }
   function sgPlace() {
     var row = document.querySelector('ytm-channel-list-sub-menu-renderer');
     if (!row || !SG.el) return false;
@@ -3531,7 +3556,7 @@
   }
   (function sgLoop() {
     try {
-      if (sgOn()) { try { recTheme(); } catch (x) { /* ignore */ } if (!SG.el || !SG.el.isConnected) sgDraw(); if (sgPlace()) sgFilter(); }
+      if (sgOn()) { try { recTheme(); } catch (x) { /* ignore */ } if (!SG.el || !SG.el.isConnected) sgDraw(); if (sgPlace()) sgFilter(); sgBarNames(); }
       else { if (SG.sheet && location.pathname !== '/feed/subscriptions') sgSheetClose(); }
     } catch (e) { /* ignore */ }
     G.setTimeout.call(W, sgLoop, sgOn() ? 500 : 1000);
