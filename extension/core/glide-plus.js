@@ -308,6 +308,8 @@
     }
     return null;
   }
+  // 새 홈(glide-android.js)이 Glide 가 찾은 영상에도 같은 기준을 쓰게 (G 는 얼려 있어 Symbol 로 넘김)
+  try { Object.defineProperty(W, Symbol.for('glide.homeMusic'), { value: function (it) { return S.enabled && opt('hideHomeMusic') !== false ? musicReason(it) : null; } }); } catch (e) { /* ignore */ }
   G.addTransformer({
     name: 'homeMusic',
     active: function () { return S.enabled && opt('hideHomeMusic') !== false && location.pathname === '/' && G.mobileSite; },

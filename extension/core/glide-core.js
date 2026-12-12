@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  var CORE_VERSION = '1.0.22';
+  var CORE_VERSION = '1.0.23';
   var CORE_API = 4; // filters.json의 minCore와 비교
 
   var W = window;
@@ -1577,8 +1577,11 @@
     if (/[?&]glide_mv=1/.test(location.search)) return false; // 뮤직비디오 보기
     var v = urlVideoId();
     var mv = document.documentElement && document.documentElement.getAttribute('data-glide-mv'); if (v && mv && mv === v) return false;
-    if (/[?&]glide_music=1/.test(location.search)) return true;
+    if (/[?&]glide_music=1/.test(location.search)) { if (v) MNV[v] = 1; return true; }
     if (!v) return false;
+    // 음악으로 연 곡은 유튜브가 주소에서 glide_music=1 을 지운 뒤에도 음악 (2026-12-12 폰: 앱이 뒤에 있을 때 위젯 ▶ 로 새로 불러온 곡이
+    // 주소 표시만 사라져 음악 화면·알림이 안 붙고 앱이 재생 상태를 몰랐음. 세션이 24시간 지난 마지막 노래일 때)
+    if (MNV[v]) return true;
     // (2026-11-26 폰 프로파일: 영상을 열 때 플레이어가 코덱 확인 등으로 이 함수를 수십 번 불러, 매번 100곡짜리 세션을 읽고 풀었음) 0.4초 안에는 지난 결과의 곡 목록을 다시 씀.
     // 음악 탭에서 고른 곡·다음 곡 이동은 주소에 glide_music=1 이 붙어 위에서 먼저 판단되므로 늦게 바뀌어도 결과가 같음
     var now = Date.now();
@@ -1589,6 +1592,8 @@
     return !!MNC.ids[v];
   }
   var MNC = { at: 0, ids: null };
+  var MNV = {}; // 이 문서에서 glide_music=1 로 연 곡
+  try { if (/[?&]glide_music=1/.test(location.search)) { var mnv0 = new URLSearchParams(location.search).get('v'); if (mnv0) MNV[mnv0] = 1; } } catch (e) { /* ignore */ }
   function inProgress(vid) { return playVid === vid && Date.now() - playAt > 2500; }
   // 본 플레이어의 'playing'마다:
   //  - 앱이 보이는 동안 재생을 시작한 영상(광고 중 포함)은 듣기 모드가 손대지 않음 (qualityVid).
