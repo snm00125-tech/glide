@@ -1,14 +1,11 @@
 {
-  "versionCode": 30026,
-  "versionName": "1.0.26",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.26.apk",
-  "sha256": "850206be30d2cc1ed7a6f3736a8dd073e14837bf7c9282a5d2e865bed4beabf8",
-  "size": 4965066,
+  "versionCode": 30027,
+  "versionName": "1.0.27",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.27.apk",
+  "sha256": "a0a69ad37725d59075c964dc60d79aa316b2b3acc05f31abf9f10ccb5daa19ef",
+  "size": 4965218,
   "notes": [
-    "홈 화면 위젯이 Glide Music 재생 화면처럼 바뀌었어요. 지금 듣는 곡의 앨범 색으로 바탕이 물들고, 턴테이블 원판 둘레의 링이 재생 진행을 보여 줘요. 버튼도 재생 화면과 같은 둥근 모양이에요",
-    "Glide Music 곡 공유 창에 ‘파일로 저장’이 생겼어요. 한 번 끝까지 들은 곡을 제목·가수·앨범 그림이 담긴 음악 파일로 음악 › Glide 폴더에 저장해요",
-    "영상 아래 버튼 줄(공유·저장·Glide 등) 사이 간격을 고르게 맞췄어요",
-    "작은 창(PIP)에서 재생 버튼이 가운데에 오고, 양옆에 이어폰·동그라미 버튼이 오도록 바꿨어요"
+    "Glide Music 재생 화면에서 가사가 원판 바로 아래로 오고, 제목·담기·좋아요와 재생바는 재생 버튼 바로 위로 내려왔어요. 자주 누르는 버튼이 손가락 가까이 모였어요"
   ],
   "date": "2026-12-13"
 }

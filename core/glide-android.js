@@ -9572,7 +9572,7 @@
       '@media (max-height:600px){#glide-mp .eqb{height:150px}}' +
       '#glide-mp .sl .slinfo{margin:12px 6px 0;font:400 11px/1.4 ' + F + ';color:rgba(255,255,255,.4)}' +
       '#glide-mp .saver{position:relative;margin:6px 24px 12px;text-align:center;font:400 11px/1.4 ' + F + ';color:rgba(255,255,255,.45)}' +
-      // ---- 턴테이블 배치 (2026-11-30 사용자가 시안 F 고름): 위 줄 · 원판(진행 링) · 시간·막대 · 담기|제목|좋아요 · 가사 한 줄 · 조작 · 아래 막대 4칸 ----
+      // ---- 턴테이블 배치 (2026-11-30 사용자가 시안 F 고름, 2026-12-13 순서 바꿈): 위 줄 · 원판(진행 링) · 가사 칸 · 담기|제목|좋아요 · 시간·막대 · 조작 · 아래 막대 ----
       // 위 줄 (2026-12-13 사용자 '상용 앱처럼'): ∨ · 가운데 작은 머리말(어디서 재생 중) + 목록 이름 · ⋮ — 양쪽 44 로 대칭
       '#glide-mp .hd{position:relative;flex:none;display:flex;align-items:center;gap:4px;padding:6px 6px 0;z-index:3}' +
       '#glide-mp .hd .ib{width:44px;height:44px;border-radius:22px;background:none;transition:background-color .25s cubic-bezier(.2,0,0,1)}#glide-mp .hd .ib:active{background:rgba(255,255,255,.1);transition:none}' +
@@ -9586,15 +9586,15 @@
       '#glide-mp .vin.on{animation-play-state:running}@keyframes mpspin{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){#glide-mp .vin{animation:none}}' +
       '#glide-mp .art .vin img{position:absolute;left:17%;top:17%;width:66%!important;height:66%!important;max-width:none;aspect-ratio:auto!important;object-fit:cover;border-radius:50%;box-shadow:none;background:#2a2a30}' +
       '#glide-mp .vin .hole{position:absolute;left:47.5%;top:47.5%;width:5%;height:5%;border-radius:50%;background:#0b0b10}' +
-      '#glide-mp .pg{position:relative;flex:none;display:flex;align-items:center;gap:10px;margin:4px 20px 0}' +
+      '#glide-mp .pg{position:relative;flex:none;display:flex;align-items:center;gap:10px;margin:2px 20px 0}' +
       '#glide-mp .pg>span{flex:none;min-width:34px;font:500 11.5px/1 ' + F + ';color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums}#glide-mp .pg>span:last-child{text-align:right}#glide-mp .pg .bar{flex:1;margin:0;height:28px}' +
       '#glide-mp .trow{position:relative;flex:none;display:flex;align-items:center;padding:2px 8px 0}#glide-mp .ti{flex:1;min-width:0;text-align:center}' +
       '#glide-mp .ti b{display:block;font:800 20px/1.3 ' + F + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '#glide-mp .ti span{display:block;margin-top:2px;font:500 14px/1.3 ' + F + ';color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#glide-mp .ti .slt{margin-top:4px}' +
       '#glide-mp .tb1{all:unset;position:relative;flex:none;width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}#glide-mp .tb1:active{background:rgba(255,255,255,.1);transform:scale(.92)}' +
       '#glide-mp .tb1 i{width:24px;height:24px;background-color:#fff;-webkit-mask:url("' + gmIcon('heart') + '") center/24px 24px no-repeat}#glide-mp .tb1 span{display:none}#glide-mp .tb1.lk.on i{background-color:#DDF46A}' +
-      // 가사 칸 (2026-12-13 사용자 "진행 막대·제목·가사를 위로, 공간 활용"): 원판·제목 아래 남는 키 전부. 시간 가사는 지금 줄을 30% 자리에 두고 굴림, 가사가 없으면 다음 곡
-      '#glide-mp .lyr{position:relative;flex:1 1 0;min-height:0;margin:10px 22px 2px;overflow:hidden;cursor:pointer;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}' +
+      // 가사 칸 (2026-12-13 사용자 "진행 막대·제목·가사를 위로, 공간 활용" → 같은 날 가사를 원판 바로 아래로): 원판과 제목 줄 사이 남는 키 전부. 시간 가사는 지금 줄을 30% 자리에 두고 굴림, 가사가 없으면 다음 곡
+      '#glide-mp .lyr{position:relative;flex:1 1 0;min-height:0;margin:2px 22px 8px;overflow:hidden;cursor:pointer;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}' +
       '#glide-mp .lyr.sync{-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(transparent,#000 22%,#000 calc(100% - 28px),transparent)}' +
       '#glide-mp .lyr>div{transition:transform .5s cubic-bezier(.2,0,0,1);will-change:transform}@media (prefers-reduced-motion:reduce){#glide-mp .lyr>div{transition:none}}' +
       '#glide-mp .lyr p{margin:0;padding:3px 0;text-align:center;font:700 16px/1.45 ' + F + ';color:rgba(255,255,255,.34);transition:color .35s}#glide-mp .lyr p.on{color:#fff}#glide-mp .lyr.plain p{font-weight:600;color:rgba(255,255,255,.62)}' +
@@ -9708,9 +9708,10 @@
     MP.mode = mpCtl('sm', 'repeat', '재생 방식', mpModeNext);
     MP.el = G.el('div', { id: 'glide-mp', 'class': 'big tt', 'data-glide': 'music', hidden: '' }, [
       MP.bg, head, MP.art,
-      G.el('div', { 'class': 'pg' }, [MP.t1, MP.bar, MP.t2]),
-      G.el('div', { 'class': 'trow' }, [MP.addb, G.el('div', { 'class': 'ti' }, [MP.title, MP.artist, MP.slt]), MP.like]),
+      // 원판 → 가사 → 제목 줄 → 진행 막대 → 조작 (2026-12-13 사용자: 제목·진행 막대를 가사와 위아래로 바꿈 — 담기·좋아요가 엄지 가까이, 제목·막대·버튼이 한 덩어리)
       MP.lyr,
+      G.el('div', { 'class': 'trow' }, [MP.addb, G.el('div', { 'class': 'ti' }, [MP.title, MP.artist, MP.slt]), MP.like]),
+      G.el('div', { 'class': 'pg' }, [MP.t1, MP.bar, MP.t2]),
       G.el('div', { 'class': 'ctls' }, [MP.eqb, mpCtl('sk', 'prev', '이전 곡', mpPrev), MP.play, mpCtl('sk', 'next', '다음 곡', mpNext), MP.mode]),
       G.el('div', { 'class': 'bb', 'data-glide': 'music' }, [MP.qb, MP.lyb, MP.cmb, MP.moon, MP.shb])
     ]);
@@ -10735,7 +10736,7 @@
     if (MP.back) { MP.back.remove(); MP.back = null; }
     mpBuild();
     MP.el.hidden = false;
-    // 원판 크기: 위 줄·진행 막대·제목·조작 줄을 뺀 키에서 가사 칸(최소 3줄 84px)을 남기고 맞춤. 원판은 위 줄 바로 아래, 남는 키는 가사 칸 몫
+    // 원판 크기: 위 줄·가사 칸(최소 3줄 84px)·제목·진행 막대·조작 줄을 뺀 키에 맞춤. 원판은 위 줄 바로 아래, 남는 키는 원판과 제목 사이 가사 칸 몫
     //  (2026-12-13 사용자 "재생 막대·제목·가사를 위로, 공간 활용" — 예전엔 원판 칸이 남는 키를 다 가져 원판 위아래가 비었음). 키 낮은 화면(가사 칸 없음)은 원판 칸이 남는 키 전부
     var ab = MP.art.getBoundingClientRect(), lyOn = !!MP.lyr.offsetParent, room = lyOn ? ab.height + MP.lyr.offsetHeight - 84 : ab.height;
     if (ab.width > 0 && room > 0) {
