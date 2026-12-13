@@ -9547,6 +9547,11 @@
       '#glide-mp .eqp{display:flex;gap:6px;margin:10px -16px 4px;padding:0 16px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 24px),transparent)}#glide-mp .eqp::-webkit-scrollbar{display:none}' +
       '#glide-mp .sl .eqp button{all:unset;flex:none;width:auto;padding:8px 13px;border-radius:17px;background:rgba(255,255,255,.08);font:600 13px/1 ' + F + ';white-space:nowrap;cursor:pointer}' +
       '#glide-mp .sl .eqp button[aria-pressed=true]{background:#DDF46A;color:#111}#glide-mp .sl .eqp button[aria-disabled=true]{opacity:.45}#glide-mp .sl .eqp button[aria-disabled=true][aria-pressed=true]{opacity:1}' +
+      '#glide-mp .eqlb{margin:14px 2px 8px;font:700 12px/1 ' + F + ';color:rgba(255,255,255,.55)}' +
+      '#glide-mp .eqm{display:flex;gap:8px;margin:0 -16px;padding:0 16px 2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 24px),transparent)}#glide-mp .eqm::-webkit-scrollbar{display:none}' +
+      '#glide-mp .sl .eqm button{all:unset;flex:none;box-sizing:border-box;width:136px;min-height:68px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s,transform .15s}#glide-mp .sl .eqm button:active{transform:scale(.97)}' +
+      '#glide-mp .eqm b{display:block;font:700 14px/1.25 ' + F + '}#glide-mp .eqm span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;white-space:normal;font:500 11.5px/1.35 ' + F + ';color:rgba(255,255,255,.55)}' +
+      '#glide-mp .sl .eqm button[aria-pressed=true]{background:#DDF46A;color:#111}#glide-mp .sl .eqm button[aria-pressed=true] span{color:rgba(0,0,0,.62)}#glide-mp .sl.eq.off .eqm{opacity:.6}' +
       '#glide-mp .eqb{display:flex;justify-content:space-between;gap:4px;padding:12px 2px 0;height:200px}' +
       '#glide-mp .eqc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:none;cursor:pointer;outline:none}' +
       '#glide-mp .eqc em{font:700 12px/1 ' + F + ';font-style:normal;color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums}' +
@@ -9567,7 +9572,7 @@
       '#glide-mp .hdt{flex:1;min-width:0;text-align:center;cursor:pointer}#glide-mp .hdt small{display:flex;align-items:center;justify-content:center;gap:6px;font:600 10.5px/1.3 ' + F + ';letter-spacing:.03em;color:rgba(255,255,255,.55)}#glide-mp .hdt small>span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '#glide-mp .hdt b{display:block;margin-top:2px;font:700 14px/1.35 ' + F + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '#glide-mp .hdt .loc{flex:none;display:inline-flex;align-items:center;gap:3px;margin:0;padding:0;border-radius:0;background:none;color:#DDF46A;font:700 10.5px/1.3 ' + F + ';letter-spacing:0}#glide-mp .hdt .loc[hidden]{display:none}#glide-mp .hdt .loc i{width:11px;height:11px;background-color:currentColor;-webkit-mask:url("' + gmIcon('dl') + '") center/11px 11px no-repeat}' +
-      '#glide-mp .art.tt{flex:1 1 0;min-height:0;height:auto;align-items:center;justify-content:center;overflow:hidden}' +
+      '#glide-mp .art.tt{flex:none;min-height:0;height:auto;align-items:center;justify-content:center;overflow:hidden}' +
       '#glide-mp .disc{position:relative;flex:none;width:240px;height:240px;will-change:transform}#glide-mp .disc::before{content:"";position:absolute;inset:6.5%;border-radius:50%;box-shadow:0 14px 40px rgba(0,0,0,.6)}' +
       '#glide-mp .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#DDF46A calc(var(--p,0) * 1turn),rgba(255,255,255,.14) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4.5px))}' +
       '#glide-mp .vin{position:absolute;inset:6.5%;border-radius:50%;background:repeating-radial-gradient(circle,#17171a 0 2px,#212125 2px 4px);animation:mpspin 28s linear infinite;animation-play-state:paused}' +
@@ -9581,7 +9586,13 @@
       '#glide-mp .ti span{display:block;margin-top:2px;font:500 14px/1.3 ' + F + ';color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#glide-mp .ti .slt{margin-top:4px}' +
       '#glide-mp .tb1{all:unset;position:relative;flex:none;width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}#glide-mp .tb1:active{background:rgba(255,255,255,.1);transform:scale(.92)}' +
       '#glide-mp .tb1 i{width:24px;height:24px;background-color:#fff;-webkit-mask:url("' + gmIcon('heart') + '") center/24px 24px no-repeat}#glide-mp .tb1 span{display:none}#glide-mp .tb1.lk.on i{background-color:#DDF46A}' +
-      '#glide-mp .ly1{position:relative;flex:none;margin:6px 28px 0;min-height:19px;text-align:center;font:600 13.5px/1.4 ' + F + ';color:rgba(255,255,255,.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}' +
+      // 가사 칸 (2026-12-13 사용자 "진행 막대·제목·가사를 위로, 공간 활용"): 원판·제목 아래 남는 키 전부. 시간 가사는 지금 줄을 30% 자리에 두고 굴림, 가사가 없으면 다음 곡
+      '#glide-mp .lyr{position:relative;flex:1 1 0;min-height:0;margin:10px 22px 2px;overflow:hidden;cursor:pointer;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}' +
+      '#glide-mp .lyr.sync{-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(transparent,#000 22%,#000 calc(100% - 28px),transparent)}' +
+      '#glide-mp .lyr>div{transition:transform .5s cubic-bezier(.2,0,0,1);will-change:transform}@media (prefers-reduced-motion:reduce){#glide-mp .lyr>div{transition:none}}' +
+      '#glide-mp .lyr p{margin:0;padding:3px 0;text-align:center;font:700 16px/1.45 ' + F + ';color:rgba(255,255,255,.34);transition:color .35s}#glide-mp .lyr p.on{color:#fff}#glide-mp .lyr.plain p{font-weight:600;color:rgba(255,255,255,.62)}' +
+      '#glide-mp .lyr.nq small{display:block;margin:2px 0 6px;text-align:center;font:600 11px/1.3 ' + F + ';letter-spacing:.04em;color:rgba(255,255,255,.45)}' +
+      '#glide-mp .lyr.nq p{display:flex;justify-content:center;gap:8px;white-space:nowrap;font:600 14.5px/1.45 ' + F + ';color:rgba(255,255,255,.75)}#glide-mp .lyr.nq p b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}#glide-mp .lyr.nq p span{flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:rgba(255,255,255,.45)}' +
       // 조작 줄 (2026-12-13 사용자: 재생은 작게·이전/다음은 크게·둥근 아이콘): 이퀄라이저 48 · 이전 60(아이콘 36) · 재생 64 · 다음 60 · 재생 방식 48. 켜짐 = 시트론 + 아래 점
       '#glide-mp.tt .ctls{padding:4px 14px 0}#glide-mp.tt .ctl{position:relative;transition:background-color .25s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1)}' +
       '#glide-mp.tt .ctl.sk{width:60px;height:60px;border-radius:30px}#glide-mp.tt .ctl.sk i{width:36px;height:36px;-webkit-mask-size:36px 36px}' +
@@ -9594,7 +9605,7 @@
       '#glide-mp .bb .tl{flex:none;min-width:0;width:48px;height:48px;justify-content:center;border-radius:24px;transition:background-color .25s cubic-bezier(.2,0,0,1)}#glide-mp .bb .tl:active{background:rgba(255,255,255,.1);transform:none;transition:none}' +
       '#glide-mp .bb .tl i{width:22px;height:22px;-webkit-mask-size:22px 22px;opacity:.72}#glide-mp .bb .tl span{display:none}#glide-mp .bb .tl.on i{opacity:1}' +
       // 키가 낮은 화면(가로 등): 가사 줄을 빼고 아래 막대는 아이콘만
-      '@media (max-height:560px){#glide-mp .ly1{display:none}#glide-mp .bb{margin-top:4px}#glide-mp .bb .tl{height:44px}#glide-mp .bb .tl span{display:none}}';
+      '@media (max-height:560px){#glide-mp .lyr{display:none}#glide-mp .art.tt{flex:1 1 0}#glide-mp .bb{margin-top:4px}#glide-mp .bb .tl{height:44px}#glide-mp .bb .tl span{display:none}}';
     (document.head || document.documentElement).appendChild(st);
   }
   function mpCtl(cls, icon, label, fn) {
@@ -9676,10 +9687,11 @@
     MP.like.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mpLike(); }, true);
     MP.addb = G.el('button', { type: 'button', 'class': 'tb1 ad', 'aria-label': '플레이리스트에 담기' }, [G.el('i', { style: '-webkit-mask-image:url("' + gmIcon('plus') + '")' })]);
     MP.addb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mpPlPick(); }, true);
-    // 가사 (화면에는 지금 줄 하나만, 누르면 전체 가사). 앞·뒤 줄 계산은 예전 미리보기(MP.lp, 화면에 안 붙임)를 그대로 씀
+    // 가사 칸(lyrDraw): 남는 키에 여러 줄, 누르면 전체 가사(다음 곡을 보여 줄 때는 대기열). MP.lp 는 예전 미리보기 계산(화면에 안 붙임)
     MP.lp = G.el('div', { 'class': 'lp', 'data-glide': 'music' }, [G.el('p', { 'class': 'o' }), G.el('p'), G.el('p', { 'class': 'c' }), G.el('p'), G.el('p', { 'class': 'o' })]);
-    MP.ly1 = G.el('div', { 'class': 'ly1', 'data-glide': 'music' });
-    MP.ly1.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); lyOpen(); }, true);
+    MP.lyrIn = G.el('div');
+    MP.lyr = G.el('div', { 'class': 'lyr', 'data-glide': 'music' }, [MP.lyrIn]);
+    MP.lyr.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (MP.lyr.classList.contains('nq')) mpQueueOpen(); else lyOpen(); }, true);
     MP.fi = G.el('div', { 'class': 'fi' }); MP.kn = G.el('div', { 'class': 'kn' });
     MP.bar = G.el('div', { 'class': 'bar', 'data-glide': 'music' }, [G.el('div', { 'class': 'tr' }), MP.fi, MP.kn]);
     MP.t1 = G.el('span'); MP.t2 = G.el('span');
@@ -9691,7 +9703,7 @@
       MP.bg, head, MP.art,
       G.el('div', { 'class': 'pg' }, [MP.t1, MP.bar, MP.t2]),
       G.el('div', { 'class': 'trow' }, [MP.addb, G.el('div', { 'class': 'ti' }, [MP.title, MP.artist, MP.slt]), MP.like]),
-      MP.ly1,
+      MP.lyr,
       G.el('div', { 'class': 'ctls' }, [MP.eqb, mpCtl('sk', 'prev', '이전 곡', mpPrev), MP.play, mpCtl('sk', 'next', '다음 곡', mpNext), MP.mode]),
       G.el('div', { 'class': 'bb', 'data-glide': 'music' }, [MP.qb, MP.lyb, MP.cmb, MP.moon, MP.shb])
     ]);
@@ -10482,6 +10494,40 @@
     ps[2].classList.toggle('dim', k < 0);
     MP.lp.classList.remove('roll'); void MP.lp.offsetWidth; MP.lp.classList.add('roll');
   }
+  // 가사 칸: 시간 가사 = 모든 줄, 지금 줄을 칸 30% 자리에 두고 굴림(줄 바뀔 때만 위치 계산) / 시간 없는 가사 = 앞부분 / 가사 없음·가사 끔 = 다음 곡 몇 개 / 찾는 중 = 비움
+  function lyrDraw() {
+    var box = MP.lyr, inn = MP.lyrIn; if (!box || !box.offsetParent) return;
+    var d = MP.lpData, lines = d && (d.lines || (d.lines = lyParse(d.synced))), i;
+    var mode = d ? (lines ? 'sync' : 'plain') : MP.lpDone || S().musicLyrics === false ? 'nq' : 'wait';
+    var nx = mode === 'nq' ? QU.items.slice(0, 8) : [], h = box.clientHeight;
+    var key = mode + '|' + (mode === 'nq' ? nx.map(function (x) { return x.id; }).join() : MP.lpVid) + '|' + Math.round(h / 8);
+    if (box.getAttribute('data-k') !== key) {
+      box.setAttribute('data-k', key); box.className = 'lyr ' + mode; MP.lyrK = -2;
+      while (inn.firstChild) inn.removeChild(inn.firstChild);
+      inn.style.transition = 'none'; inn.style.transform = ''; inn.style.paddingTop = mode === 'sync' ? Math.round(h * 0.3) + 'px' : '';
+      if (mode === 'sync') lines.forEach(function (l) { inn.appendChild(G.el('p', { text: l.x || '♪' })); });
+      else if (mode === 'plain') String(d.plain || '').split('\n').filter(function (x) { return x.trim(); }).slice(0, 60).forEach(function (x) { inn.appendChild(G.el('p', { text: x })); });
+      else if (nx.length) {
+        var s = mpSession();
+        inn.appendChild(G.el('small', { text: '다음 곡' }));
+        nx.forEach(function (it) {
+          var si = (s && s.items.filter(function (x) { return x.id === it.id; })[0]) || it;
+          inn.appendChild(G.el('p', {}, [G.el('b', { text: koGet(si.title, si.artist) || si.title || it.title || '' }), G.el('span', { text: si.artist || it.ch || '' })]));
+        });
+      }
+      void inn.offsetHeight; inn.style.transition = '';
+    }
+    if (mode !== 'sync') return;
+    var v = mpVideo(), t = (v ? v.currentTime : 0) + 0.25, k = -1;
+    for (i = 0; i < lines.length; i++) { if (lines[i].t <= t) k = i; else break; }
+    if (k === MP.lyrK) return;
+    var ps = inn.children;
+    if (ps[MP.lyrK]) ps[MP.lyrK].classList.remove('on');
+    MP.lyrK = k;
+    if (k < 0 || !ps[k]) { inn.style.transform = ''; return; }
+    ps[k].classList.add('on');
+    inn.style.transform = 'translateY(' + -(ps[k].offsetTop - Math.round(h * 0.3)) + 'px)';
+  }
   function gmToastPlayer(text) { try { hint(text, 2200); } catch (e) { /* ignore */ } }
   function mpVideo() { if (LM.el) return LM.el; var p = mainPlayer(); return p && p.querySelector('video'); }
   function mpFmt(t) { return sbFmt(t || 0); }
@@ -10682,11 +10728,14 @@
     if (MP.back) { MP.back.remove(); MP.back = null; }
     mpBuild();
     MP.el.hidden = false;
-    // 원판 크기 = 남은 칸(위 줄과 아래 칸들을 뺀 자리)에 맞춤: 폭 320 폴드 바깥 화면부터 펼친 화면·가로까지
-    var ab = MP.art.getBoundingClientRect();
-    if (ab.height > 0) {
-      var dd = Math.floor(Math.max(96, Math.min(ab.width - 40, ab.height - 12, 460)));
+    // 원판 크기: 위 줄·진행 막대·제목·조작 줄을 뺀 키에서 가사 칸(최소 3줄 84px)을 남기고 맞춤. 원판은 위 줄 바로 아래, 남는 키는 가사 칸 몫
+    //  (2026-12-13 사용자 "재생 막대·제목·가사를 위로, 공간 활용" — 예전엔 원판 칸이 남는 키를 다 가져 원판 위아래가 비었음). 키 낮은 화면(가사 칸 없음)은 원판 칸이 남는 키 전부
+    var ab = MP.art.getBoundingClientRect(), lyOn = !!MP.lyr.offsetParent, room = lyOn ? ab.height + MP.lyr.offsetHeight - 84 : ab.height;
+    if (ab.width > 0 && room > 0) {
+      var dd = Math.floor(Math.max(96, Math.min(ab.width - 40, room - 14, 460)));
       if (MP.discD !== dd) { MP.discD = dd; MP.disc.style.width = dd + 'px'; MP.disc.style.height = dd + 'px'; }
+      var ah = lyOn ? dd + 14 + 'px' : '';
+      if (MP.art.style.height !== ah) MP.art.style.height = ah;
     }
     reportGeom(); // 원판 칸 = 작은 플레이어에 보일 칸 (바뀌었을 때만 실제로 보냄)
     var v = mpVid();
@@ -10739,10 +10788,7 @@
     var pos = src ? src.n : QU.items.length ? '남은 곡 ' + QU.items.length : rep === 'all' && s ? '전체 반복' : '마지막 곡';
     if (MP.eb.textContent !== eb) MP.eb.textContent = eb;
     if (MP.pos.textContent !== pos) MP.pos.textContent = pos;
-    // 가사 한 줄: 시간 맞춘 가사의 지금 줄 (가사가 없거나 시간 없는 가사면 비움 — 자리는 그대로라 화면이 흔들리지 않음)
-    var lt = '';
-    if (MP.lpData && MP.lp && !MP.lp.classList.contains('plain') && !MP.lp.classList.contains('empty')) { lt = MP.lp.children[2].textContent || ''; if (lt === '♪') lt = ''; }
-    if (MP.ly1.textContent !== lt) MP.ly1.textContent = lt;
+    lyrDraw();
   }
   // ---- 들은 기록 (통계·자동 재생목록용, 이 폰에만): 실제로 30초 또는 곡의 절반을 들으면 한 번. 다시 처음부터 들으면 또 한 번 ----
   function mpLog() {
@@ -10914,10 +10960,36 @@
   //  유튜브 영상 요소를 돌린 페이지에서 보통 영상을 열면 새로 불러옴(navigateTo). 멈춘 채 20초면 쉬게(suspend), 재생되면 바로 깨움
   var EQ_KEY = 'glide:gmEq', EQ_HZ = [60, 230, 910, 3600, 14000], EQ_LBL = ['60', '230', '910', '3.6k', '14k'], EQ_MAX = 12;
   var EQ_PRE = [['보통', [0, 0, 0, 0, 0]], ['저음 강조', [6, 4, 1, 0, 0]], ['보컬', [-2, 0, 3, 3, 1]], ['고음 강조', [0, 0, 0, 3, 5]], ['댄스', [5, 3, 0, 2, 4]], ['어쿠스틱', [3, 1, 1, 2, 2]], ['잔잔하게', [2, 1, 0, -2, -3]]];
+  // 상황별 추천 (2026-12-13 사용자 "추천 모드도 고를 수 있게, 드라이브·공부 등 할 수 있는 모드는 다"): 소리 모양(g) + 큰 소리 누르기(c: 1 약하게·2 보통·3 강하게)
+  //  + 좌우(s: mono 합치기·wide 넓게·kar 가운데 목소리 줄이기) + 울림(r) + 음량(v dB). 고른 모드는 o.m. 막대를 움직여도 모드의 누르기·좌우·울림은 그대로
+  var EQ_MODES = [
+    { id: 'drive', n: '드라이브', d: '도로 소음 위로 저음·목소리를 또렷하게', g: [5, 2, 1, 3, 2], c: 2 },
+    { id: 'study', n: '공부·집중', d: '거슬리는 고음과 큰 소리를 눌러 잔잔하게', g: [1, 0, -2, -3, -4], c: 1, v: -2 },
+    { id: 'workout', n: '운동', d: '쿵쿵 저음과 선명한 고음으로 힘 있게', g: [7, 3, -1, 2, 5], c: 2 },
+    { id: 'commute', n: '출퇴근', d: '시끄러운 곳에서도 작은 소리까지 들리게', g: [4, 1, 1, 2, 2], c: 3 },
+    { id: 'sleep', n: '잠들기', d: '고음을 깎고 작고 부드럽게', g: [2, 1, -1, -5, -8], c: 3, v: -6 },
+    { id: 'night', n: '밤에 작게', d: '작게 틀어도 다 들리게 큰 소리만 눌러요', g: [4, 0, 0, 1, 3], c: 3 },
+    { id: 'speaker', n: '폰 스피커', d: '스피커가 못 내는 낮은 저음은 빼고 목소리를 앞으로', g: [-6, 2, 3, 2, 0], c: 1 },
+    { id: 'oneear', n: '한쪽 이어폰', d: '왼쪽·오른쪽 소리를 합쳐 한쪽으로도 다 들리게', g: [0, 0, 0, 0, 0], s: 'mono' },
+    { id: 'wide', n: '넓게', d: '이어폰으로 소리가 더 넓게 퍼지게', g: [2, 0, 0, 1, 2], s: 'wide', v: -2 },
+    { id: 'hall', n: '공연장', d: '공연장에서 듣는 것처럼 은은한 울림', g: [2, 0, 0, 1, 1], r: 1 },
+    { id: 'party', n: '파티', d: '크고 신나게', g: [6, 2, -1, 3, 5], c: 1 },
+    { id: 'karaoke', n: '노래 연습', d: '가운데 목소리를 줄여 따라 부르기 좋게', g: [0, 0, 0, 0, 0], s: 'kar' }
+  ];
   var EQ = { ctx: null, f: null, pre: null, srcs: null, yt: false, idleAt: 0, set: '' };
   function eqGet() { var o = gmLsGet(EQ_KEY); return o && o.g && o.g.length === 5 ? o : { on: false, p: '보통', g: [0, 0, 0, 0, 0] }; }
-  function eqName(o) { return EQ_PRE.some(function (x) { return x[0] === o.p && x[1].join() === o.g.join(); }) ? o.p : '직접 맞춤'; }
-  function eqFlat(o) { return !o.g.some(function (x) { return x; }); }
+  function eqMode(o) { return (o && o.m && EQ_MODES.filter(function (x) { return x.id === o.m; })[0]) || null; }
+  function eqName(o) {
+    var md = eqMode(o); if (md) return md.g.join() === o.g.join() ? md.n : md.n + ' · 직접 맞춤';
+    return EQ_PRE.some(function (x) { return x[0] === o.p && x[1].join() === o.g.join(); }) ? o.p : '직접 맞춤';
+  }
+  function eqFlat(o) { var md = eqMode(o); return !o.g.some(function (x) { return x; }) && !(md && (md.c || md.s || md.r || md.v)); }
+  // 공연장 울림: 1.8초 동안 줄어드는 잡음 (좌우 따로)
+  function eqImpulse(ctx) {
+    var n = Math.floor(ctx.sampleRate * 1.8), b = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (var c = 0; c < 2; c++) { var d = b.getChannelData(c); for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+    return b;
+  }
   function eqWake() { try { if (EQ.ctx && EQ.ctx.state !== 'running') EQ.ctx.resume(); } catch (e) { /* ignore */ } }
   function eqTick(on) {
     var o = eqGet(), el = mpVideo(), want = on && o.on && !eqFlat(o);
@@ -10934,10 +11006,25 @@
       var AC = W.AudioContext || W.webkitAudioContext; if (!AC) return;
       EQ.ctx = new AC({ latencyHint: 'playback' });
       EQ.srcs = new WeakMap();
-      EQ.pre = EQ.ctx.createGain();
-      var prev = EQ.pre;
-      EQ.f = EQ_HZ.map(function (hz, i) { var f = EQ.ctx.createBiquadFilter(); f.type = i === 0 ? 'lowshelf' : i === 4 ? 'highshelf' : 'peaking'; f.frequency.value = hz; f.Q.value = 1.1; f.gain.value = 0; prev.connect(f); prev = f; return f; });
-      prev.connect(EQ.ctx.destination);
+      var cx = EQ.ctx;
+      EQ.pre = cx.createGain();
+      EQ.pre.channelCount = 2; EQ.pre.channelCountMode = 'explicit'; EQ.pre.channelInterpretation = 'speakers'; // 한 채널 곡도 좌우 둘로 (좌우 섞기에서 한쪽만 나지 않게)
+      // 좌우 섞기: 왼→왼·왼→오른·오른→왼·오른→오른 (보통 1·0·0·1)
+      var sp = cx.createChannelSplitter(2), mg = cx.createChannelMerger(2);
+      EQ.pre.connect(sp);
+      EQ.mx = [0, 1, 2, 3].map(function (i) { var g = cx.createGain(); g.gain.value = i === 0 || i === 3 ? 1 : 0; sp.connect(g, i < 2 ? 0 : 1); g.connect(mg, 0, i % 2); return g; });
+      var prev = mg;
+      EQ.f = EQ_HZ.map(function (hz, i) { var f = cx.createBiquadFilter(); f.type = i === 0 ? 'lowshelf' : i === 4 ? 'highshelf' : 'peaking'; f.frequency.value = hz; f.Q.value = 1.1; f.gain.value = 0; prev.connect(f); prev = f; return f; });
+      // 노래 연습: 가운데를 빼면 저음(가운데에 있음)도 빠짐 → 140Hz 아래만 원래 소리에서 다시 더함 (평소 0)
+      EQ.lp = cx.createBiquadFilter(); EQ.lp.type = 'lowpass'; EQ.lp.frequency.value = 140; EQ.kb = cx.createGain(); EQ.kb.gain.value = 0;
+      EQ.pre.connect(EQ.lp); EQ.lp.connect(EQ.kb); EQ.kb.connect(EQ.f[0]);
+      // 큰 소리 누르기: 평소 기준 0dB·비율 1 = 그대로 (크롬이 줄인 만큼 저절로 키워 줌)
+      EQ.comp = cx.createDynamicsCompressor(); EQ.comp.threshold.value = 0; EQ.comp.ratio.value = 1; EQ.comp.knee.value = 0; EQ.comp.attack.value = 0.01; EQ.comp.release.value = 0.25;
+      EQ.post = cx.createGain();
+      prev.connect(EQ.comp); EQ.comp.connect(EQ.post); EQ.post.connect(cx.destination);
+      // 울림 (공연장): 그림(impulse)은 처음 쓸 때 만듦, 평소 0
+      EQ.rv = cx.createConvolver(); EQ.wet = cx.createGain(); EQ.wet.gain.value = 0;
+      EQ.post.connect(EQ.rv); EQ.rv.connect(EQ.wet); EQ.wet.connect(cx.destination);
       log('info', '이퀄라이저 준비 (' + EQ.ctx.state + ', ' + EQ.ctx.sampleRate + 'Hz)');
     }
     var ctx = EQ.ctx, playing = el && !el.paused && !el.ended;
@@ -10956,12 +11043,20 @@
       }
     }
     // 값: 음악이고 켰을 때만, 아니면 0dB. 올린 만큼 앞에서 줄여 찢어지지 않게
-    var g = on && o.on ? o.g : [0, 0, 0, 0, 0], key = g.join();
+    var g = on && o.on ? o.g : [0, 0, 0, 0, 0], md = on && o.on ? eqMode(o) : null, key = g.join() + '|' + (md ? md.id : '');
     if (key === EQ.set) return;
     EQ.set = key;
-    var t = ctx.currentTime, mx = Math.max.apply(null, g.concat(0));
+    var t = ctx.currentTime, mx = Math.max.apply(null, g.concat(0)), T = 0.06;
     EQ.f.forEach(function (f, i) { f.gain.setTargetAtTime(g[i], t, 0.04); });
     EQ.pre.gain.setTargetAtTime(Math.pow(10, -mx * 0.7 / 20), t, 0.04);
+    var st = md && md.s, M = st === 'mono' ? [0.5, 0.5, 0.5, 0.5] : st === 'wide' ? [1.35, -0.35, -0.35, 1.35] : st === 'kar' ? [1, 1, -1, -1] : [1, 0, 0, 1];
+    EQ.mx.forEach(function (n, i) { n.gain.setTargetAtTime(M[i], t, T); });
+    EQ.kb.gain.setTargetAtTime(st === 'kar' ? 0.9 : 0, t, T);
+    var C = [[0, 1, 0], [-22, 2.5, 18], [-28, 4, 12], [-36, 8, 8]][(md && md.c) || 0]; // 기준 dB · 비율 · 부드러운 폭
+    EQ.comp.threshold.setTargetAtTime(C[0], t, T); EQ.comp.ratio.setTargetAtTime(C[1], t, T); EQ.comp.knee.setTargetAtTime(C[2], t, T);
+    EQ.post.gain.setTargetAtTime(Math.pow(10, ((md && md.v) || 0) / 20), t, T);
+    if (md && md.r && !EQ.rv.buffer) EQ.rv.buffer = eqImpulse(ctx);
+    EQ.wet.gain.setTargetAtTime(md && md.r ? 0.25 : 0, t, T);
   }
   function eqSave(o) { gmLsSet(EQ_KEY, o); try { eqTick(MP.on); } catch (e) { /* ignore */ } }
   function mpEqSheet() {
@@ -10969,22 +11064,33 @@
     var o = eqGet();
     var sw = G.el('button', { type: 'button', 'class': 'eqsw', role: 'switch', 'aria-label': '이퀄라이저 켜기' });
     var head = G.el('div', { 'class': 'eqh' }, [G.el('h3', { text: '이퀄라이저' }), sw]);
-    var pre = G.el('div', { 'class': 'eqp' }), bands = G.el('div', { 'class': 'eqb' });
-    var box = G.el('div', { 'class': 'sl eq', 'data-glide': 'music' }, [G.el('div', { 'class': 'slg' }), head, pre, bands]);
+    var pre = G.el('div', { 'class': 'eqp' }), bands = G.el('div', { 'class': 'eqb' }), modes = G.el('div', { 'class': 'eqm' });
+    var box = G.el('div', { 'class': 'sl eq', 'data-glide': 'music' }, [G.el('div', { 'class': 'slg' }), head, G.el('div', { 'class': 'eqlb', text: '상황별 추천' }), modes, G.el('div', { 'class': 'eqlb', text: '소리 모양' }), pre, bands]);
     var sl = [];
     var draw = function () {
       sw.setAttribute('aria-checked', String(!!o.on)); box.classList.toggle('off', !o.on);
       var nm = eqName(o);
-      Array.prototype.forEach.call(pre.children, function (b) { b.setAttribute('aria-pressed', String(o.on && b.textContent === nm)); });
+      Array.prototype.forEach.call(pre.children, function (b) { b.setAttribute('aria-pressed', String(o.on && !o.m && b.textContent === nm)); });
+      Array.prototype.forEach.call(modes.children, function (b) { b.setAttribute('aria-pressed', String(!!o.on && o.m === b.getAttribute('data-m'))); });
       sl.forEach(function (x, i) { var v = o.g[i]; x.k.style.bottom = ((v + EQ_MAX) / (EQ_MAX * 2) * 100) + '%'; x.fill.style.cssText = v >= 0 ? 'bottom:50%;height:' + (v / EQ_MAX * 50) + '%' : 'top:50%;height:' + (-v / EQ_MAX * 50) + '%'; x.v.textContent = (v > 0 ? '+' : '') + v; x.el.setAttribute('aria-valuenow', String(v)); });
     };
     var save = function () { eqSave(o); draw(); };
     sw.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); o.on = !o.on; save(); }, true);
     EQ_PRE.concat([['직접 맞춤', null]]).forEach(function (x) {
       var b = G.el('button', { type: 'button', text: x[0] });
-      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (!x[1]) return; o.on = true; o.p = x[0]; o.g = x[1].slice(); save(); }, true);
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (!x[1]) return; o.on = true; o.p = x[0]; o.g = x[1].slice(); o.m = ''; save(); }, true);
       if (!x[1]) b.setAttribute('aria-disabled', 'true');
       pre.appendChild(b);
+    });
+    // 상황별 카드: 누르면 그 모드(소리 모양 + 누르기·좌우·울림), 고른 카드를 다시 누르면 보통으로
+    EQ_MODES.forEach(function (md) {
+      var b = G.el('button', { type: 'button', 'data-m': md.id, 'aria-label': md.n + ' · ' + md.d }, [G.el('b', { text: md.n }), G.el('span', { text: md.d })]);
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        if (o.on && o.m === md.id) { o.m = ''; o.p = '보통'; o.g = [0, 0, 0, 0, 0]; } else { o.on = true; o.m = md.id; o.p = md.n; o.g = md.g.slice(); }
+        G.send('haptic', { kind: 'tick' }); save();
+      }, true);
+      modes.appendChild(b);
     });
     EQ_HZ.forEach(function (hz, i) {
       var k = G.el('i'), fill = G.el('b'), v = G.el('em'), tr = G.el('div', { 'class': 'eqt' }, [fill, k]);
@@ -11008,6 +11114,7 @@
     scrim.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mpSleepClose(); }, true);
     MP.sl = { box: box, scrim: scrim };
     MP.el.appendChild(scrim); MP.el.appendChild(box);
+    var mon = modes.querySelector('[aria-pressed=true]'); if (mon) modes.scrollLeft = Math.max(0, mon.offsetLeft - 16); // 고른 모드가 보이게
     lastGeom = ''; reportGeom();
   }
   // ---- 저장된 곡 재생 (데이터 0): 앱이 '이 곡은 저장돼 있음'(localState)이라고 알려 주면 유튜브 영상 대신 폰의 파일을 소리 요소로 재생.
