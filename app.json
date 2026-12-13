@@ -1,12 +1,14 @@
 {
-  "versionCode": 30025,
-  "versionName": "1.0.25",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.25.apk",
-  "sha256": "971cd3091ffe6e0da43c3ae82e86fed6c097f896ccc199f999c758d6db05eca6",
-  "size": 4956234,
+  "versionCode": 30026,
+  "versionName": "1.0.26",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.26.apk",
+  "sha256": "850206be30d2cc1ed7a6f3736a8dd073e14837bf7c9282a5d2e865bed4beabf8",
+  "size": 4965066,
   "notes": [
-    "Glide Music 재생 화면을 더 넓게 쓰도록 바꿨어요. 원판 바로 아래에 재생바와 제목이 오고, 남는 자리에 가사가 보여요. 지금 부르는 줄이 밝아지며 따라 올라가고, 가사가 없는 곡이면 그 자리에 다음 곡이 나와요",
-    "Glide Music 이퀄라이저에 상황별 추천 모드 12가지가 생겼어요: 드라이브, 공부·집중, 운동, 출퇴근, 잠들기, 밤에 작게, 폰 스피커, 한쪽 이어폰, 넓게, 공연장, 파티, 노래 연습. 고른 모드를 다시 누르면 보통으로 돌아가요"
+    "홈 화면 위젯이 Glide Music 재생 화면처럼 바뀌었어요. 지금 듣는 곡의 앨범 색으로 바탕이 물들고, 턴테이블 원판 둘레의 링이 재생 진행을 보여 줘요. 버튼도 재생 화면과 같은 둥근 모양이에요",
+    "Glide Music 곡 공유 창에 ‘파일로 저장’이 생겼어요. 한 번 끝까지 들은 곡을 제목·가수·앨범 그림이 담긴 음악 파일로 음악 › Glide 폴더에 저장해요",
+    "영상 아래 버튼 줄(공유·저장·Glide 등) 사이 간격을 고르게 맞췄어요",
+    "작은 창(PIP)에서 재생 버튼이 가운데에 오고, 양옆에 이어폰·동그라미 버튼이 오도록 바꿨어요"
   ],
   "date": "2026-12-13"
 }

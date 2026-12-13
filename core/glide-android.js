@@ -235,7 +235,10 @@
       // 유튜브는 버튼들이 칸에 맞는지 잰 뒤에야 보이게 함(opacity 0 → 1). 글자를 붙여 넘치니 끝내 투명으로 남았음 → 늘 보임, 넘치면 옆으로 넘김
       'yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelActionButtons{justify-content:flex-start!important;overflow-x:auto!important;scrollbar-width:none!important;margin:0!important;padding:0 8px!important;opacity:1!important;pointer-events:auto!important}' +
       'yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelActionButtons::-webkit-scrollbar{display:none}' +
-      'yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelActionButtons>*{margin:0!important;flex:none!important}' +
+      // 알약 사이는 모두 8 (2026-12-13 사용자 캡처: 간격이 들쭉날쭉) — 유튜브 칸은 최소 48px 이라 싫어요(44) 양옆에 2px 씩 비었고,
+      // 여기 바로 들어가는 Glide 버튼(저장·장면 저장·Glide)은 바깥 여백이 0 이 돼 서로 붙었음 → 칸은 알약 크기로, Glide 버튼은 다른 알약처럼 4 씩
+      'yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelActionButtons>*{margin:0!important;flex:none!important;min-width:0!important}' +
+      'yt-compactify-video-action-bar-view-model .ytCompactifyVideoActionBarViewModelActionButtons>.glide-chip{margin:8px 4px!important}' +
       '#glide-owner{position:absolute;left:0;right:0;top:-48px;height:32px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 12px}' +
       '#glide-owner .gw-ch{display:flex;align-items:center;gap:12px;min-width:0;flex:1;text-decoration:none;color:inherit}' +
       '#glide-owner .gw-ch img{width:32px;height:32px;border-radius:50%;flex:none;object-fit:cover;background:rgba(128,128,128,.2)}' +
@@ -7251,7 +7254,7 @@
       G.el('div', { 'class': 'gm-mt' }, [
         tile('p', 'list', '다음에 재생', function () { gmQSend('queueAdd', Object.assign({ front: true }, q)); }),
         tile('', 'plus', '담기', function () { plPick([it]); }),
-        tile('', 'share', '공유', function () { G.send('share', { title: it.title || '', text: (it.title || '') + (it.artist ? ' - ' + it.artist : ''), url: 'https://youtu.be/' + it.id }); })]),
+        tile('', 'share', '공유', function () { gmShareSong(it.id, koShow(it.title, it.artist), it.artist, gmAudGet(it.id) || it.id); })]),
       mk('play', '바로 듣기', function () { gmPlayOne(it); }),
       mk('add', '맨 뒤에 추가 (재생 대기열)', function () { gmQSend('queueAdd', q); }),
       mk('mix', '비슷한 곡으로 이어 듣기', function () { gmPlayOne(it); }),
@@ -9387,6 +9390,10 @@
   // ===========================================================================
   var MP = { el: null, on: false, vid: '', showVideo: false, drag: false };
   function mpSession() { var s = gmLsGet(GM_KEY); return s && s.items && Date.now() - (s.at || 0) < 24 * 3600e3 ? s : null; }
+  // 노래 공유 (2026-12-13): 앱 공유 창이 노래면 '파일로 저장' 칸을 붙임. file = 이 폰에 받아 둔 소리의 영상 번호(원곡으로 바꿔 들었으면 그 번호)
+  function gmShareSong(id, title, artist, file) {
+    G.send('share', { title: title || '', text: (title || '') + (artist ? ' - ' + artist : ''), url: 'https://youtu.be/' + id, music: true, vid: file || id, artist: artist || '' });
+  }
   function mpVid() { try { return new URLSearchParams(location.search).get('v') || ''; } catch (e) { return ''; } }
   function mpIsMusic() {
     if (role() !== 'player' || !onWatch() || !S().enabled) return false;
@@ -9635,7 +9642,7 @@
     MP.lyb = tool('lyric', '가사', lyOpen);
     MP.cmb = tool('chat', '댓글', mpComments); MP.cmT = MP.cmb.lastChild;
     MP.moon = tool('moon', '타이머', mpSleepSheet);
-    MP.shb = tool('share', '공유', function () { var v = mpVid(); if (!v) return; var info = mpInfo(v); G.send('share', { title: info.title || '', text: (info.title || '') + (info.artist ? ' - ' + info.artist : ''), url: 'https://youtu.be/' + v }); });
+    MP.shb = tool('share', '공유', function () { var v = mpVid(); if (!v) return; var info = mpInfo(v); gmShareSong(v, info.title, info.artist); });
     var vbtn = MP.vbtn = tool('video', '영상', function () { MP.showVideo = true; mpTick(); gmToastPlayer('영상 보기 (데이터 절약 화질) · ♪ 버튼으로 돌아와요'); });
     // 위 줄 = 상용 음악 앱처럼 ∨ · 어디서 재생 중인지(작은 머리말 + 목록 이름) · ⋮ (2026-12-13 사용자 "맨 위 제목 부분도 상용 앱처럼"). 공유는 아래 막대로
     MP.local = G.el('span', { 'class': 'loc', hidden: '' }, [G.el('i'), '저장됨']);
@@ -10208,7 +10215,7 @@
     var li = MP.likeVid === v ? MP.likeInfo : null;
     q('plus', '담기', function () { close(); G.setTimeout.call(W, mpPlPick, 220); });
     q(li && li.liked ? 'heartf' : 'heart', li ? (li.liked ? li.countOn || li.count : li.count) || '좋아요' : '좋아요', function () { close(); mpLike(); }, li && li.liked);
-    q('share', '공유', function () { close(); G.send('share', { title: info.title || '', text: (info.title || '') + (info.artist ? ' - ' + info.artist : ''), url: 'https://youtu.be/' + v }); });
+    q('share', '공유', function () { close(); gmShareSong(v, info.title, info.artist); });
     q('mix', '믹스', function () { close(); mpMix(); });
     // 목록 = '이 곡' · '재생 설정'(설정 화면처럼 오른쪽에 지금 값 ›) (2026-12-13 사용자: 위 줄에서 나오는 것도 상용 앱의 설정 느낌). 댓글·가사는 아래 막대에 있어 뺌
     var list = G.el('div', { 'class': 'ml' });
