@@ -1,11 +1,14 @@
 {
-  "versionCode": 30027,
-  "versionName": "1.0.27",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.27.apk",
-  "sha256": "a0a69ad37725d59075c964dc60d79aa316b2b3acc05f31abf9f10ccb5daa19ef",
-  "size": 4965218,
+  "versionCode": 30028,
+  "versionName": "1.0.28",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.0.28.apk",
+  "sha256": "ff8b483c907a658a1b28326e8cd7932a9b93ca755397f75d887aa5880f325e19",
+  "size": 4970086,
   "notes": [
-    "Glide Music 재생 화면에서 가사가 원판 바로 아래로 오고, 제목·담기·좋아요와 재생바는 재생 버튼 바로 위로 내려왔어요. 자주 누르는 버튼이 손가락 가까이 모였어요"
+    "Glide Music 첫 화면이 새 모양이 됐어요. 위쪽에 은은한 색이 번지고, 실시간 차트 1위는 앨범 그림이 깔린 큰 카드로 보여요. 바로가기·지금 뜨는 곡·인기 검색어·나를 위한 믹스도 한결 또렷해졌어요",
+    "첫 화면 실시간 차트를 옆으로 넘겨 6위부터 100위까지 볼 수 있어요. 5곡씩 한 쪽이고, 반대로 넘기면 앞 순위로 돌아와요",
+    "장르·무드(신나는·잔잔한·발라드 등)에 곡이 훨씬 많아졌어요. 20곡 안팎이던 목록이 100곡 넘게 나와요",
+    "장르·무드, 비슷한 곡 믹스, 목록 끝 이어 듣기에서 AI로 만든 노래·AI 커버는 빼고 들려줘요"
   ],
-  "date": "2026-12-13"
+  "date": "2026-12-14"
 }

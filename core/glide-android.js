@@ -2651,7 +2651,7 @@
   function pullable() {
     // 추천 탭이 열려 있으면 그 목록이 맨 위일 때 (당기면 추천을 새로 고름)
     if (REC && REC.open) return !!S().enabled && !REC.editor && !!REC.el && REC.el.scrollTop <= 0;
-    if (GM && GM.open) return !!S().enabled && !!GM.el && GM.el.scrollTop <= 0 && !GM.dragging && !GM.menu;
+    if (GM && GM.open) return !!S().enabled && !!GM.el && GM.el.scrollTop <= 0 && !GM.dragging && !GM.hsw && !GM.menu;
     if (!S().enabled || !onYT() || onWatch() || location.pathname.indexOf("/shorts/") === 0 || inFull() || LK.on) return false;
     if ((W.scrollY || (document.scrollingElement && document.scrollingElement.scrollTop) || 0) > 0) return false;
     return !anySheet();
@@ -6619,7 +6619,7 @@
     while (ART_RUN < 2 && ART_Q.length) {
       var job = ART_Q.shift(); ART_RUN++;
       (function (job) {
-        gmGet('genre:' + job.q, function () { return gmSearchSongs(job.q).then(gmDedupe); }).then(function (list) {
+        gmGet('gtile:' + job.q, function () { return gmSearchSongs(job.q).then(gmDedupe); }).then(function (list) {
           var mem = gmLsGet(GM_ART) || {}, used = {};
           Object.keys(mem).forEach(function (k) { if (k !== job.q) used[mem[k].id] = 1; });
           var pick = (list || []).filter(function (x) { return x && x.id && !used[x.id]; })[0] || (list || [])[0];
@@ -6899,6 +6899,7 @@
     // 모음(Best 100·광고 없이·1시간·플리)·방송 회차('8회'·251107)·길이 없는 생방송도 뺌, 채널 이름도 봄('스브스 예능맛집')
     var COMP = /best\s?\d+|top\s?\d+|광고\s?없|중간\s?광고|추천곡|노래\s?추천|그\s?시절|7080|메들리|medley|24\/7|카페\s?음악|bgm|하루\s?종일|\d+\s?시간|playlist|플레이리스트|플리|모음|\d+\s?회(?![가-힣])|\d{6}|\bep\.?\s?\d/i;
     // (𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 같은 꾸민 글자도 NFKC 로 풀어서 봄)
+    list = (list || []).filter(gmNotAi);
     var l = gmPure(list).filter(function (x) { var t = String(x.raw || x.title || '').normalize('NFKC'), c = String(x.ch || ''); return !GM_NOISE.test(t) && !GM_NOISE2.test(t) && !GM_NOISE.test(c) && !COMP.test(t) && !gmNonSong(x) && x.secs > 0 && x.secs <= 480; });
     if (l.length < 3) return gmPure(list); // 거의 다 걸러지면(무드 '카페'처럼 모음 영상뿐) 원래 목록
     var off = l.filter(gmOfficial), rest = l.filter(function (x) { return !gmOfficial(x); });
@@ -7047,6 +7048,48 @@
     return Promise.all(GM_SP.map(function (sp, i) { return c[i] ? gmSearchDeep(q, sp, 2, c[i]) : Promise.resolve({ items: [], cont: null }); })).then(function (r) {
       GM.sconts[q] = [r[0].cont, r[1].cont];
       return gmAlt(r[0].items, r[1].items);
+    });
+  }
+  // 장르·무드 목록 (2026-12-13 사용자: '신나는' 곡이 너무 적음): 유튜브 뮤직이 직접 고른 그 분위기 재생목록(RDCLAK…, 목록마다 50~150곡)
+  // 앞 4개를 번갈아 섞고 + 예전 검색 결과. 재생목록 찾기는 유튜브 뮤직 '추천 재생목록' 검색(로그인 없이), 곡 받기는 모바일 browse(gmPlaylist).
+  // 다른 나라 묶음(룩퉁·아랍·발리우드…)·가수 한 명 묶음(Presenting …)은 뺌. 못 받으면 예전처럼 검색만
+  var GM_PL_OFF = /룩퉁|아랍|발리우드|인도|홍콩|대만|태국|베트남|인도네시아|필리핀|튀르키예|터키|러시아|브라질|sertanejo|bossa|아프로|펀자브|j-?pop|중국|c-?pop|^presenting\s/i;
+  function gmMoodPls(q) {
+    var kw = String(q || '').replace(/\s*(노래|캐롤)$/, '') || q;
+    return ytm('search', { query: kw, params: 'EgeKAQQoADgBagwQDhAKEAMQBRAJEAQ%3D' }).then(function (j) {
+      var out = [];
+      (function walk(o, d) {
+        if (!o || typeof o !== 'object' || d > 40) return;
+        var x = o.musicResponsiveListItemRenderer;
+        if (x) {
+          var id = (/"browseId":"VL(RDCLAK[\w-]+)"/.exec(JSON.stringify(x)) || [])[1], t = ytmText(((x.flexColumns || [])[0] || {}).musicResponsiveListItemFlexColumnRenderer);
+          if (id && !GM_PL_OFF.test(t)) out.push({ id: id, t: t });
+          return;
+        }
+        for (var k in o) walk(o[k], d + 1);
+      })(j, 0);
+      return out;
+    });
+  }
+  function gmGenreSongs(q) {
+    var pls = gmMoodPls(q).then(function (pl) {
+      // 국내 묶음 먼저 (해외 장르 팝송·재즈·클래식·로파이는 그대로): '잔잔한'이 해외 재즈·캐롤뿐이었음
+      if (!/^(팝송|재즈|클래식|로파이)/.test(q)) { var kr = /국내|가요|케이팝|k-?pop|한국|트로트/i; pl = pl.filter(function (p) { return kr.test(p.t); }).concat(pl.filter(function (p) { return !kr.test(p.t); })); }
+      return Promise.all(pl.slice(0, 4).map(function (p) { return gmPlaylist(p.id, 50).catch(function () { return []; }); }));
+    }).catch(function () { return []; });
+    return Promise.all([pls, gmSearchSongs(q).catch(function () { return []; })]).then(function (r) {
+      var lists = r[0].filter(function (l) { return l && l.length; }), mix = [];
+      for (var i = 0; lists.some(function (l) { return i < l.length; }); i++) lists.forEach(function (l) { if (l[i]) mix.push(l[i]); });
+      var all = gmDedupe(mix.concat(r[1]));
+      if (!all.length) throw new Error('곡 없음');
+      // 같은 가수가 붙어 나오지 않게: 앞 2곡과 같은 가수면 뒤로 미룸
+      var out = [], wait = [];
+      all.forEach(function (x) {
+        var bad = function (y) { var b = gmNorm(y.artist); return !!b && out.slice(-2).some(function (z) { return gmNorm(z.artist) === b; }); };
+        while (wait.length && !bad(wait[0])) out.push(wait.shift());
+        if (bad(x)) wait.push(x); else out.push(x);
+      });
+      return out.concat(wait).slice(0, 200);
     });
   }
   // 좋아요한 곡(유튜브 '좋아요 표시한 동영상' LL): 계정이 필요해 페이지의 로그인으로 받음 (SAPISIDHASH). 음악다운 길이만
@@ -7477,6 +7520,10 @@
   // 영어 낱말은 낱말 단위로만 ('Alive'·'Live My Life' 같은 노래 제목은 안 걸리게: live 는 (Live)·- Live·live at/in/… 처럼 공연을 뜻할 때만)
   var GM_IMPURE = /([(\[|]\s*live\b|\s-\s*live\b|\blive\s+(at|in|from|on|stage|ver|version|clip|performance|session|concert)\b|라이브|\bconcert\b|콘서트|\btour\b|투어|\bstage\b|무대|직캠|fan\s?cam|\bcover\b|커버|불러\s?봤|reaction|리액션|\bremix\b|리믹스|sped\s?up|slowed|nightcore|\b8d\b|karaoke|노래방|instrumental|\binst\b|\bmr\b|1\s?시간|1\s?hour|\bloop\b|교차편집|music bank|뮤직뱅크|인기가요|inkigayo|엠카운트다운|m\s?countdown|음악중심|쇼!?\s?챔피언|show champion|더\s?시즌즈|스케치북|불후의|복면가왕|킬링보이스|killing voice|it'?s live|딩고|\bdingo\b|busking|버스킹|acoustic ver|piano ver|band ver|\bver\.|version\)|full ver|teaser|티저|\bbehind\b|비하인드|practice|안무)/i;
   function gmPureOn() { return S().musicPure !== false; }
+  // AI 가 만든 노래 빼기 (2026-12-13 사용자: 추천 곡은 AI 노래가 아니었으면): 제목·채널에 AI 커버·AI 노래·Suno·Udio·인공지능 같은 말. 추천(장르·무드·믹스·이어 듣기)에만, 직접 검색은 그대로
+  var GM_AI_T = /\b(suno|udio)\b|\bai\s?(cover|커버|노래|음악|music|songs?|singer|가수|버전|ver\b|vocal|보컬|remix|리믹스|generated|생성)|\bai\s?(로|가)\s?(만든|부른|불러)|인공지능|에이아이|[(\[]ai[)\]]|#ai\b|made\s(with|by)\sai\b/i;
+  var GM_AI_C = /\b(suno|udio)\b|인공지능|에이아이|\bai\s?(music|음악|노래|cover|커버|songs?|가수|singer|vocal|보컬|studio|lab|플리|playlist)|(music|음악|노래|cover|커버)\s?ai\b/i;
+  function gmNotAi(x) { return !GM_AI_T.test(String(x.raw || x.title || '')) && !GM_AI_C.test(String(x.ch || '')); }
   function gmPure(list) { return gmPureOn() ? (list || []).filter(function (x) { return !GM_IMPURE.test(x.raw || x.title || ''); }) : (list || []); }
 
   // ---- 내 플레이리스트 (이 폰에 저장, 두 웹뷰가 같이 씀): glide:gmPl [{ id, name, items:[{id,title,artist,len}], at, upd }] ----
@@ -8066,7 +8113,41 @@
       '.gm-top.srch .gm-sg-fill::after{width:24px;height:24px;background-color:' + T1 + ';-webkit-mask:url("' + SR_FILL + '") center/24px 24px no-repeat}' +
       '.gm-top.srch .gm-sg-hd{padding:16px 16px 6px!important;font:500 16px/1.2 ' + F + ';color:' + T1 + '}.gm-top.srch .gm-sg-hd button{font:400 14px/1 ' + F + '}' +
       '.gm-top.srch .gm-sg-song,.gm-top.srch .gm-sg-art{min-height:60px!important;gap:16px!important}.gm-top.srch .gm-sg-song b,.gm-top.srch .gm-sg-art b{font:500 16px/1.3 ' + F + '}.gm-top.srch .gm-sg-song span,.gm-top.srch .gm-sg-art span{font:400 13px/1.35 ' + F + '}' +
-      '@media (max-width:340px){.gm-kw{column-gap:10px}.gm-kw button{gap:7px}.gm-kw span:not(.gm-d){font-size:13.5px}}';
+      '@media (max-width:340px){.gm-kw{column-gap:10px}.gm-kw button{gap:7px}.gm-kw span:not(.gm-d){font-size:13.5px}}' +
+      // ---- 첫 화면 다듬기 (2026-12-14 사용자: "지금은 밋밋한 느낌, 더 세련되게" — 구조·기능은 그대로): 위쪽 색 번짐(스크롤하면 머리 줄이 다시 불투명),
+      // 옅은 테두리가 있는 유리 느낌 칸, 표지 없는 바로가기는 색 아이콘, 차트 1위는 표지를 흐리게 깐 큰 카드, 뜨는 곡엔 재생 동그라미, 믹스는 표지 안 이름, 가수는 동그란 사진
+      '#glide-music{--gm-s1:rgba(0,0,0,.045);--gm-s2:rgba(0,0,0,.09);--gm-hl:rgba(0,0,0,.07)}html.glide-rec-dark #glide-music{--gm-s1:rgba(255,255,255,.07);--gm-s2:rgba(255,255,255,.13);--gm-hl:rgba(255,255,255,.08)}' +
+      '#glide-music.gm-home::before{content:"";position:absolute;left:0;right:0;top:0;height:440px;max-height:100%;z-index:-1;pointer-events:none;background:radial-gradient(130% 78% at 6% 0%,rgba(59,91,255,.17),transparent 62%),radial-gradient(85% 56% at 100% 4%,rgba(221,244,106,.34),transparent 64%)}' +
+      'html.glide-rec-dark #glide-music.gm-home::before{background:radial-gradient(130% 78% at 6% 0%,rgba(59,91,255,.44),transparent 62%),radial-gradient(85% 56% at 100% 4%,rgba(221,244,106,.12),transparent 64%)}' +
+      '#glide-music.gm-home .gm-top{transition:background-color .2s,box-shadow .2s}#glide-music.gm-home:not(.gm-scrolled) .gm-top:not(.srch){background:transparent}#glide-music.gm-home.gm-scrolled .gm-top{box-shadow:0 1px 0 var(--gm-hl)}' +
+      '.gm-brand .gm-search,.gm-tabs button:not([aria-pressed=true]){box-shadow:inset 0 0 0 1px var(--gm-hl)}.gm-top.srch .gm-brand .gm-search{box-shadow:none}' +
+      '.gm-sc{padding:8px 16px 2px}.gm-sc button{height:56px;border-radius:12px;background:var(--gm-s1);box-shadow:inset 0 0 0 1px var(--gm-hl);transition:transform .15s cubic-bezier(.2,0,0,1),background-color .15s}.gm-sc button:active{opacity:1;transform:scale(.97);background:var(--gm-s2)}' +
+      '.gm-sc b{font-size:13px;letter-spacing:-.2px}.gm-sc .gm-ic{background:linear-gradient(135deg,var(--c1),var(--c2))}.gm-sc .gm-ic i{background-color:#fff;opacity:.96;-webkit-mask-size:42% 42%}' +
+      '.k-liked{--c1:#5b4bff;--c2:#b58cff}.k-recent{--c1:#ff8a4c;--c2:#ff4d7a}.k-chart{--c1:#00c76a;--c2:#0a9bd6}.k-mix{--c1:#3b5bff;--c2:#27c4e8}.k-top{--c1:#ffb23e;--c2:#ff6a3d}.k-again{--c1:#8b5cf6;--c2:#ec4899}' +
+      '.gm-hh{align-items:center;padding:28px 16px 8px}.gm-hh h2{font:800 20px/1.25 ' + F + ';letter-spacing:-.6px}.gm-hh button{display:flex;align-items:center;padding:8px 0 8px 10px}.gm-hh button::after{content:"";width:6px;height:6px;margin:0 2px 0 5px;border-top:1.6px solid currentColor;border-right:1.6px solid currentColor;transform:rotate(45deg)}' +
+      '.gm-seg.gm-hseg button:not([aria-pressed=true]){background:var(--gm-s1);box-shadow:inset 0 0 0 1px var(--gm-hl)}' +
+      '.gm-hcap.live::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:3px;background:#ff4d5e;vertical-align:1px}' +
+      '.gm-hch .gm-row .gm-art{border-radius:8px}' +
+      '.gm-hch .gm-row.h1{position:relative;isolation:isolate;overflow:hidden;content-visibility:visible;margin:10px 16px 6px;padding:12px 4px 12px 8px!important;min-height:96px;border-radius:18px;background:#1c1d24;color:#fff}' +
+      '.gm-hch .gm-row.h1::before{content:"";position:absolute;inset:-40%;z-index:-2;background:var(--cv) center/cover no-repeat;filter:blur(28px) saturate(1.7)}' +
+      '.gm-hch .gm-row.h1::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(100deg,rgba(0,0,0,.52),rgba(0,0,0,.24));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}' +
+      '.gm-hch .gm-row.h1 .gm-art{width:72px;height:72px;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.38)}.gm-hch .gm-row.h1 .gm-rank{width:30px;font-size:24px;color:#fff}.gm-hch .gm-row.h1 .gm-d.eq{color:rgba(255,255,255,.7)}' +
+      '.gm-hch .gm-row.h1 .gm-txt b{font:800 17px/1.3 ' + F + ';letter-spacing:-.3px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.gm-hch .gm-row.h1 .gm-txt span{color:rgba(255,255,255,.78)}' +
+      '.gm-hch .gm-row.h1 button i{background-color:#fff}.gm-hch .gm-row.h1.now .gm-txt b{color:' + LIME + '}.gm-hch .gm-row.h1.sel::after{box-shadow:inset 0 0 0 2px ' + LIME + '}.gm-hch .gm-row.h1:active::after,.gm-hch .gm-row.h1.hold::after{background:linear-gradient(100deg,rgba(0,0,0,.36),rgba(0,0,0,.1))}' +
+      '.gm-hch .gm-row.h1 .gm-d.nw{color:' + LIME + '}.gm-hch .gm-row.h1 .gm-kd{background:rgba(255,255,255,.18);color:#fff}' +
+      // 차트 좌우 넘기기 (2026-12-14 사용자): 5곡씩 한 쪽. 브라우저 기본 가로 스크롤 + 쪽 맞춤(한 번에 한 쪽), 아래에 가는 위치 막대
+      '.gm-hpg{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.gm-hpg::-webkit-scrollbar{display:none}' +
+      '.gm-hp{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always}.gm-hp .gm-row{content-visibility:visible}.gm-hp:not(:first-child){justify-content:center}.gm-hp:not(:first-child) .gm-row{flex:0 0 75px}' + // 75 = 첫 쪽 높이(1위 카드 112 + 4×66 = 376) ÷ 5 내림. 늘려 채우면(flex 1) 75.2px 가 돼 고른 줄 사이에 1px 틈이 보임
+      '.gm-hpi{width:40px;height:3px;margin:8px auto 0;border-radius:2px;background:var(--gm-s2);overflow:hidden}.gm-hpi i{display:block;height:100%;border-radius:2px;background:' + T1 + ';opacity:.55}' +
+      '.gm-cards{padding:6px 16px 10px;align-items:flex-start}.gm-card .pl-cv{border-radius:12px}.gm-card .pl-cv::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(128,128,128,.18);pointer-events:none}' +
+      '.gm-card b{margin-top:8px;font-size:13.5px;letter-spacing:-.2px}.gm-rb{left:8px;top:8px;padding:4px 7px;border-radius:8px;background:rgba(0,0,0,.62)}' +
+      '.gm-rcv::after{content:"";position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:16px;background:' + LIME + ' url("' + gmIcon('play') + '") 56% 50%/16px 16px no-repeat;box-shadow:0 4px 12px rgba(0,0,0,.35)}' +
+      '.gm-body .gm-kw{margin:2px 16px 6px;padding:6px 14px;border-radius:16px;background:var(--gm-s1);box-shadow:inset 0 0 0 1px var(--gm-hl)}.gm-body .gm-kw button{height:42px}' +
+      '.gm-mcv{position:relative;width:128px;height:128px;border-radius:12px;overflow:hidden}.gm-mcv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 36%,rgba(0,0,0,.82));pointer-events:none}' +
+      '.gm-mcv::before{content:"";position:absolute;left:10px;top:10px;z-index:1;width:20px;height:4px;border-radius:2px;background:var(--mc)}' +
+      '.gm-card.mx b{position:absolute;left:10px;right:10px;bottom:10px;z-index:1;margin:0;color:#fff;font:800 15px/1.2 ' + F + ';letter-spacing:-.3px;white-space:normal;word-break:keep-all}.gm-card.mx span{margin-top:8px}' +
+      '.gm-card.ar .pl-cv{border-radius:50%}.gm-card.ar b,.gm-card.ar span{text-align:center}' +
+      '@media (max-width:340px){.gm-body .gm-kw{margin:2px 12px 6px;padding:4px 10px}.gm-hch .gm-row.h1{margin:10px 12px 6px}.gm-hch .gm-row.h1 .gm-art{width:64px;height:64px}.gm-hch .gm-row.h1 .gm-txt b{font-size:16px}.gm-hh h2{font-size:19px}}';
     (document.head || document.documentElement).appendChild(st);
   }
   function gmEnsureTab() {
@@ -8326,7 +8407,7 @@
     GM.body = G.el('div', { 'class': 'gm-body' });
     GM.el = G.el('div', { id: 'glide-music', hidden: '' }, [GM.top, GM.body]);
     document.body.appendChild(GM.el);
-    GM.el.addEventListener('scroll', function () { reportPull(); if (GM.moreFn && GM.el.scrollTop + GM.el.clientHeight > GM.el.scrollHeight - 700) GM.moreFn(); }, { passive: true });
+    GM.el.addEventListener('scroll', function () { GM.el.classList.toggle('gm-scrolled', GM.el.scrollTop > 6); reportPull(); if (GM.moreFn && GM.el.scrollTop + GM.el.clientHeight > GM.el.scrollHeight - 700) GM.moreFn(); }, { passive: true });
   }
   // 상단 바·아래 메뉴의 '보일 때' 높이 (지금 위치가 아니라 크기로: 스크롤로 숨었다 내려오는 중이어도 같은 값)
   function gmBars(forRec) {
@@ -8534,7 +8615,7 @@
   var DS = null;
   function gmDragSelStart(row) {
     if (!GM.sel || !GM.body) return;
-    var rows = [].slice.call(GM.body.querySelectorAll('.gm-row')).filter(function (r) { return r._gmIt; });
+    var rows = [].slice.call(((row.closest && row.closest('.gm-hp')) || GM.body).querySelectorAll('.gm-row')).filter(function (r) { return r._gmIt; }); // 첫 화면 차트는 보이는 쪽 안에서만
     var a = rows.indexOf(row); if (a < 0) return;
     var base = {}; for (var k in GM.sel.ids) base[k] = GM.sel.ids[k];
     DS = { rows: rows, a: a, cur: a, on: !!GM.sel.ids[row._gmIt.id], base: base, y: 0, x: 0, raf: 0 };
@@ -8678,7 +8759,7 @@
     }
     return null;
   }
-  function gmSelAllRows() { var seen = {}, out = []; [].forEach.call(GM.body.querySelectorAll('.gm-row'), function (r) { var it = r._gmIt; if (it && !seen[it.id]) { seen[it.id] = 1; out.push(it); } }); return out; }
+  function gmSelAllRows() { var seen = {}, out = []; [].forEach.call(GM.body.querySelectorAll('.gm-row'), function (r) { var it = r._gmIt, hp = r.closest && r.closest('.gm-hp'); if (hp && !hp.classList.contains('on')) return; if (it && !seen[it.id]) { seen[it.id] = 1; out.push(it); } }); return out; } // 첫 화면 차트의 다른 쪽(화면 밖)은 뺌
   function gmSelPaint() {
     if (!GM.sel || !GM.el) return;
     GM.el.classList.add('gm-selmode');
@@ -8907,15 +8988,15 @@
     var st = gmStats(), recent = gmRecentList(), pls = plAll();
     var lc = GM.cache && GM.cache.liked && GM.cache.liked.v;
     var mc = GM.cache && GM.cache['chart:melon'] && GM.cache['chart:melon'].v;
-    var cover = function (items, icon, size) { return items && items.length ? plCover({ items: items }, size) : G.el('div', { 'class': 'pl-cv', style: 'width:' + size + 'px;height:' + size + 'px' }, [G.el('i', { style: '-webkit-mask-image:url("' + gmIcon(icon) + '")' })]); };
+    var cover = function (items, icon, k) { return items && items.length ? plCover({ items: items }, 56) : G.el('div', { 'class': 'pl-cv gm-ic k-' + k, style: 'width:56px;height:56px' }, [G.el('i', { style: '-webkit-mask-image:url("' + gmIcon(icon) + '")' })]); };
     var goChart = function () { GM.stack = []; GM.view = 'chart'; GM.chart = 'melon'; GM.year = 0; gmRender(); GM.el.scrollTop = 0; };
-    var sc = [['좋아요한 곡', cover(lc, 'heartf', 52), function () { gmVplOpen('liked'); }]];
-    if (recent.length) sc.push(['최근 들은 곡', cover(recent, 'note', 52), function () { gmVplOpen('recent'); }]);
-    sc.push(['멜론 TOP100', cover(mc, 'list', 52), goChart]);
-    pls.slice(0, 2).forEach(function (p) { sc.push([p.name, plCover(p, 52), function () { plOpen(p.id); }]); });
-    if (st.mix.length >= 3) sc.push(['30분 믹스', cover(st.mix, 'mix', 52), function () { gmVplOpen('mix'); }]);
-    if (st.top.length) sc.push(['자주 듣는 곡', cover(st.top, 'note', 52), function () { gmVplOpen('top'); }]);
-    if (st.again.length) sc.push(['다시 듣기', cover(st.again, 'repeat', 52), function () { gmVplOpen('again'); }]);
+    var sc = [['좋아요한 곡', cover(lc, 'heartf', 'liked'), function () { gmVplOpen('liked'); }]];
+    if (recent.length) sc.push(['최근 들은 곡', cover(recent, 'note', 'recent'), function () { gmVplOpen('recent'); }]);
+    sc.push(['멜론 TOP100', cover(mc, 'list', 'chart'), goChart]);
+    pls.slice(0, 2).forEach(function (p) { sc.push([p.name, plCover(p, 56), function () { plOpen(p.id); }]); });
+    if (st.mix.length >= 3) sc.push(['30분 믹스', cover(st.mix, 'mix', 'mix'), function () { gmVplOpen('mix'); }]);
+    if (st.top.length) sc.push(['자주 듣는 곡', cover(st.top, 'note', 'top'), function () { gmVplOpen('top'); }]);
+    if (st.again.length) sc.push(['다시 듣기', cover(st.again, 'repeat', 'again'), function () { gmVplOpen('again'); }]);
     var grid = G.el('div', { 'class': 'gm-sc' });
     sc = sc.slice(0, 6); if (sc.length > 2 && sc.length % 2) sc.pop(); // 두 칸씩 맞춤 (홀수면 오른쪽 아래가 비었음 — 폰)
     sc.forEach(function (x) {
@@ -8938,14 +9019,58 @@
       var ch = chOf(id), my = (GM.homeTok = (GM.homeTok || 0) + 1);
       GM.homeCh = ch.id;
       Array.prototype.forEach.call(hseg.children, function (b) { b.setAttribute('aria-pressed', String(b._id === ch.id)); });
-      cap.textContent = ch.cap || '';
+      cap.textContent = ch.cap || ''; cap.classList.remove('live');
       if (!cbox.firstChild) cbox.appendChild(G.el('div', { 'class': 'gm-load' }));
       gmGet('chart:' + ch.id, function () { return gmChartList(ch); }).then(function (list) {
         if (token !== GM.token || my !== GM.homeTok) return;
         recClear(cbox);
         cap.textContent = list.melon ? '멜론 · 최근 24시간 이용량' + (list.hour ? ' · ' + gmHourText(list.hour) : '') : (ch.cap || '');
+        cap.classList.toggle('live', !!list.melon);
         var delta = gmChartDelta(ch.id, list);
-        for (var i = 0; i < Math.min(5, list.length); i++) cbox.appendChild(gmRow(list, i, i + 1, delta));
+        // 좌우로 넘겨 다음 순위 (2026-12-14 사용자: "차트 목록에 좌우 슬라이드 하면서 이전 이후 순위들도, 일반적인 모션과 강도로"):
+        // 5곡씩 한 쪽. 움직임은 브라우저 기본 가로 스크롤 + 쪽 맞춤(CSS) 그대로 — 직접 만든 손동작 없음. 쪽은 가까워질 때 채움(100곡을 한꺼번에 그리지 않음)
+        var n = Math.ceil(list.length / 5), pg = G.el('div', { 'class': 'gm-hpg' }), thumb = G.el('i'), bar = G.el('div', { 'class': 'gm-hpi', 'aria-hidden': 'true' }, [thumb]);
+        var fill = function (k) {
+          var p = pg.children[k]; if (!p || p.firstChild) return;
+          for (var i = k * 5; i < Math.min(k * 5 + 5, list.length); i++) {
+            var r = gmRow(list, i, i + 1, delta);
+            // 1위는 큰 카드: 그 곡 표지를 흐리게 깐 바탕 (2026-12-14 사용자: "첫 화면이 밋밋함")
+            if (!i) { r.classList.add('h1'); r.style.setProperty('--cv', 'url("https://i.ytimg.com/vi/' + list[0].id + '/mqdefault.jpg")'); }
+            p.appendChild(r);
+          }
+        };
+        var tw = Math.max(10, Math.round(40 / (n || 1))), cur = -1, raf = 0;
+        var at = function () { // 지금 쪽 표시(.on) · 옆 쪽 채우기 · 아래 막대 위치
+          raf = 0;
+          var w = pg.clientWidth || 1, x = pg.scrollLeft, max = pg.scrollWidth - w, k = Math.max(0, Math.min(n - 1, Math.round(x / w)));
+          if (!pg.children[k]) return;
+          fill(k - 1); fill(k); fill(k + 1);
+          thumb.style.transform = 'translateX(' + (max > 0 ? Math.max(0, Math.min(1, x / max)) * (40 - tw) : 0).toFixed(1) + 'px)';
+          if (k === cur) return;
+          if (pg.children[cur]) pg.children[cur].classList.remove('on');
+          pg.children[k].classList.add('on'); cur = k; GM.homePg = { id: ch.id, k: k }; // 보던 쪽 기억 (다른 화면에 다녀와도 그 쪽)
+        };
+        for (var pk = 0; pk < n; pk++) pg.appendChild(G.el('div', { 'class': 'gm-hp' }));
+        thumb.style.width = tw + 'px';
+        var k0 = GM.homePg && GM.homePg.id === ch.id ? Math.min(n - 1, GM.homePg.k) : 0;
+        fill(0); fill(k0); // 첫 쪽(1위 큰 카드)이 칸 높이를 정하므로 늘 채움
+        cbox.appendChild(pg); if (n > 1) cbox.appendChild(bar);
+        if (k0 > 0) pg.scrollLeft = k0 * pg.clientWidth;
+        at();
+        pg.addEventListener('scroll', function () { if (!raf) raf = W.requestAnimationFrame(at); }, { passive: true });
+        // 목록 맨 위에서 가로로 넘길 때 손가락이 조금 아래로 흐르면 앱의 당겨서 새로고침이 손가락을 가져감(앱은 세로 거리만 봄)
+        // → 이 칸에 손이 닿으면 잠깐 '당기기 안 됨', 세로로 움직이는 게 분명해지면 바로 풀어 새로고침은 그대로
+        var sx = 0, sy = 0, dec = 0;
+        var hs = function (on) { if (!!GM.hsw === on) return; GM.hsw = on; lastPull = null; reportPull(); };
+        pg.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; dec = 0; hs(true); }, { passive: true });
+        pg.addEventListener('touchmove', function (e) {
+          if (dec) return;
+          var dx = Math.abs(e.touches[0].clientX - sx), dy = Math.abs(e.touches[0].clientY - sy);
+          if (dx < 6 && dy < 6) return;
+          dec = 1; if (dy > dx) hs(false);
+        }, { passive: true });
+        var he = function () { hs(false); };
+        pg.addEventListener('touchend', he, { passive: true }); pg.addEventListener('touchcancel', he, { passive: true });
       }, function (e) {
         if (token !== GM.token || my !== GM.homeTok) return;
         recClear(cbox); cbox.appendChild(G.el('div', { 'class': 'gm-note', text: '차트를 받지 못했어요. 당겨서 다시 시도해 주세요' })); log('warn', '음악 첫 화면 차트: ' + (e && e.message));
@@ -8988,15 +9113,16 @@
     // 나를 위한 믹스: 들은 기록으로 만든 목록 + 많이 들은 가수 (기록이 없으면 이 칸 없음)
     var cards = [];
     var uniq = function (a) { var o = []; a.forEach(function (x) { x = String(x || '').replace(/\s*-\s*Topic$/i, ''); if (x && o.indexOf(x) < 0) o.push(x); }); return o; };
-    if (st.top.length) cards.push(['자주 듣는 곡', uniq(st.top.slice(0, 6).map(function (x) { return x.artist; })).slice(0, 3).join(' · '), st.top, function () { gmVplOpen('top'); }]);
-    if (st.mix.length >= 3) cards.push(['30분 믹스', '들을 때마다 새로 섞여요', st.mix, function () { gmVplOpen('mix'); }]);
-    st.arts.slice(0, 4).forEach(function (a) { var n = String(a.name).replace(/\s*-\s*Topic$/i, ''); cards.push([n, '노래 더 보기', [{ id: a.id }], function () { gmArtist(n); }]); });
-    if (st.again.length) cards.push(['다시 듣기', '한동안 안 들은 곡', st.again, function () { gmVplOpen('again'); }]);
+    if (st.top.length) cards.push(['자주 듣는 곡', uniq(st.top.slice(0, 6).map(function (x) { return x.artist; })).slice(0, 3).join(' · '), st.top, function () { gmVplOpen('top'); }, '#DDF46A']);
+    if (st.mix.length >= 3) cards.push(['30분 믹스', '들을 때마다 새로 섞여요', st.mix, function () { gmVplOpen('mix'); }, '#6F86FF']);
+    st.arts.slice(0, 4).forEach(function (a) { var n = String(a.name).replace(/\s*-\s*Topic$/i, ''); cards.push([n, '가수', [{ id: a.id }], function () { gmArtist(n); }]); });
+    if (st.again.length) cards.push(['다시 듣기', '한동안 안 들은 곡', st.again, function () { gmVplOpen('again'); }, '#ff8fa3']);
     if (cards.length) {
       body.appendChild(hh('나를 위한 믹스'));
       var row = G.el('div', { 'class': 'gm-cards' });
       cards.forEach(function (c) {
-        var b = G.el('button', { type: 'button', 'class': 'gm-card' }, [plCover({ items: c[2] }, 128), G.el('b', { text: c[0] }), G.el('span', { text: c[1] })]);
+        var b = c[4] ? G.el('button', { type: 'button', 'class': 'gm-card mx', style: '--mc:' + c[4] }, [G.el('div', { 'class': 'gm-mcv' }, [plCover({ items: c[2] }, 128), G.el('b', { text: c[0] })]), G.el('span', { text: c[1] })])
+          : G.el('button', { type: 'button', 'class': 'gm-card ar' }, [plCover({ items: c[2] }, 128), G.el('b', { text: c[0] }), G.el('span', { text: c[1] })]);
         b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); c[3](); }, true);
         row.appendChild(b);
       });
@@ -9103,6 +9229,7 @@
     });
     recClear(GM.body);
     var body = GM.body, view = GM.view, token = (GM.token = (GM.token || 0) + 1);
+    GM.el.classList.toggle('gm-home', view === 'home');
     GM.moreFn = null;
     var load = G.el('div', { 'class': 'gm-load', text: '불러오는 중…' });
     var fail = function (e) { if (token !== GM.token) return; recClear(body); body.appendChild(G.el('div', { 'class': 'gm-note', text: '목록을 받지 못했어요. 당겨서 다시 시도해 주세요' })); log('warn', '음악 탭: ' + (e && e.message)); };
@@ -9192,7 +9319,7 @@
         body.appendChild(gmBtn('', '‹ ' + (GM.genreQ ? '무드·상황' : '장르'), null, function () { GM.genre = ''; gmRender(); }));
         body.lastChild.setAttribute('style', 'all:unset;display:block;padding:12px 16px 0;font:600 14px/1 sans-serif;cursor:pointer');
         body.appendChild(load);
-        gmGet('genre:' + q0, function () { return gmSearchSongs(q0).then(gmDedupe); }).then(function (list) {
+        gmGet('genre:' + q0, function () { return gmGenreSongs(q0); }).then(function (list) {
           if (token !== GM.token) return;
           load.remove();
           list = gmGenreClean(list);
@@ -9274,7 +9401,7 @@
       var gq = gmGenreOf(q);
       if (gq && !GM.qExact) {
         body.appendChild(load);
-        gmGet('genre:' + gq.q, function () { return gmSearchSongs(gq.q).then(gmDedupe); }).then(function (gl) {
+        gmGet('genre:' + gq.q, function () { return gmGenreSongs(gq.q); }).then(function (gl) {
           if (token !== GM.token) return;
           load.remove();
           var glist = gmGenreClean(gl);
@@ -9830,7 +9957,7 @@
       var panel = [];
       (function walk(o, d) { if (!o || typeof o !== 'object' || d > 24) return; if (o.playlistPanelVideoRenderer) { panel.push({ playlistPanelVideoRenderer: o.playlistPanelVideoRenderer }); return; } for (var k in o) walk(o[k], d + 1); })(j, 0);
       return gmItems(panel).items.filter(function (x) { return x.id !== v && !bad[x.id] && (!x.secs || (x.secs >= 90 && x.secs <= 600)); })
-        .filter(function (x) { return !/dance practice|practice|teaser|behind|reaction|안무|티저|비하인드|리액션|shorts/i.test(x.raw || x.title) && !(gmPureOn() && GM_IMPURE.test(x.raw || x.title || '')); })
+        .filter(function (x) { return gmNotAi(x) && !/dance practice|practice|teaser|behind|reaction|안무|티저|비하인드|리액션|shorts/i.test(x.raw || x.title) && !(gmPureOn() && GM_IMPURE.test(x.raw || x.title || '')); })
         .filter(function (x) { return !(ct.length >= 2 && gmNorm(x.title).indexOf(ct) === 0 && gmNorm(x.artist).slice(0, 4) === gmNorm(cur.artist).slice(0, 4)); })
         .filter(function (x) { var k = gmKey(x); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 25);
     });
