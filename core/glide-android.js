@@ -11822,4 +11822,21 @@
   ['loadeddata', 'playing'].forEach(function (ev) {
     document.addEventListener(ev, function () { ccCheck(); setTimeout(ccCheck, 800); setTimeout(ccCheck, 2500); }, true);
   });
+
+  // ---- 첫 화면이 그려짐 → 앱이 Glide 접속 화면을 걷음 ----
+  // 유튜브 목록(홈·구독·검색)이나 영상 화면 버튼 줄이 생긴 다음 프레임에 한 번. 못 찾아도 문서를 다 읽고 4초면 알림 (앱은 따로 8초면 걷음)
+  (function () {
+    var t0 = Date.now(), done = false;
+    var SEL = 'ytm-rich-item-renderer, yt-lockup-view-model, ytm-video-with-context-renderer, ytm-item-section-renderer, ytm-message-renderer, ytm-feed-nudge-renderer, ytm-slim-video-action-bar-renderer, yt-compactify-video-action-bar-view-model, ytm-slim-video-metadata-section-renderer';
+    function fire() { if (done) return; done = true; G.send('painted', { path: location.pathname }); }
+    (function tick() {
+      if (done) return;
+      if ((document.body && document.querySelector(SEL)) || (document.readyState !== 'loading' && Date.now() - t0 > 4000)) {
+        try { requestAnimationFrame(function () { requestAnimationFrame(fire); }); } catch (e) { /* ignore */ }
+        G.setTimeout.call(W, fire, 300); // 숨은 웹뷰는 프레임이 안 돎
+        return;
+      }
+      G.setTimeout.call(W, tick, 80);
+    })();
+  })();
 })();
