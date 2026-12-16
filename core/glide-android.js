@@ -114,6 +114,9 @@
     var AB_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4'/%3E%3Cpath d='M3 11v-1a4 4 0 0 1 4-4h14'/%3E%3Cpath d='M7 22l-4-4 4-4'/%3E%3Cpath d='M21 13v1a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E";
     var AB_X = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E";
     css += '.glide-spk{display:block;width:24px;height:24px;background-color:currentColor;-webkit-mask:url("' + SPK_ICON + '") center/24px 24px no-repeat}\n';
+    // 스마트 듣기 아이콘 (소리 막대 + 빨리 감기)
+    css += '.glide-spk.glide-ssi{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23000\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M3 10v4M7 7v10M11 9v6\'/%3E%3Cpath d=\'M15 7l5 5-5 5\'/%3E%3C/svg%3E")}\n';
+    css += '.glide-spk.glide-nsi{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z%27/%3E%3C/svg%3E")}\n';
     // 구간 반복 알약 (영상 칸 위 가운데 · 노래는 진행 막대 위): 작고 반투명, 글자 한 줄
     css += '.glide-spk.glide-abi{-webkit-mask-image:url("' + AB_ICON + '")}' +
       '#glide-ab{position:fixed;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:6px;height:28px;padding:0 4px 0 10px;border-radius:14px;background:rgba(0,0,0,.62);color:#fff;' +
@@ -273,6 +276,33 @@
       '#glide-save-btn i{background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14%27/%3E%3C/svg%3E") center/20px 20px no-repeat}' +
       '#glide-row-btn i{background:url("' + LOGO + '") center/18px 18px no-repeat}' +
       '#glide-wl-btn i{background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.8%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6.5 3.5h11v17l-5.5-4-5.5 4z%27/%3E%3C/svg%3E") center/20px 20px no-repeat}' +
+      '#glide-bm-btn i,.glide-spk.glide-bmi{background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5.5 21V3.5%27/%3E%3Cpath d=%27M5.5 4.5h12l-2.5 4 2.5 4h-12%27/%3E%3C/svg%3E") center/20px 20px no-repeat}.glide-spk.glide-bmi{-webkit-mask-size:24px 24px}' +
+      // 북마크한 순간 아래 창 (내 페이지 줄 → 목록)
+      '#glide-bms-scrim{position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,0);transition:background .2s}#glide-bms-scrim.in{background:rgba(0,0,0,.5)}' +
+      '#glide-bms{position:fixed;left:0;right:0;bottom:0;z-index:2147483647;max-height:82vh;display:flex;flex-direction:column;border-radius:16px 16px 0 0;background:#fff;color:#0f0f0f;' +
+      'transform:translateY(100%);transition:transform .25s cubic-bezier(.2,0,0,1);font:400 15px/1.3 Roboto,"Noto Sans KR",sans-serif;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}' +
+      '#glide-bms.in{transform:none}html.glide-rec-dark #glide-bms{background:#212121;color:#f1f1f1}' +
+      '#glide-bms .gr{width:36px;height:4px;border-radius:2px;background:currentColor;opacity:.25;margin:8px auto 4px}' +
+      '#glide-bms .hd{display:flex;align-items:baseline;gap:8px;padding:8px 16px}#glide-bms .hd b{font-size:17px;font-weight:700}#glide-bms .hd span{font-size:13px;opacity:.6}' +
+      '#glide-bms .ls{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 0 12px}#glide-bms .ld{padding:32px 16px;text-align:center;opacity:.6;font-size:14px}' +
+      '#glide-bms .it{display:flex;align-items:center;gap:4px;padding:6px 4px 6px 16px}' +
+      '#glide-bms .go{all:unset;flex:1;min-width:0;display:flex;align-items:center;gap:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+      '#glide-bms .th{position:relative;flex:none;width:120px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:rgba(127,127,127,.2)}#glide-bms .th img{width:100%;height:100%;object-fit:cover;display:block}' +
+      '#glide-bms .th s{position:absolute;right:4px;bottom:6px;padding:1px 4px;border-radius:4px;background:rgba(0,0,0,.8);color:#fff;font:600 12px/16px Roboto,sans-serif;text-decoration:none}' +
+      '#glide-bms .th i{position:absolute;left:0;bottom:0;height:3px;background:#f03}' +
+      '#glide-bms .tx{flex:1;min-width:0}#glide-bms .tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500;font-size:14px;line-height:19px;word-break:keep-all;overflow-wrap:anywhere}' +
+      '#glide-bms .tx span{display:block;margin-top:3px;font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#glide-bms .bt{flex:none;display:flex;flex-direction:column}#glide-bms .bt button{all:unset;width:36px;height:34px;cursor:pointer;background:currentColor;opacity:.5;-webkit-tap-highlight-color:transparent}' +
+      '#glide-bms .bt .x{-webkit-mask:url("' + AB_X + '") center/13px 13px no-repeat}' +
+      '#glide-bms .bt .ed{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M4 20h4L19 9l-4-4L4 16z%27/%3E%3Cpath d=%27M13.5 6.5l4 4%27/%3E%3C/svg%3E") center/17px 17px no-repeat}' +
+      '#glide-bms .tx.nt span{opacity:.6}' +
+      'html.glide-pip #glide-bmn,html.glide-pip #glide-bmn-scrim,html.glide-pip #glide-fbtoast,html.glide-mini #glide-fbtoast{display:none!important}' + // 작은 창·작은 플레이어에서는 메모 창·알림이 영상을 가리지 않게
+      '#glide-bmn-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,0);transition:background .18s}#glide-bmn-scrim.in{background:rgba(0,0,0,.4)}' +
+      '#glide-bmn{position:fixed;left:0;right:0;bottom:0;z-index:2147483647;box-sizing:border-box;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));border-radius:16px 16px 0 0;background:#fff;color:#0f0f0f;' +
+      'transform:translateY(100%);transition:transform .2s cubic-bezier(.2,0,0,1);font:400 15px/1.3 Roboto,"Noto Sans KR",sans-serif}#glide-bmn.in{transform:none}html.glide-rec-dark #glide-bmn{background:#212121;color:#f1f1f1}' +
+      '#glide-bmn .hd{display:flex;align-items:baseline;gap:8px;min-width:0;margin-bottom:10px}#glide-bmn .hd b{flex:none;font-size:16px;font-weight:700}#glide-bmn .hd span{flex:1;min-width:0;font-size:12px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#glide-bmn .rw{display:flex;gap:8px}#glide-bmn input{all:unset;flex:1;min-width:0;height:42px;padding:0 12px;border-radius:10px;background:rgba(127,127,127,.16);font-size:15px;color:inherit;-webkit-user-select:text;user-select:text}' +
+      '#glide-bmn .ok{all:unset;flex:none;height:42px;padding:0 16px;border-radius:21px;background:#3ea6ff;color:#0f0f0f;font-weight:600;font-size:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
       '#glide-frame-btn i{background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.8%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M4 8h3l1.5-2.5h7L17 8h3v11H4z%27/%3E%3Ccircle cx=%2712%27 cy=%2713%27 r=%273.5%27/%3E%3C/svg%3E") center/20px 20px no-repeat}\n';
     // 목록 정보 줄을 유튜브 앱처럼 (1.8.7): "채널 ✓ • 조회수 12만회 • 5일 전" → "채널  ▷12만  5일 전". 인증 배지·• 는 숨기고 사이 8,
     // 조회수 칸은 아래 '목록 정보 줄' 스크립트(gvScan)가 붙인 data-gv 를 ▷ 아이콘 + 글자로 보여 줌 (유튜브 글자는 font-size 0 으로 숨김, 노드는 그대로)
@@ -377,6 +407,22 @@
       // 조작부가 숨어 있을 때 영상 맨 아래 얇은 진행 막대 (앱: 높이 약 2, 지난 부분 밝은 회색 #ccc, 남은 부분 #444)
       '#glide-pbar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.27);pointer-events:none;z-index:1}#glide-pbar[hidden]{display:none}' +
       '#glide-pbar i{display:block;height:100%;width:0;background:rgba(255,255,255,.8)}' +
+      // 명장면 지도: 진행 막대 안 점(재생 위치 동그라미 아래 층) · 점을 누르면 뜨는 댓글 말풍선
+      '.glide-scn{position:absolute;left:0;right:0;top:-2px;height:3px;pointer-events:none}' +
+      '.glide-scn i{position:absolute;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.5)}' +
+      '.glide-scn i.b{width:8px;height:8px;margin:-4px 0 0 -4px}' +
+      '#glide-scnb{position:fixed;z-index:2147483647;box-sizing:border-box;max-width:min(300px,calc(100vw - 16px));padding:8px 12px 9px;border-radius:12px;background:rgba(24,24,24,.94);color:#fff;' +
+      'font:400 13px/18px Roboto,system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 2px 12px rgba(0,0,0,.4);animation:glide-scnb .16s cubic-bezier(.2,0,0,1)}' +
+      '#glide-scnb[hidden]{display:none}#glide-scnb b{font-weight:600;margin-right:6px}#glide-scnb span{color:#aaa;font-size:12px}' +
+      // 닫기 ✕ (2026-12-16 사용자: 댓글을 없애는 걸 쉽게 — 바깥 탭·4.5초로도 닫히지만 눈에 보이는 버튼)
+      '#glide-scnb{padding-right:40px}#glide-scnb .x{all:unset;position:absolute;top:2px;right:2px;width:36px;height:36px;border-radius:18px;cursor:pointer;-webkit-tap-highlight-color:transparent;' +
+      'background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272.4%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M7 7l10 10M17 7L7 17%27/%3E%3C/svg%3E") center/15px no-repeat;opacity:.8}' +
+      '#glide-scnb .x:active{background-color:rgba(255,255,255,.16)}' +
+      '#glide-scnb p{margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+      '#glide-scnb::after{content:"";position:absolute;left:var(--ax,50%);bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:rgba(24,24,24,.94)}' +
+      '@keyframes glide-scnb{from{opacity:0;transform:translateY(4px)}}' +
+      // 막대를 탭하면 유튜브가 그 자리 미리보기 그림을 조작부가 사라질 때까지 띄워 둠 → 말풍선이 떠 있는 동안만 숨김(겹쳤음)
+      'html.glide-scnb yt-player-storyboard,html.glide-scnb yt-player-storyboard *{visibility:hidden!important}' +
       '.glide-wp{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.35);overflow:hidden;pointer-events:none;z-index:2}.glide-wp i{display:block;height:100%;background:#f03}\n';
     // 댓글 칸: 두 번째 슬라이드(설명 글)가 두 줄이라 첫 칸이 한 줄이어도 칸이 40 높이로 잡혀 앱보다 12 컸음 → 슬라이드 글은 한 줄, 아래 여백 16.
     // 칸 아래 구분선은 앱에 없음
@@ -641,6 +687,8 @@
     if (ms) hintTimer = G.setTimeout.call(W, function () { hintEl.hidden = true; }, ms);
   }
   function hideHint() { if (hintEl) hintEl.hidden = true; }
+  // 손 흔들어 멈춤: 앱이 근접 센서로 재생·일시정지를 바꾼 뒤 알림
+  G.onCommand('waveHint', function (a) { hint(a && a.play ? '✋ 재생' : '✋ 일시정지', 1200); });
 
   // ---- 전체화면 상태 ----
   // 원칙: 유튜브 자체 전체화면(브라우저 전체화면, 또는 유튜브의 '가짜 전체화면' body[faux-fullscreen])을 그대로 씀.
@@ -1235,11 +1283,13 @@
 
   // 누르는 동안 2배속: 원래 배속은 손을 떼면 그대로 돌려놓고, 코어·편의 기능이 이 변화를 사용자 배속으로 기억하지 않게 표시
   var hold = { timer: 0, active: false, prev: 1, video: null };
+  // 스마트 듣기가 말 없는 틈에 잠깐 올린 배속이면 원래 배속 (길게 눌러 2배속·밀어서 탐색이 그 값을 사용자 배속으로 보지 않게)
+  function ssReal(v) { var h = document.documentElement, r = h.getAttribute('data-glide-ss'); return r && +r === v.playbackRate ? (+h.getAttribute('data-glide-ssb') || 1) : v.playbackRate; }
   function holdStart(v) {
     if (!v || v.paused || G.inAd()) return;
     hold.active = true;
     hold.video = v;
-    hold.prev = v.playbackRate;
+    hold.prev = ssReal(v);
     if (hold.prev >= A.holdRate) { hold.active = false; return; } // 이미 빠르면 그대로 (유튜브가 직접 처리한 경우 포함)
     document.documentElement.dataset.glideHold = '1';
     v.playbackRate = A.holdRate;
@@ -1309,7 +1359,7 @@
     if (r.height < 80 || t.clientY < r.bottom - 48 || t.clientY > r.bottom + 4) return;
     var v = (mainPlayer() || document).querySelector('video');
     if (!v || !isFinite(v.duration) || v.duration <= 0 || document.querySelector('#movie_player.ad-showing')) return;
-    SB = { x: t.clientX, y: t.clientY, t0: v.currentTime, d: v.duration, v: v, r: r, on: false, to: v.currentTime, ts: Date.now(), rate: v.playbackRate };
+    SB = { x: t.clientX, y: t.clientY, t0: v.currentTime, d: v.duration, v: v, r: r, on: false, to: v.currentTime, ts: Date.now(), rate: ssReal(v) };
   }, { capture: true, passive: true });
   document.addEventListener('touchmove', function (e) {
     if (!SB) return;
@@ -1317,7 +1367,7 @@
     if (!SB.on) {
       if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { SB = null; return; } // 세로 밀기는 원래 손동작(작게·전체화면)
       if (Math.abs(dx) < 12) return;
-      if (Date.now() - SB.ts > 450 || SB.v.playbackRate !== SB.rate) { SB = null; return; } // 길게 눌러 2배속 중 (유튜브 몫)
+      if (Date.now() - SB.ts > 450 || ssReal(SB.v) !== SB.rate) { SB = null; return; } // 길게 눌러 2배속 중 (유튜브 몫)
       SB.on = true; T = null; holdEnd(); 
     }
     // 움직임은 유튜브에도 넘김: 안 넘기면 유튜브가 '꾹 누르는 중'으로 보고 길게 눌러 2배속을 켰음(실기)
@@ -2398,6 +2448,11 @@
       var after = bar.querySelector('#glide-save-btn');
       if (after) bar.insertBefore(fb, after.nextSibling); else if (slot) bar.insertBefore(fb, slot); else bar.appendChild(fb);
     }
+    // 순간 북마크 (2026-12-16): 장면 저장 바로 뒤
+    if (role() === 'player' && !bar.querySelector('#glide-bm-btn')) {
+      var bmb = chip('glide-bm-btn', '북마크', '이 순간 북마크', bmAdd), fr = bar.querySelector('#glide-frame-btn');
+      if (fr) bar.insertBefore(bmb, fr.nextSibling); else if (slot) bar.insertBefore(bmb, slot); else bar.appendChild(bmb);
+    }
     // 상단 바를 숨긴 영상 화면(영상 웹뷰)에서는 Glide 메뉴 버튼을 여기에
     if (document.documentElement.classList.contains('glide-notop') && !bar.querySelector('#glide-row-btn')) {
       var g = chip('glide-row-btn', 'Glide', 'Glide 메뉴', function () { G.send('openPanel', {}); });
@@ -2405,7 +2460,7 @@
       if (!injected) { injected = true; G.send('headerButton', { ok: true }); log('info', '영상 아래 버튼 줄에 Glide 버튼 추가'); }
     }
     // ⋯ 가 Glide 버튼보다 늦게 그려지면 앞에 끼어 있었음(새 모양, 실제 사이트) → Glide 버튼(우리 것)만 ⋯ 앞으로 옮김
-    if (slot) ['glide-wl-btn', 'glide-save-btn', 'glide-frame-btn', 'glide-row-btn'].forEach(function (id) {
+    if (slot) ['glide-wl-btn', 'glide-save-btn', 'glide-frame-btn', 'glide-bm-btn', 'glide-row-btn'].forEach(function (id) {
       var c = document.getElementById(id);
       if (c && c.parentNode === bar && (slot.compareDocumentPosition(c) & 4)) bar.insertBefore(c, slot);
     });
@@ -2667,6 +2722,8 @@
     var rm = document.getElementById('glide-rec-menu');
     if (rm) out.push(rm);
     if (SG && SG.sheet) out.push(SG.sheet.box);
+    if (BM && BM.sheet) out.push(BM.sheet.box);
+    if (BM && BM.note) out.push(BM.note.box);
     if (REC && REC.editor) out.push(REC.editor);
     else if (REC && REC.open && REC.el) out.push(REC.el);
     if (GM && GM.open && GM.el) out.push(GM.el);
@@ -2767,6 +2824,8 @@
   }
   function flClose(el) {
     if (QU && el === QU.sheet) { quSheetClose(); return; }
+    if (BM && BM.note && el === BM.note.box) { bmNoteClose(); return; }
+    if (BM && BM.sheet && el === BM.sheet.box) { bmClose(); return; }
     if (REC && el === REC.editor) { recEditorClose(); return; }
     if (el.id === 'glide-rec-menu') { recMenuClose(); return; }
     var b = el.querySelector('button[aria-label="닫기"], button[aria-label="Close"]');
@@ -2862,6 +2921,8 @@
     if (QU && QU.sheet) { quSheetClose(); return; }
     if (SUBS && SUBS.el) { subSheetClose(); return; } // 구독중 아래 창
     if (SG && SG.sheet) { sgSheetClose(); return; } // 구독 채널 묶음 창
+    if (BM && BM.note) { bmNoteClose(); return; } // 북마크 메모 창 (목록 창보다 먼저)
+    if (BM && BM.sheet) { bmClose(); return; } // 북마크한 순간 창
     if (document.getElementById('glide-rec-menu')) { recMenuClose(); return; }
     if (REC && REC.editor) { recEditorClose(); return; }
     if (REC && REC.open && REC.view !== 'all') { recGo('all'); return; } // 추천의 다른 보기 → 전체 보기 먼저
@@ -3223,6 +3284,7 @@
   G.onCommand('pip', function (arg) {
     var on = !!(arg && arg.on);
     document.documentElement.classList.toggle('glide-pip', on);
+    if (on) try { bmNoteClose(); } catch (e) { /* ignore */ } // 작은 창 안에서는 메모 창을 닫을 수 없음
     G.setTimeout.call(W, ensureLiveChat, 0); // 작은 창에서는 라이브 채팅을 내려 둠
     // 유튜브는 창 크기가 바뀌면 영상 크기를 다시 계산함. 작은 창을 나온 뒤 이 계산이 빠지면 영상이 작은 창 크기로 남음
     // → 들어갈 때·나올 때 모두 몇 번에 걸쳐 크기 변경을 알림
@@ -3341,6 +3403,7 @@
   W.addEventListener('click', function (e) {
     if (role() !== 'browse' || !onYT() || !e.target || !e.target.closest) return;
     if (e.target.closest('#glide-hist-row')) { stopAll(e); hiOpen('내 페이지 줄'); return; }
+    if (e.target.closest('#glide-bm-row')) { stopAll(e); bmOpen(); return; }
     var a = e.target.closest('a[href]');
     var u = a && ytUrl(a.getAttribute('href'));
     if (u && /^\/feed\/history/.test(u.pathname)) { stopAll(e); hiOpen('기록 링크'); }
@@ -3388,7 +3451,7 @@
       sec.parentNode.insertBefore(HI.row, sec);
     }
   }
-  (function hiLoop() { try { hiTick(); } catch (e) { /* ignore */ } G.setTimeout.call(W, hiLoop, 300); })();
+  (function hiLoop() { try { hiTick(); bmRowTick(); } catch (e) { /* ignore */ } G.setTimeout.call(W, hiLoop, 300); })();
   // ===========================================================================
   // 스피커 모드 (2026-11-21 사용자 요청): 전체화면 ⚙ 설정 메뉴(유튜브 player-settings-menu)에 '스피커 모드 (소리만)'.
   // 누르면 앱이 작은 창 없이 뒤로 가고 소리만 계속 (PIP의 🎧와 같은 이어폰 모드). 알림을 누르면 돌아옴
@@ -3428,7 +3491,7 @@
       if (/^(디버그 정보 복사|전문 통계|Copy debug info|Stats for nerds)/.test((x.textContent || '').trim()) && x.style.display !== 'none') x.style.display = 'none';
     });
   }
-  (function spkLoop() { try { spkTick(); abMenuTick(); gearTidy(); } catch (e) { /* ignore */ } G.setTimeout.call(W, spkLoop, 300); })();
+  (function spkLoop() { try { spkTick(); abMenuTick(); ssMenuTick(); bmMenuTick(); nsMenuTick(); gearTidy(); } catch (e) { /* ignore */ } G.setTimeout.call(W, spkLoop, 300); })();
 
   // ===========================================================================
   // 구간 반복 A–B (2026-11-27 사용자): 영상은 ⚙ 설정 메뉴 '구간 반복', 노래는 재생 화면 ⋮ 메뉴 '구간 반복'.
@@ -3546,6 +3609,371 @@
     }, true);
     spk.parentNode.insertBefore(c, spk.nextSibling);
   }
+
+  // ===========================================================================
+  // 스마트 듣기 (2026-12-16 사용자: 강의·토크 영상을 듣기 좋게). 영상 ⚙ 설정 메뉴 '스마트 듣기'로 켜고 끔 (이 폰 전체, localStorage glide:smart)
+  //  ① 말 없는 틈 빠르게: 영상 소리를 captureStream 으로 엿들음(소리가 나가는 길은 그대로 — 동영상 소리는 Web Audio 를 거치지 않는다는 원칙 유지).
+  //     0.25초 넘게 조용하면 그동안만 배속을 원래의 2.5배(최대 4배)로, 소리가 나는 순간 원래 배속. 조용함 = 최근 말소리 크기보다 24dB 아래(-62~-36dB 사이)
+  //     올린 배속은 html[data-glide-ss]=그 값으로 표시 → 코어(알림 보고·배속 기억·안전장치)와 채널 배속 기억이 무시함. 유튜브 플레이어의 배속 값은 그대로(실제 사이트 확인)
+  //  ② 챕터 넘기기: 이어폰 두 번·잠금화면 ⏭ = 다음 챕터, 세 번·⏮ = 지금 챕터 처음(3초 안이면 앞 챕터). 마지막 챕터의 ⏭·첫 챕터 3초 안의 ⏮ 는 예전처럼 다음·이전 영상
+  //  음악·광고·저장 중·길게 눌러 2배속 중에는 안 함. 영상마다 줄인 시간을 ⚙ 메뉴 둘째 줄에
+  // ===========================================================================
+  var SS = { el: null, stream: null, track: null, srcN: null, ctx: null, an: null, buf: null, boost: 0, base: 1, quiet: 0, lv: -30, at: 0, idleAt: 0, vid: '', saved: 0, n: 0, ch: {}, gAt: -1e9, music: false, gVid: '', live: false };
+  var SS_KEY = 'glide:smart';
+  function ssOn() { try { return localStorage.getItem(SS_KEY) === '1'; } catch (e) { return false; } }
+  function ssVideo() { var p = mainPlayer(); return p && p.querySelector('video'); }
+  function ssMark(r) { var h = document.documentElement; if (r) { h.setAttribute('data-glide-ss', String(r)); h.setAttribute('data-glide-ssb', String(SS.base)); } else { h.removeAttribute('data-glide-ss'); h.removeAttribute('data-glide-ssb'); } }
+  // 올린 배속을 놓음. restore: 아직 우리가 올린 값이면 원래 배속으로 (광고 처리 중이면 배속은 코어 몫이라 안 건드림)
+  function ssEnd(v, restore) {
+    if (!SS.boost) return;
+    var b = SS.boost; SS.boost = 0; ssMark(0);
+    // 되돌린 것도 표시(data-glide-ssd): 코어가 말 없는 틈마다 알림·위젯을 다시 그리지 않게 15초에 한 번만 보고
+    if (restore && v && v.playbackRate === b) { try { document.documentElement.setAttribute('data-glide-ssd', String(SS.base)); v.playbackRate = SS.base; } catch (e) { /* ignore */ } }
+  }
+  // 엿듣기 그만 (영상 소리에는 영향 없음)
+  function ssDrop() {
+    if (SS.srcN) { try { SS.srcN.disconnect(); } catch (e) { /* ignore */ } }
+    if (SS.stream) { try { SS.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* ignore */ } }
+    SS.srcN = SS.track = SS.stream = SS.el = null;
+  }
+  // 엿듣기 준비: 영상 요소마다 captureStream 한 번, 소리 트랙이 바뀌면(새 영상) 다시 이음
+  function ssTap(v) {
+    if (!SS.ctx) {
+      var AC = W.AudioContext || W.webkitAudioContext; if (!AC) return false;
+      SS.ctx = new AC({ latencyHint: 'interactive' });
+      SS.an = SS.ctx.createAnalyser(); SS.an.fftSize = 1024; SS.buf = new Float32Array(SS.an.fftSize); // 48kHz 에서 약 21ms 창 (소리가 돌아오는 걸 빨리 알아채게)
+    }
+    if (SS.ctx.state !== 'running') { try { SS.ctx.resume(); } catch (e) { /* ignore */ } return false; }
+    if (SS.el !== v) {
+      ssDrop(); SS.el = v;
+      try { SS.stream = v.captureStream(); } catch (e) { SS.stream = null; log('warn', '스마트 듣기: 영상 소리를 읽지 못함 ' + e.message); }
+    }
+    if (!SS.stream) return false;
+    // 영상 트랙은 안 씀: 두면 쓰는 곳이 없어도 화면을 계속 떠 냄(배터리) → 멈추고 뺌 (소리 트랙과 따로라 소리엔 영향 없음)
+    SS.stream.getVideoTracks().forEach(function (t) { try { t.stop(); SS.stream.removeTrack(t); } catch (e) { /* ignore */ } });
+    // 영상이 끝나지 않고 바뀌면(다음 영상·화질 바꿈) 예전 소리 트랙은 살아 있는 채 조용해지고 새 트랙이 뒤에 붙음 → 늘 마지막 것
+    var live = SS.stream.getAudioTracks().filter(function (t) { return t.readyState === 'live'; }), tr = live[live.length - 1];
+    if (!tr) return false;
+    // 조용해진 예전 소리 트랙은 정리 (영상마다 하나씩 쌓이지 않게)
+    live.forEach(function (t) { if (t !== tr) { try { t.stop(); SS.stream.removeTrack(t); } catch (e) { /* ignore */ } } });
+    if (tr !== SS.track) {
+      if (SS.srcN) { try { SS.srcN.disconnect(); } catch (e) { /* ignore */ } }
+      SS.track = tr; SS.srcN = SS.ctx.createMediaStreamSource(new MediaStream([tr])); SS.srcN.connect(SS.an);
+    }
+    return true;
+  }
+  // 한 번 보고 다음에 볼 때까지 기다릴 ms 를 돌려줌
+  function ssTick() {
+    var now = performance.now();
+    // 음악 여부·영상 ID·라이브는 0.5초마다만 (musicNow 는 대기열 세션을 읽어서 25ms 마다 부르기엔 무거움)
+    if (now - SS.gAt > 500) {
+      SS.gAt = now; var de = document.documentElement; SS.music = G.musicNow() || !!(de && de.hasAttribute('data-glide-mv')); // 문서 시작 때는 html 이 아직 없음
+      if (!G.inAd()) { var vd = null; try { vd = mainPlayer().getVideoData(); } catch (e) { /* ignore */ } SS.gVid = G.currentVideoId(mainPlayer()) || ''; SS.live = !!(vd && vd.isLive); }
+    }
+    var on = S().enabled && ssOn() && role() === 'player' && onWatch() && !SS.music && !G.capturing();
+    var v = on ? ssVideo() : null;
+    if (SS.boost) {
+      // 남이 배속을 바꿈(사용자·유튜브·광고 처리·새 영상): 올린 상태만 놓음. 끄거나 다른 요소로 바뀌면 원래 배속으로
+      if (!SS.el || SS.el.playbackRate !== SS.boost) { SS.boost = 0; ssMark(0); }
+      else if (!on || v !== SS.el) ssEnd(SS.el, !G.inAd());
+    }
+    if (on && v && !G.inAd()) { // 중간 광고 동안은 영상 ID 가 광고 것이라 안 봄 (줄인 시간이 처음부터 다시 세지 않게)
+      var vid = SS.gVid;
+      if (vid !== SS.vid) {
+        if (SS.vid && SS.n) log('info', '스마트 듣기: 말 없는 틈 ' + SS.n + '번 빠르게, ' + Math.round(SS.saved) + '초 줄임');
+        SS.vid = vid; SS.saved = 0; SS.n = 0; SS.lv = -30; SS.quiet = 0;
+      }
+    }
+    // 라이브는 안 함: 앞당겨 틀 버퍼가 거의 없어 빨리 틀면 곧 멈춰 불러오기를 되풀이함
+    var busy = !v || v.paused || v.seeking || v.ended || v.readyState < 3 || G.inAd() || SS.live || !!document.documentElement.dataset.glideHold;
+    if (!on || busy) {
+      ssEnd(SS.el, !G.inAd());
+      SS.quiet = 0; SS.at = 0;
+      if (!on && SS.el) ssDrop();
+      // 멈춘 지 20초면 소리 읽기도 쉼 (배터리)
+      if (SS.ctx && SS.ctx.state === 'running') { if (!SS.idleAt) SS.idleAt = Date.now(); else if (Date.now() - SS.idleAt > 20000) { try { SS.ctx.suspend(); } catch (e) { /* ignore */ } } }
+      return on ? 150 : 700;
+    }
+    SS.idleAt = 0;
+    if (!ssTap(v)) { ssEnd(v, true); SS.quiet = 0; SS.at = 0; return 250; } // 소리를 못 읽는 동안 올린 배속을 남겨 두지 않음
+    var dt = SS.at ? now - SS.at : 0; SS.at = now;
+    // 확인이 늦게 돌면(화면 꺼짐 등으로 타이머가 느려짐) 말소리를 빠르게 틀 수 있으니 올린 배속을 놓고 이번엔 안 봄
+    if (dt > 150) { ssEnd(v, true); SS.quiet = 0; return 25; }
+    SS.an.getFloatTimeDomainData(SS.buf);
+    var s = 0, b = SS.buf; for (var i = 0; i < b.length; i++) s += b[i] * b[i];
+    var db = 10 * Math.log10(s / b.length + 1e-12);
+    // 말소리 크기: 커지면 빨리 따라가고 작아지면 천천히(초당 1.5dB)
+    SS.lv = db > SS.lv ? SS.lv + (db - SS.lv) * 0.3 : Math.max(-50, SS.lv - dt * 0.0015);
+    var th = Math.max(-62, Math.min(-36, SS.lv - 24));
+    if (!SS.boost) SS.base = v.playbackRate;
+    SS.quiet = db < th ? SS.quiet + dt : 0;
+    if (SS.boost) {
+      if (!SS.quiet) ssEnd(v, true);
+      else SS.saved += dt / 1000 * (SS.boost / SS.base - 1);
+    } else if (SS.quiet >= 250) {
+      var r = Math.min(4, Math.round(SS.base * 250) / 100);
+      if (r > SS.base + 0.1) { SS.boost = r; ssMark(r); try { v.playbackRate = r; SS.n++; } catch (e) { SS.boost = 0; ssMark(0); } }
+    }
+    return 25;
+  }
+  (function ssLoop() { var ms = 700; try { ms = ssTick() || 700; } catch (e) { ms = 700; try { ssEnd(SS.el, !G.inAd()); } catch (x) { /* ignore */ } if (!SS.err) { SS.err = 1; log('warn', '스마트 듣기 멈춤: ' + e.message); } } G.setTimeout.call(W, ssLoop, ms); })();
+  // 챕터: 플레이어가 가진 영상 정보(getWatchNextResponse — 모바일은 /watch?pbj=1 로 받아 next 요청이 따로 없음)의
+  // 진행 막대 챕터 (playerOverlays…multiMarkersPlayerBarRenderer.markersMap[].value.chapters[].chapterRenderer). 누를 때만 읽고 영상마다 기억
+  function ssChapters(vid) {
+    if (SS.ch[vid]) return SS.ch[vid];
+    var root = null, mm = null, list = [];
+    try { root = mainPlayer().getWatchNextResponse(); } catch (e) { return null; }
+    try { if (root.currentVideoEndpoint.watchEndpoint.videoId !== vid) return null; } catch (e) { return null; }
+    try { mm = root.playerOverlays.playerOverlayRenderer.decoratedPlayerBarRenderer.decoratedPlayerBarRenderer.playerBar.multiMarkersPlayerBarRenderer.markersMap; } catch (e) { mm = null; }
+    (mm || []).some(function (m) {
+      var cs = m && m.value && m.value.chapters;
+      if (!Array.isArray(cs) || cs.length < 2) return false;
+      list = cs.map(function (c) { c = c.chapterRenderer || {}; var tt = c.title || {}; return { t: (+c.timeRangeStartMillis || 0) / 1000, title: tt.simpleText || (tt.runs || []).map(function (x) { return x.text; }).join('') }; }).filter(function (c) { return isFinite(c.t); });
+      return list.length > 1;
+    });
+    if (list.length < 2) return null;
+    SS.ch = {}; // 지금 영상 것만
+    return (SS.ch[vid] = list.sort(function (a, b) { return a.t - b.t; }));
+  }
+  // 이어폰·잠금화면의 이전·다음 → 챕터. 넘길 챕터가 없으면 false (예전처럼 영상)
+  function ssChapterGo(cmd) {
+    if (!S().enabled || !ssOn() || role() !== 'player' || !onWatch() || G.musicNow() || G.inAd() || G.capturing()) return false;
+    var v = ssVideo(), ch = ssChapters(G.currentVideoId(mainPlayer()) || '');
+    if (!v || !ch) return false;
+    var t = v.currentTime || 0, i = 0;
+    for (var k = 0; k < ch.length; k++) if (ch[k].t <= t + 0.1) i = k; // 방금 챕터 처음으로 옮긴 자리도 그 챕터로 (경계 바로 앞에서 누르면 한 챕터를 건너뛰지 않게 짧게)
+    var to = cmd === 'next' ? (i + 1 < ch.length ? i + 1 : -1) : t - ch[i].t > 3 ? i : i - 1;
+    if (to < 0) return false;
+    ssEnd(v, true);
+    v.currentTime = ch[to].t;
+    hint((to > i ? '다음 챕터 · ' : '챕터 · ') + ch[to].title, 1800);
+    log('info', '스마트 듣기: 챕터 ' + (to + 1) + '/' + ch.length + ' ' + ch[to].title);
+    return true;
+  }
+  if (G.setVideoKeys) G.setVideoKeys(ssChapterGo);
+  function ssLabel() { return !ssOn() ? '끔' : SS.saved >= 1 && SS.vid === (G.currentVideoId(mainPlayer()) || '') ? '켜짐 · ' + Math.round(SS.saved) + '초 줄임' : '켜짐'; }
+  // ⚙ 설정 메뉴 '스마트 듣기' (구간 반복 항목을 복제해 그 아래, 지금 상태를 둘째 줄에)
+  function ssMenuTick() {
+    if (!S().enabled || role() !== 'player' || !onWatch() || G.musicNow()) return;
+    var menu = document.querySelector('player-settings-menu');
+    if (!menu || !menu.getClientRects().length) return;
+    var have = menu.querySelector('#glide-ss-item');
+    if (have) { var sub = have.querySelector('[data-glide-ss-sub]'); if (sub && sub.textContent !== ssLabel()) sub.textContent = ssLabel(); return; }
+    var after = menu.querySelector('#glide-ab-item') || menu.querySelector('#glide-spk');
+    if (!after) return;
+    var c = after.cloneNode(true);
+    c.id = 'glide-ss-item';
+    var leaves = [].filter.call(c.querySelectorAll('*'), function (x) { return !x.children.length && (x.textContent || '').trim(); });
+    if (!leaves.length) return;
+    leaves[0].textContent = '스마트 듣기';
+    if (leaves[1]) { leaves[1].textContent = ssLabel(); leaves[1].removeAttribute('data-glide-ab-sub'); leaves[1].setAttribute('data-glide-ss-sub', ''); }
+    var ic = c.querySelector('.glide-spk'); if (ic) ic.className = 'glide-spk glide-ssi';
+    [].forEach.call(c.querySelectorAll('[aria-label]'), function (x) { x.setAttribute('aria-label', '스마트 듣기'); });
+    c.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      try { quCloseMenu(); } catch (x) { /* ignore */ }
+      var on = !ssOn();
+      try { if (on) localStorage.setItem(SS_KEY, '1'); else localStorage.removeItem(SS_KEY); } catch (x) { /* ignore */ }
+      if (!on) { ssEnd(SS.el, true); ssDrop(); }
+      hint(on ? '스마트 듣기 켬' : '스마트 듣기 끔', 1600);
+      log('info', '스마트 듣기 ' + (on ? '켬' : '끔'));
+    }, true);
+    after.parentNode.insertBefore(c, after.nextSibling);
+  }
+
+  // ---- 밤 소리 고르게 (2026-12-16 사용자가 고름): 동영상 ⚙ 메뉴에서 켜고 끔(glide:night, 영상이 바뀌어도 유지).
+  //  작은 대사는 키우고 큰 소리(폭발·웃음·음악)는 눌러 음량을 자주 안 만져도 되게. 소리 처리는 아래 이퀄라이저(eqTick)의 압축기를 같이 씀 ----
+  var NS_KEY = 'glide:night';
+  function nsOn() { try { return localStorage.getItem(NS_KEY) === '1'; } catch (e) { return false; } }
+  function nsWant() { return S().enabled && nsOn() && role() === 'player' && onWatch(); }
+  function nsMenuTick() {
+    if (!S().enabled || role() !== 'player' || !onWatch() || G.musicNow()) return;
+    var menu = document.querySelector('player-settings-menu');
+    if (!menu || !menu.getClientRects().length) return;
+    var lb = nsOn() ? '켬' : '끔', have = menu.querySelector('#glide-ns-item');
+    if (have) { var s2 = have.querySelector('[data-glide-ns-sub]'); if (s2 && s2.textContent !== lb) s2.textContent = lb; return; }
+    var after = menu.querySelector('#glide-bm-item') || menu.querySelector('#glide-ss-item') || menu.querySelector('#glide-ab-item') || menu.querySelector('#glide-spk');
+    if (!after) return;
+    var c = after.cloneNode(true);
+    c.id = 'glide-ns-item';
+    var leaves = [].filter.call(c.querySelectorAll('*'), function (x) { return !x.children.length && (x.textContent || '').trim(); });
+    if (!leaves.length) return;
+    leaves[0].textContent = '밤 소리 고르게';
+    if (leaves[1]) { leaves[1].textContent = lb; ['data-glide-ab-sub', 'data-glide-ss-sub', 'data-glide-bm-sub'].forEach(function (a) { leaves[1].removeAttribute(a); }); leaves[1].setAttribute('data-glide-ns-sub', ''); }
+    var ic = c.querySelector('.glide-spk'); if (ic) ic.className = 'glide-spk glide-nsi';
+    [].forEach.call(c.querySelectorAll('[aria-label]'), function (x) { x.setAttribute('aria-label', '밤 소리 고르게'); });
+    c.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      try { quCloseMenu(); } catch (x) { /* ignore */ }
+      var on = !nsOn();
+      try { if (on) localStorage.setItem(NS_KEY, '1'); else localStorage.removeItem(NS_KEY); } catch (x) { /* ignore */ }
+      try { eqTick(MP.on); } catch (x) { /* ignore */ }
+      hint(on ? '밤 소리 고르게 켬' : '밤 소리 고르게 끔', 1600);
+      log('info', '밤 소리 고르게 ' + (on ? '켬' : '끔'));
+    }, true);
+    after.parentNode.insertBefore(c, after.nextSibling);
+  }
+
+  // ---- 순간 북마크 (2026-12-16 사용자가 고름): 영상 아래 버튼 줄 '북마크'(전체화면은 ⚙ 메뉴 '이 순간 북마크') → 지금 영상·시각을 이 폰에 기억(glide:bm, 300개, 백업 포함).
+  //  '내 페이지'(시청 기록 줄 아래) '북마크한 순간' → 아래 창 목록, 누르면 그 시각부터(주소 t + 영상 웹뷰가 한 번 더 맞춤), ✕ 로 지움(실행 취소) ----
+  var BM_KEY = 'glide:bm', BM_GO = 'glide:bmGo', BM = { sheet: null, row: null, note: null };
+  function bmAll() { var a = gmLsGet(BM_KEY); return Array.isArray(a) ? a.filter(function (x) { return x && /^[\w-]{11}$/.test(x.id) && x.t >= 0; }) : []; }
+  function bmSay(text, undo, more) { if (fullscreenEl() || inFull()) hint(text, 1800); else fbToast(text, undo, more); }
+  function bmAdd() {
+    var p = mainPlayer(), v = p && p.querySelector('video'), id = G.currentVideoId(p);
+    if (!v || !id || G.inAd() || !(v.duration > 0)) { bmSay('영상이 나오면 다시 눌러 주세요'); return; }
+    var t = Math.floor(v.currentTime || 0), list = bmAll();
+    if (list.some(function (x) { return x.id === id && Math.abs(x.t - t) < 3; })) { bmSay('이미 북마크한 순간이에요'); return; }
+    var vd = null; try { vd = p.getVideoData && p.getVideoData(); } catch (e) { /* ignore */ }
+    var ch = curChannel(), it = { id: id, t: t, title: (vd && vd.title) || '', ch: (ch && ch.author) || (vd && vd.author) || '', d: Math.round(v.duration), at: Date.now() };
+    list.unshift(it); if (list.length > 300) list.length = 300;
+    gmLsSet(BM_KEY, list);
+    log('info', '순간 북마크 ' + abFmt(t) + ' [' + id + ']');
+    bmSay(abFmt(t) + ' 북마크했어요', function () { gmLsSet(BM_KEY, bmAll().filter(function (x) { return !(x.id === id && x.at === it.at); })); }, { text: '메모', fn: function () { bmNote(it); } });
+  }
+  function bmMenuTick() {
+    if (!S().enabled || role() !== 'player' || !onWatch() || G.musicNow()) return;
+    var menu = document.querySelector('player-settings-menu');
+    if (!menu || !menu.getClientRects().length) return;
+    var v = mainPlayer() && mainPlayer().querySelector('video'), sub = '지금 ' + abFmt(v ? v.currentTime : 0);
+    var have = menu.querySelector('#glide-bm-item');
+    if (have) { var s2 = have.querySelector('[data-glide-bm-sub]'); if (s2 && s2.textContent !== sub) s2.textContent = sub; return; }
+    var after = menu.querySelector('#glide-ss-item') || menu.querySelector('#glide-ab-item') || menu.querySelector('#glide-spk');
+    if (!after) return;
+    var c = after.cloneNode(true);
+    c.id = 'glide-bm-item';
+    var leaves = [].filter.call(c.querySelectorAll('*'), function (x) { return !x.children.length && (x.textContent || '').trim(); });
+    if (!leaves.length) return;
+    leaves[0].textContent = '이 순간 북마크';
+    if (leaves[1]) { leaves[1].textContent = sub; leaves[1].removeAttribute('data-glide-ab-sub'); leaves[1].removeAttribute('data-glide-ss-sub'); leaves[1].setAttribute('data-glide-bm-sub', ''); }
+    var ic = c.querySelector('.glide-spk'); if (ic) ic.className = 'glide-spk glide-bmi';
+    [].forEach.call(c.querySelectorAll('[aria-label]'), function (x) { x.setAttribute('aria-label', '이 순간 북마크'); });
+    c.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      try { quCloseMenu(); } catch (x) { /* ignore */ }
+      bmAdd();
+    }, true);
+    after.parentNode.insertBefore(c, after.nextSibling);
+  }
+  // 내 페이지 줄: Glide 시청 기록 줄 바로 아래 (그 줄이 없으면 내 페이지 목록 맨 위)
+  function bmRowTick() {
+    if (role() !== 'browse' || !onYT() || !/^\/feed\/(you|library)/.test(location.pathname)) return;
+    if (!BM.row) {
+      BM.row = G.el('button', { id: 'glide-bm-row', type: 'button', 'data-glide': 'bm', style: 'all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:calc(100% - 24px);margin:8px 12px;padding:14px 16px;border-radius:12px;' +
+        'background:var(--yt-spec-badge-chip-background,rgba(127,127,127,.12));color:inherit;font:500 15px/1.3 Roboto,"Noto Sans KR",sans-serif;cursor:pointer;pointer-events:auto' },
+        [G.el('span', { text: '🔖', style: 'font-size:18px' }), G.el('span', { text: '북마크한 순간', style: 'flex:1;font-weight:600' }), G.el('span', { style: 'opacity:.7;font-size:13px' })]);
+    }
+    var n = bmAll().length, txt = (n ? n + '개 ' : '') + '›';
+    if (BM.row.lastChild.textContent !== txt) BM.row.lastChild.textContent = txt;
+    var hr = HI.row && HI.row.isConnected ? HI.row : null;
+    if (hr) { if (hr.nextSibling !== BM.row) hr.parentNode.insertBefore(BM.row, hr.nextSibling); return; }
+    if (BM.row.isConnected) return;
+    var host = document.querySelector('ytm-browse ytm-section-list-renderer, ytm-browse .page-container, ytm-browse');
+    if (host) host.insertBefore(BM.row, host.firstChild);
+  }
+  function bmOpen() {
+    if (BM.sheet) return;
+    try { recTheme(); } catch (x) { /* ignore */ }
+    var scrim = G.el('div', { id: 'glide-bms-scrim', 'data-glide': 'bm' });
+    var cnt = G.el('span'), list = G.el('div', { 'class': 'ls' });
+    var box = G.el('div', { id: 'glide-bms', 'data-glide': 'bm', role: 'dialog', 'aria-label': '북마크한 순간' }, [G.el('div', { 'class': 'gr' }), G.el('div', { 'class': 'hd' }, [G.el('b', { text: '북마크한 순간' }), cnt]), list]);
+    var draw = function () {
+      var items = bmAll();
+      cnt.textContent = items.length ? items.length + '개' : '';
+      while (list.firstChild) list.removeChild(list.firstChild);
+      if (!items.length) { list.appendChild(G.el('div', { 'class': 'ld', text: '북마크한 순간이 없어요' })); return; }
+      items.forEach(function (it) {
+        var th = G.el('div', { 'class': 'th' }, [G.el('img', { src: 'https://i.ytimg.com/vi/' + it.id + '/mqdefault.jpg', alt: '', loading: 'lazy' }), G.el('s', { text: abFmt(it.t) })]);
+        if (it.d > 0) th.appendChild(G.el('i', { style: 'width:' + Math.min(100, it.t / it.d * 100).toFixed(1) + '%' }));
+        var ago = gmAgo((Date.now() - (it.at || 0)) / 1000);
+        var go = G.el('button', { type: 'button', 'class': 'go' }, [th, G.el('div', { 'class': 'tx' + (it.note ? ' nt' : '') }, [G.el('b', { text: it.note || it.title || '제목 없음' }), G.el('span', { text: (it.note ? [it.title, ago] : [it.ch, ago]).filter(Boolean).join(' · ') })])]);
+        var x = G.el('button', { type: 'button', 'class': 'x', 'aria-label': '북마크 지우기' });
+        var ed = G.el('button', { type: 'button', 'class': 'ed', 'aria-label': it.note ? '메모 고치기' : '메모 쓰기' });
+        go.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); bmGo(it); }, true);
+        ed.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); bmNote(it, draw); }, true);
+        x.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var all = bmAll(), at = -1;
+          all.forEach(function (y, k) { if (at < 0 && y.id === it.id && y.at === it.at) at = k; });
+          if (at < 0) return;
+          all.splice(at, 1); gmLsSet(BM_KEY, all); draw();
+          fbToast('북마크를 지웠어요', function () { var now = bmAll(); now.splice(Math.min(at, now.length), 0, it); gmLsSet(BM_KEY, now); if (BM.sheet && BM.sheet.draw) BM.sheet.draw(); });
+        }, true);
+        list.appendChild(G.el('div', { 'class': 'it' }, [go, G.el('div', { 'class': 'bt' }, [ed, x])]));
+      });
+    };
+    scrim.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); bmClose(); }, true);
+    ['touchstart', 'pointerdown', 'click'].forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); }, false); });
+    document.body.appendChild(scrim); document.body.appendChild(box);
+    BM.sheet = { box: box, scrim: scrim, draw: draw };
+    draw();
+    G.setTimeout.call(W, function () { box.classList.add('in'); scrim.classList.add('in'); }, 10);
+    lastGeom = ''; reportGeom();
+  }
+  function bmClose() {
+    var s = BM.sheet; if (!s) return; BM.sheet = null;
+    s.box.classList.remove('in'); s.scrim.classList.remove('in');
+    G.setTimeout.call(W, function () { if (s.box.parentNode) s.box.parentNode.removeChild(s.box); if (s.scrim.parentNode) s.scrim.parentNode.removeChild(s.scrim); }, 220);
+    lastGeom = ''; reportGeom();
+  }
+  // 한 줄 메모 (2026-12-16 사용자가 고름): 북마크한 뒤 알림의 '메모', 또는 목록의 ✎ → 아래 입력 창. 비우고 저장하면 메모 지움.
+  //  목록에는 메모가 제목 자리에(제목은 아래 작은 줄로)
+  function bmNote(it, done) {
+    bmNoteClose();
+    try { recTheme(); } catch (x) { /* ignore */ }
+    var input = G.el('input', { type: 'text', value: it.note || '', placeholder: '메모 (예: 여기서 양파 넣기)', maxlength: '60', enterkeyhint: 'done', autocomplete: 'off', 'aria-label': '메모' });
+    var ok = G.el('button', { type: 'button', 'class': 'ok', text: '저장' });
+    var box = G.el('div', { id: 'glide-bmn', 'data-glide': 'bm', role: 'dialog', 'aria-label': '메모' }, [
+      G.el('div', { 'class': 'hd' }, [G.el('b', { text: abFmt(it.t) + ' 메모' }), G.el('span', { text: it.title || '' })]), G.el('div', { 'class': 'rw' }, [input, ok])]);
+    var scrim = G.el('div', { id: 'glide-bmn-scrim', 'data-glide': 'bm' });
+    var save = function () {
+      var v = input.value.replace(/\s+/g, ' ').trim().slice(0, 60), all = bmAll(), hit = false;
+      all.forEach(function (y) { if (y.id === it.id && y.at === it.at) { hit = true; if (v) y.note = v; else delete y.note; } });
+      if (hit) gmLsSet(BM_KEY, all);
+      if (v) it.note = v; else delete it.note;
+      try { input.blur(); } catch (x) { /* ignore */ }
+      bmNoteClose();
+      if (!hit) { bmSay('북마크가 지워져 메모를 남기지 못했어요'); if (done) done(); } // 목록이면 지워진 줄도 없앰
+      else if (done) done();
+      else bmSay(v ? '메모를 남겼어요' : '메모를 지웠어요');
+    };
+    ok.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); save(); }, true);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+    scrim.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); bmNoteClose(); }, true);
+    ['touchstart', 'pointerdown', 'click'].forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); }, false); });
+    document.body.appendChild(scrim); document.body.appendChild(box);
+    BM.note = { box: box, scrim: scrim };
+    G.setTimeout.call(W, function () { box.classList.add('in'); scrim.classList.add('in'); }, 10);
+    G.setTimeout.call(W, function () { if (BM.note && BM.note.box === box) try { input.focus(); var n = input.value.length; input.setSelectionRange(n, n); } catch (x) { /* ignore */ } }, 260);
+    lastGeom = ''; reportGeom();
+  }
+  function bmNoteClose() {
+    var s = BM.note; if (!s) return; BM.note = null;
+    s.box.classList.remove('in'); s.scrim.classList.remove('in');
+    G.setTimeout.call(W, function () { if (s.box.parentNode) s.box.parentNode.removeChild(s.box); if (s.scrim.parentNode) s.scrim.parentNode.removeChild(s.scrim); }, 200);
+    lastGeom = ''; reportGeom();
+  }
+  function bmGo(it) {
+    bmClose();
+    try { localStorage.setItem(BM_GO, JSON.stringify({ id: it.id, t: it.t, at: Date.now() })); } catch (e) { /* ignore */ }
+    G.send('openVideo', { url: location.origin + '/watch?v=' + it.id + '&t=' + it.t + 's' });
+    log('info', '북마크한 순간 열기 ' + abFmt(it.t) + ' [' + it.id + ']');
+  }
+  // 영상 웹뷰: 북마크에서 연 영상이 그 시각에서 시작하지 않으면 한 번 맞춤 (앱 안 이동은 주소의 t 를 안 따를 수 있음)
+  (function bmGoLoop() {
+    try {
+      var raw = role() === 'player' && localStorage.getItem(BM_GO);
+      if (raw) {
+        var g = JSON.parse(raw) || {}, p = mainPlayer(), v = p && p.querySelector('video');
+        if (!(Date.now() - g.at < 60000)) localStorage.removeItem(BM_GO);
+        else if (v && G.currentVideoId(p) === g.id && v.readyState >= 1 && !G.inAd()) {
+          if (Math.abs(v.currentTime - g.t) > 2) v.currentTime = g.t;
+          localStorage.removeItem(BM_GO);
+        }
+      }
+    } catch (e) { /* ignore */ }
+    G.setTimeout.call(W, bmGoLoop, 500);
+  })();
 
   // ===========================================================================
   // 낚시 제목·썸네일 바꾸기 (DeArrow, 2026-11-27 사용자): 사람들이 고친 제목·장면으로 목록·영상 화면 제목을 바꿔 보여 줌.
@@ -4715,12 +5143,14 @@
     });
   }
   (function fbLoop() { try { fbSweep(); } catch (e) { /* ignore */ } G.setTimeout.call(W, fbLoop, 700); })();
-  function fbToast(text, undo) {
+  function fbToast(text, undo, more) { // more: {text, fn} 실행 취소 앞 단추 하나 더 (북마크 '메모')
     if (FB.toast && FB.toast.isConnected) FB.toast.remove();
     var btn = G.el('button', { type: 'button', text: '실행 취소', style: 'all:unset;color:#3ea6ff;font-weight:600;padding:4px 2px;cursor:pointer' });
+    var mb = more ? G.el('button', { type: 'button', text: more.text, style: 'all:unset;color:#3ea6ff;font-weight:600;padding:4px 2px;cursor:pointer' }) : null;
+    if (mb) mb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (FB.toast) FB.toast.remove(); more.fn(); }, true);
     FB.toast = G.el('div', { id: 'glide-fbtoast', 'data-glide': 'fb', style: 'position:fixed;left:12px;right:12px;bottom:72px;z-index:2147483647;display:flex;align-items:center;justify-content:space-between;gap:12px;' +
       'padding:12px 16px;border-radius:10px;background:#323232;color:#fff;font:400 14px/1.35 Roboto,"Noto Sans KR",sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.3);pointer-events:auto' },
-      [G.el('span', { text: text }), undo ? btn : null]);
+      [G.el('span', { text: text }), mb || undo ? G.el('span', { style: 'display:flex;gap:18px;flex:none' }, [mb, undo ? btn : null]) : null]);
     btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (FB.toast) FB.toast.remove(); undo(); }, true);
     (document.body || document.documentElement).appendChild(FB.toast);
     if (FB.timer) G.clearTimeout.call(W, FB.timer);
@@ -4815,7 +5245,7 @@
     quAdvance('영상 끝');
   }, true);
   // 알림·잠금화면·이어폰의 '다음' (앱은 대기열이 있을 때만 이것을 보냄). 넘길 수 없으면(저장 중 등) 아무것도 안 함
-  G.onCommand('queueNext', function () { quAdvance('다음 버튼'); });
+  G.onCommand('queueNext', function () { if (ssChapterGo('next')) return; quAdvance('다음 버튼'); }); // 스마트 듣기면 다음 챕터 먼저
   // 영상 화면: 버튼 줄 아래 '다음에 재생 N개' 줄
   function quRow() {
     var host = role() === 'player' && onWatch() ? document.querySelector(ABAR) : null;
@@ -6454,8 +6884,8 @@
   // 못 받으면 같은 채널의 주간 차트 → 유튜브 공식 한국 차트 순서로. 유튜브 공식 차트(국내·해외)는 그대로 남김
   var GM_CHARTS = [
     { id: 'melon', name: '멜론 TOP100', list: 'PLnlxKMP5GzKCXJ3Cw99qSWgC01cuhTFxG', alt: ['PLnlxKMP5GzKCLJGF7P0tUl_44CV7-vdUC', 'PL4fGSI1pDJn6jXS_Tv_N9B8Z0HTRVJE0m'], cap: '멜론 일간 차트 · 매일 갱신' },
-    { id: 'kr', name: '유튜브 TOP100', list: 'PL4fGSI1pDJn6jXS_Tv_N9B8Z0HTRVJE0m', cap: '유튜브 공식 차트 · 이번 주 가장 많이 들은 노래' },
-    { id: 'global', name: '해외 TOP100', list: 'PL4fGSI1pDJn6O1LS0XSdF3RyO0Rq_LDeI', alt: ['PL4fGSI1pDJn6puJdseH2Rt9sMvt9E2M4i'], cap: '유튜브 미국 차트 · 이번 주 가장 많이 들은 노래' } // 2026-12-02: 글로벌 차트는 1·2위가 인도(펀자브) 노래라 한국 사용자가 기대하는 '해외'와 달라 미국 차트로
+    { id: 'kr', name: '유튜브 TOP100', list: 'PL4fGSI1pDJn6jXS_Tv_N9B8Z0HTRVJE0m', cap: '유튜브 공식 차트 · 이번 주 가장 많이 들은 노래', sub: '유튜브 공식 · 국내 인기곡' },
+    { id: 'global', name: '해외 TOP100', list: 'PL4fGSI1pDJn6O1LS0XSdF3RyO0Rq_LDeI', alt: ['PL4fGSI1pDJn6puJdseH2Rt9sMvt9E2M4i'], cap: '유튜브 미국 차트 · 이번 주 가장 많이 들은 노래', sub: '유튜브 공식 · 미국 인기곡' } // 2026-12-02: 글로벌 차트는 1·2위가 인도(펀자브) 노래라 한국 사용자가 기대하는 '해외'와 달라 미국 차트로
   ];
   // 차트 재생목록 받기: 50곡 미만이면(지워짐·비공개) 다음 후보로
   function gmChartList(ch) {
@@ -6469,8 +6899,8 @@
   // 앱(1.0.18~)이 멜론 차트 페이지를 /glide-melon 으로 넘겨 주면 그 순위·제목·가수대로, 곡마다 유튜브에서 찾아 붙임
   // (찾은 결과는 멜론 곡 번호로 30일 기억 → 다음부터는 새로 들어온 곡만 찾음). 예전 앱이면 재생목록 그대로
   var GM_MELON_MAP = 'glide:gmMelonMap';
-  function gmMelonRows() {
-    return fetch('/glide-melon', { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (h) {
+  function gmMelonRows(path) {
+    return fetch(path || '/glide-melon', { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (!r.ok) { var er = new Error('HTTP ' + r.status); er.status = r.status; throw er; } return r.text(); }).then(function (h) {
       // 글자로 읽음 (유튜브 페이지는 Trusted Types 때문에 DOMParser 로 HTML 을 못 읽음)
       // 글자 기호: &#39; · &#x27; · &Eacute;(ROSÉ) 같은 악센트 글자는 글자+기호를 합쳐서
       var ACC = { acute: '́', grave: '̀', uml: '̈', circ: '̂', tilde: '̃', cedil: '̧', ring: '̊' };
@@ -6488,6 +6918,8 @@
       if (out.length < 50) throw new Error('곡 ' + out.length + '개');
       var dt = /class="year">\s*([\d.]+)\s*<\/span>[\s\S]{0,400}?class="hour">\s*(\d+)/.exec(h); // '2026.12.13' · '10:00' (매시간 갱신)
       if (dt) out.hour = { d: dt[1], h: +dt[2] };
+      var pr = /class="yyyymmdd">\s*(\d{4}\.\d{2}(?:\.\d{2}\s*~\s*\d{4}\.\d{2}\.\d{2})?)\s*</.exec(h); // 주간 '2026.12.07 ~ 2026.12.13' · 월간 '2026.11' (최신 페이지에만)
+      if (pr) out.period = pr[1].replace(/\s+/g, ' ');
       return out;
     });
   }
@@ -6558,25 +6990,28 @@
       return best;
     }, function () { return null; });
   }
-  function gmMelonChart() {
-    return gmMelonRows().then(function (rows) {
+  function gmMelonChart(path) {
+    return gmMelonRows(path).then(function (rows) {
       var map = gmLsGet(GM_MELON_MAP) || {}, now = Date.now(), todo = [];
       rows.forEach(function (m) { var c = map[m.no]; if (!(c && c.it && now - c.at < 30 * 864e5)) todo.push(m); });
       var k = 0;
       function worker() { var m = todo[k++]; if (!m) return Promise.resolve(); return gmMelonFind(m).then(function (x) { if (x) map[m.no] = { it: x, at: now }; return worker(); }); }
       var ws = []; for (var j = 0; j < 6; j++) ws.push(worker());
       return Promise.all(ws).then(function () {
-        var keep = {}, seen = {}, out = [];
+        var seen = {}, out = [];
         rows.forEach(function (m) {
-          var c = map[m.no]; if (!c || !c.it || seen[c.it.id]) return; seen[c.it.id] = 1; keep[m.no] = c;
+          var c = map[m.no]; if (!c || !c.it || seen[c.it.id]) return; seen[c.it.id] = 1;
           var it = {}; for (var p in c.it) it[p] = c.it[p];
           it.title = m.title; it.artist = m.artist; it.rank = m.rank; it.chg = m.chg; it.melon = m.no; if (m.album) it.album = m.album;
           out.push(it);
         });
-        gmLsSet(GM_MELON_MAP, keep); // 차트에서 빠진 곡은 지움 (기억이 계속 늘지 않게)
-        log('info', '멜론 TOP100 원본: ' + rows.length + '곡 중 ' + out.length + '곡 찾음 (새로 찾음 ' + todo.length + ')');
+        // 기억 정리: 30일 지난 것만 지우고 최근 1500곡까지 (주간·월간 차트 곡도 같이 기억. 예전엔 이 차트에 없는 곡을 다 지워 차트를 오갈 때마다 다시 찾았을 것)
+        var keep = {};
+        Object.keys(map).filter(function (k) { return map[k] && map[k].it && now - map[k].at < 30 * 864e5; }).sort(function (a, b) { return map[b].at - map[a].at; }).slice(0, 1500).forEach(function (k) { keep[k] = map[k]; });
+        gmLsSet(GM_MELON_MAP, keep);
+        log('info', '멜론 ' + (path ? path.replace(/^.*\?/, '') : 'TOP100') + ' 원본: ' + rows.length + '곡 중 ' + out.length + '곡 찾음 (새로 찾음 ' + todo.length + ')');
         if (out.length < 50) throw new Error('찾은 곡 ' + out.length + '개');
-        out.melon = true; out.hour = rows.hour;
+        out.melon = true; out.hour = rows.hour; out.period = rows.period;
         return out;
       });
     });
@@ -7144,6 +7579,7 @@
     var v = GM.view, ch = function (id) { return (GM_CHARTS.filter(function (c) { return c.id === id; })[0] || GM_CHARTS[0] || {}).name || ''; };
     var h2 = GM.body && GM.body.querySelector('.gh-tx h2, .gm-ah h2'), ht = h2 ? h2.textContent.trim() : '';
     if (gmSrchOn() || v === 'search') { var q = (GM.input && GM.input.value.trim()) || GM.q || ''; return q ? { k: '검색에서 재생 중', n: q } : null; }
+    if (v === 'chart' && GM.period) return { k: '차트에서 재생 중', n: gmPerName(GM.period, GM.chart === 'global') + ' ' + gmPerLabel(GM.period, GM.pkey || gmPerLatest(GM.period), 'title') };
     if (v === 'chart') return { k: '차트에서 재생 중', n: GM.year ? GM.year + '년 ' + (GM.chart === 'global' ? '해외' : '국내') : ch(GM.chart) };
     if (v === 'home') return { k: '차트에서 재생 중', n: ch(GM.homeCh || 'melon') }; // 첫 화면에서 곡을 트는 곳은 차트 줄뿐('지금 뜨는 곡' 카드는 출처를 직접 넘김)
     if (v === 'pl') { var p = plGet(GM.plId); return { k: '플레이리스트에서 재생 중', n: p ? p.name : ht }; }
@@ -7274,6 +7710,7 @@
     var chName = (GM_CHARTS.filter(function (c) { return c.id === GM.chart; })[0] || {}).name || '';
     if (GM.view === 'home') chName = (GM_CHARTS[0] || {}).name || chName;
     if (GM.view === 'chart' && GM.year) chName = GM.year + '년 ' + (GM.chart === 'global' ? '해외' : '국내');
+    if (GM.view === 'chart' && GM.period) chName = gmPerName(GM.period, GM.chart === 'global');
     var eb = !rank ? '' : GM.view === 'artist' ? '인기 ' + rank + '위' : GM.view === 'vpl' ? '자주 듣는 곡 ' + rank + '위' : (chName ? chName + ' ' : '') + rank + '위';
     var liked = function () { var o = gmLikedGet(); return !!(o && o.ids.indexOf(it.id) >= 0); };
     var lk = G.el('button', { type: 'button', 'class': 'lk' + (liked() ? ' on' : ''), 'aria-label': '좋아요', 'aria-pressed': liked() ? 'true' : 'false' }, [G.el('i')]);
@@ -7487,25 +7924,54 @@
     };
     return next();
   }
-  function gmYearSheet() {
-    gmMenuClose();
-    var kind = GM.chart === 'global' ? 'global' : 'kr', r = GM_YEARS[kind];
-    var mk = function (label, y) {
-      var b = G.el('button', { type: 'button', 'class': 'gm-yb' + ((GM.year || 0) === (y || 0) ? ' on' : ''), text: label });
-      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); GM.year = y || 0; gmMenuClose(); gmRender(); GM.el.scrollTop = 0; }, true);
-      return b;
-    };
-    var body = G.el('div', { 'class': 'gm-ys' });
-    body.appendChild(G.el('div', { 'class': 'gm-yg' }, [mk('최신 (이번 주)', 0)]));
-    for (var dec = Math.floor(r.to / 10) * 10; dec >= Math.floor(r.from / 10) * 10; dec -= 10) {
-      body.appendChild(G.el('h4', { text: dec + '년대' }));
-      var g = G.el('div', { 'class': 'gm-yg' });
-      for (var y = Math.min(r.to, dec + 9); y >= Math.max(r.from, dec); y--) g.appendChild(mk(y + '년', y));
-      body.appendChild(g);
+  // ---- 멜론 주간·월간 차트 (2026-12-16 사용자: "시대별하고 묶어서 주간·월간도, 이런 단기 차트는 해당 년도만") ----
+  // 시대별 창 맨 위 올해 칸에 주간·월간, 지난해는 아래 연간 TOP100. 앱(1.0.30~)이 /glide-melon-chart 로 멜론 차트 페이지를 넘겨 줌(해외 = 멜론 해외 종합).
+  // 기간 열쇠: 주간 = 그 주 월요일 'YYYYMMDD', 월간 'YYYYMM', '' = 최신. 최신 기간은 멜론 페이지에 적힌 것으로 앎(갱신 시각을 짐작하지 않음, 처음 한 번만 날짜로 짐작)
+  var GM_PER_LATEST = 'glide:gmPerLatest';
+  function gmPerPath(p, key, glob) { return '/glide-melon-chart?p=' + p + (key ? (p === 'week' ? '&s=' : '&m=') + key : '') + (glob ? '&c=AB0000' : ''); }
+  function gmPerD(key) { return new Date(Date.UTC(+key.slice(0, 4), +key.slice(4, 6) - 1, +key.slice(6, 8) || 1)); }
+  function gmPerK(d, p) { var y = d.getUTCFullYear(), m = ('0' + (d.getUTCMonth() + 1)).slice(-2); return p === 'week' ? y + m + ('0' + d.getUTCDate()).slice(-2) : y + m; }
+  function gmPerLearn(p, period) { // '2026.12.07 ~ 2026.12.13' · '2026.11'
+    var k = String(period || '').replace(/\s*~.*$/, '').replace(/\./g, '');
+    if (!(p === 'week' ? /^\d{8}$/ : /^\d{6}$/).test(k)) return false;
+    var o = gmLsGet(GM_PER_LATEST) || {}; if (o[p] === k) return false;
+    o[p] = k; gmLsSet(GM_PER_LATEST, o); return true;
+  }
+  function gmPerLatest(p) {
+    var o = gmLsGet(GM_PER_LATEST) || {}; if (o[p]) return o[p];
+    var n = new Date(), t = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+    if (p === 'week') return gmPerK(new Date(t - (((new Date(t).getUTCDay() + 6) % 7) + 7) * 864e5), 'week'); // 지난주 월요일
+    return gmPerK(new Date(Date.UTC(n.getFullYear(), n.getMonth() - 1, 1)), 'month'); // 지난달
+  }
+  // 주차는 그 주 목요일 기준 (ISO 처럼): 이름 '12월 2주' = 목요일이 든 달·그 달 몇째 목요일, 올해 = 목요일이 든 해
+  function gmPerThu(key) { return new Date(gmPerD(key).getTime() + 3 * 864e5); }
+  // 올해 기간들(최신부터): 주간은 목요일이 그해인 주, 월간은 그해 1월부터
+  function gmPerList(p) {
+    var lk = gmPerLatest(p), out = [];
+    if (p === 'week') {
+      var d0 = gmPerD(lk).getTime(), y = gmPerThu(lk).getUTCFullYear();
+      for (var i = 0; i < 54; i++) { var d = d0 - i * 7 * 864e5; if (new Date(d + 3 * 864e5).getUTCFullYear() !== y) break; out.push(gmPerK(new Date(d), 'week')); }
+    } else for (var m = +lk.slice(4, 6); m >= 1; m--) out.push(lk.slice(0, 4) + ('0' + m).slice(-2));
+    return out;
+  }
+  function gmPerYear() { return gmPerThu(gmPerLatest('week')).getUTCFullYear(); }
+  // how: 'chip' 주 '12월 2주' · 달 '11월' / 'title' '12월 2주차' · '2026년 11월' / 'range' '12.07 ~ 12.13' · '11.01 ~ 11.30'
+  function gmPerLabel(p, key, how) {
+    var f = function (x) { return ('0' + (x.getUTCMonth() + 1)).slice(-2) + '.' + ('0' + x.getUTCDate()).slice(-2); };
+    if (p !== 'week') {
+      var d1 = gmPerD(key);
+      if (how === 'range') return f(d1) + ' ~ ' + f(new Date(Date.UTC(d1.getUTCFullYear(), d1.getUTCMonth() + 1, 0)));
+      return (how === 'title' ? key.slice(0, 4) + '년 ' : '') + (d1.getUTCMonth() + 1) + '월';
     }
+    var d = gmPerD(key), t = gmPerThu(key);
+    if (how === 'range') return f(d) + ' ~ ' + f(new Date(d.getTime() + 6 * 864e5));
+    return (t.getUTCMonth() + 1) + '월 ' + Math.ceil(t.getUTCDate() / 7) + (how === 'title' ? '주차' : '주');
+  }
+  function gmPerName(p, glob) { return '멜론 ' + (glob ? '해외 ' : '') + (p === 'week' ? '주간' : '월간'); }
+  function gmYSheet(title, sub, body) {
     var sh = G.el('div', { 'class': 'gm-sheet gm-ysheet', role: 'dialog', 'data-glide': 'music' }, [
       G.el('div', { 'class': 'gm-sg' }),
-      G.el('div', { 'class': 'gm-sh' }, [G.el('div', {}, [G.el('b', { text: '시대별 차트' }), G.el('span', { text: (kind === 'kr' ? '국내' : '해외') + ' · 연도를 고르면 그해 연간 TOP100' })])]),
+      G.el('div', { 'class': 'gm-sh' }, [G.el('div', {}, [G.el('b', { text: title }), G.el('span', { text: sub })])]),
       body
     ]);
     gmSwipeClose(sh);
@@ -7515,6 +7981,81 @@
     document.body.appendChild(scrim); document.body.appendChild(sh);
     var on = sh.querySelector('.gm-yb.on'); if (on) G.setTimeout.call(W, function () { body.scrollTop = Math.max(0, on.offsetTop - 120); }, 0);
     lastGeom = ''; reportGeom();
+  }
+  // 최신 음악 고르기 창 (전체·국내·해외): 줄을 누르면 바뀌고 닫힘
+  function gmNewSheet() {
+    gmMenuClose();
+    var list = G.el('div', { 'class': 'gm-ys gm-ckl' }), nk = GM.newKind || 'all';
+    [['all', '전체'], ['kr', '국내'], ['global', '해외']].forEach(function (k) {
+      var on = nk === k[0], b = G.el('button', { type: 'button', 'class': 'gm-ckr' + (on ? ' on' : ''), 'aria-pressed': String(on) }, [G.el('b', { text: k[1] }), G.el('i')]);
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); gmMenuClose(); if (on) return; GM.newKind = k[0]; gmRender(); if (GM.el) GM.el.scrollTop = 0; }, true);
+      list.appendChild(b);
+    });
+    gmYSheet('최신 음악', '', list);
+    GM.menu.sh.classList.add('gm-nksh');
+  }
+  // 차트 고르기 창 (2026-12-16 사용자: 차트 위 단추 줄(차트 종류·기간·주) 3줄이 싫다 → 큰 제목 '12월 2주차 ⌄' 하나를 누르면 이 창에서 한꺼번에).
+  // 위 두 줄(차트·기간)은 누르면 바로 바뀜(뒤 화면도 같이), 아래 목록(주·달·해·지금 차트)을 고르면 닫힘
+  function gmChartSheet() {
+    gmMenuClose();
+    var kinds = G.el('div', { 'class': 'gm-ckk' }), pers = G.el('div', { 'class': 'gm-seg gm-ul gm-ckp' }), list = G.el('div', { 'class': 'gm-ys gm-ckl' });
+    var pnow = function () { return GM.year ? 'year' : GM.period || ''; };
+    var apply = function (close) { gmRender(); if (GM.el) GM.el.scrollTop = 0; if (close) gmMenuClose(); else draw(); };
+    var btn = function (box, label, on, fn) {
+      var b = G.el('button', { type: 'button', 'aria-pressed': String(on), text: label });
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); fn(); }, true);
+      box.appendChild(b);
+    };
+    var row = function (title, sub, on, fn) {
+      var b = G.el('button', { type: 'button', 'class': 'gm-ckr' + (on ? ' on' : ''), 'aria-pressed': String(on) }, [G.el('b', { text: title }), sub ? G.el('span', { text: sub }) : null, G.el('i')]);
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); fn(); }, true);
+      list.appendChild(b);
+    };
+    var draw = function () {
+      var c = GM.chart, p = pnow(), cy = gmPerYear(), r = GM_YEARS[c === 'global' ? 'global' : 'kr'];
+      recClear(kinds); recClear(pers); recClear(list);
+      GM_CHARTS.forEach(function (ch) {
+        btn(kinds, ch.name.replace(/\s*TOP100$/, ''), c === ch.id, function () {
+          if (GM.chart === ch.id) return;
+          GM.chart = ch.id;
+          if (ch.id === 'kr' && GM.period) { GM.period = ''; GM.pkey = ''; } // 유튜브 TOP100 은 주간 차트라 주간·월간 없음
+          var yr = GM_YEARS[ch.id === 'global' ? 'global' : 'kr']; if (GM.year) GM.year = Math.max(yr.from, Math.min(yr.to, GM.year));
+          apply(false);
+        });
+      });
+      [['', c === 'melon' ? '실시간' : '이번 주']].concat(c === 'kr' ? [] : [['week', '주간'], ['month', '월간']], [['year', '연도별']]).forEach(function (q) {
+        btn(pers, q[1], p === q[0], function () {
+          if (pnow() === q[0]) return;
+          GM.period = q[0] === 'year' ? '' : q[0]; GM.pkey = ''; GM.year = q[0] === 'year' ? Math.min(r.to, cy - 1) : 0;
+          apply(false);
+        });
+      });
+      if (p === '') row(c === 'melon' ? '실시간 차트' : '이번 주 차트', c === 'melon' ? '최근 24시간 이용량' : (GM_CHARTS.filter(function (x) { return x.id === c; })[0] || {}).sub, true, function () { gmMenuClose(); });
+      else if (p === 'year') {
+        for (var dec = Math.floor(r.to / 10) * 10; dec >= Math.floor(r.from / 10) * 10; dec -= 10) {
+          var g = G.el('div', { 'class': 'gm-yg' });
+          for (var y = Math.min(r.to, dec + 9, cy - 1); y >= Math.max(r.from, dec); y--) (function (y) { // 올해는 주간·월간으로
+            var b = G.el('button', { type: 'button', 'class': 'gm-yb' + (GM.year === y ? ' on' : ''), text: y + '년' });
+            b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); GM.year = y; GM.period = ''; GM.pkey = ''; apply(true); }, true);
+            g.appendChild(b);
+          })(y);
+          if (!g.firstChild) continue;
+          list.appendChild(G.el('h4', { text: dec + '년대' }));
+          list.appendChild(g);
+        }
+      } else {
+        var all = gmPerList(p), cur = GM.pkey || all[0];
+        list.appendChild(G.el('h4', { text: cy + '년' }));
+        all.forEach(function (k) {
+          row(gmPerLabel(p, k, p === 'week' ? 'title' : 'chip'), gmPerLabel(p, k, 'range'), k === cur, function () { GM.pkey = k === all[0] ? '' : k; apply(true); });
+        });
+      }
+      G.setTimeout.call(W, function () { var on = list.querySelector('.on'); list.scrollTop = on ? Math.max(0, on.offsetTop - list.clientHeight / 2 + on.offsetHeight / 2) : 0; }, 0);
+    };
+    draw();
+    gmYSheet('차트 고르기', '', G.el('div', { 'class': 'gm-ckw' }, [kinds, pers, list]));
+    GM.menu.sh.classList.add('gm-cksh');
+    GM.ckRedraw = function () { if (GM.menu && GM.menu.sh.classList.contains('gm-cksh')) draw(); }; // 멜론이 알려 준 최신 기간이 짐작과 다르면 목록 다시
   }
   // ---- 음원만 (설정 musicPure, 기본 켬): 라이브·콘서트·무대·직캠·커버·리믹스·1시간 반복 같은 영상은 노래 목록에서 뺌 ----
   // 영어 낱말은 낱말 단위로만 ('Alive'·'Live My Life' 같은 노래 제목은 안 걸리게: live 는 (Live)·- Live·live at/in/… 처럼 공연을 뜻할 때만)
@@ -7578,7 +8119,7 @@
   }
   // ---- 백업·복원 (2026-11-27 사용자): 이 폰에만 있는 음악 데이터(플레이리스트·최근 들은 곡·들은 기록·검색어·데이터 사용량·반복·자막 선택)를
   // 앱이 백업 파일에 담음. 가사·그림·한글 제목 같은 다시 받을 수 있는 보관본은 넣지 않음. 둘러보기 웹뷰가 답함(두 웹뷰는 같은 저장소)
-  var BK_KEYS = ['glide:gmPl', 'glide:gmRecent', 'glide:gmLog', 'glide:gmSearchHist', 'glide:gmData', 'glide:gmRepeat', 'glide-cc-user'];
+  var BK_KEYS = ['glide:gmPl', 'glide:gmRecent', 'glide:gmLog', 'glide:gmSearchHist', 'glide:gmData', 'glide:gmRepeat', 'glide-cc-user', 'glide:smart', 'glide:gmLyrOff', 'glide:bm', 'glide:night'];
   G.onCommand('backupGet', function () {
     if (role() !== 'browse') return;
     var local = {};
@@ -7596,6 +8137,17 @@
         var cur = plAll(), ids = {}; inc.forEach(function (p) { if (p && p.id) ids[p.id] = 1; });
         plSaveAll(inc.filter(function (p) { return p && p.id && Array.isArray(p.items); }).concat(cur.filter(function (p) { return !ids[p.id]; })));
         nPl = inc.length; return;
+      }
+      if (k === 'glide:bm' || k === 'glide:gmLyrOff') {
+        // 북마크·가사 싱크도 합침 (백업 뒤에 새로 만든 것이 사라지지 않게)
+        var bk; try { bk = JSON.parse(local[k]); } catch (e) { return; }
+        var now = gmLsGet(k);
+        if (k === 'glide:bm') {
+          var seen = {}, all = (Array.isArray(now) ? now : []).concat(Array.isArray(bk) ? bk : []).filter(function (x) { var key = x && x.id + '|' + x.at; if (!x || seen[key]) return false; seen[key] = 1; return true; });
+          all.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+          gmLsSet(k, all.slice(0, 300));
+        } else gmLsSet(k, Object.assign({}, bk && typeof bk === 'object' ? bk : {}, now && typeof now === 'object' ? now : {}));
+        return;
       }
       try { localStorage.setItem(k, local[k]); } catch (e) { /* ignore */ }
     });
@@ -7882,7 +8434,7 @@
       '.gm-head{display:flex;align-items:flex-end;gap:10px;padding:16px 16px 6px}' +
       '.gm-head div{flex:1;min-width:0}.gm-head h2{margin:0;font:800 20px/1.25 ' + F + '}.gm-head p{margin:3px 0 0;font:400 12px/1.4 ' + F + ';color:' + T2 + '}' +
       // 좁은 화면(폴드2 바깥 320px) + 폰 글자 크기 110%에서 버튼 글자가 한 글자씩 꺾였음('전체 듣/기', '셔/플', '시대/별') → 한 줄 고정, 넘치면 줄을 옆으로 밂 (2026-11-25 실기)
-      '#glide-music button{white-space:nowrap}.gm-seg,.gm-acts{overflow-x:auto;scrollbar-width:none}.gm-seg::-webkit-scrollbar,.gm-acts::-webkit-scrollbar{display:none}.gm-seg button,.gm-acts button,.gm-yrb{flex:none}' +
+      '#glide-music button{white-space:nowrap}.gm-seg,.gm-acts{overflow-x:auto;scrollbar-width:none}.gm-seg::-webkit-scrollbar,.gm-acts::-webkit-scrollbar{display:none}.gm-seg button,.gm-acts button{flex:none}' +
       '.gm-acts{display:flex;align-items:center;gap:8px;padding:8px 16px 10px}' +
       // 머리 줄: 'Glide Music' + 🔍 아이콘. 누르면 줄 전체가 검색창(‹ 뒤로 · 입력 · ✕)이 되고 아래가 검색 목록 (유튜브 뮤직 방식)
       'html.glide-gm-open ytm-mobile-topbar-renderer,html.glide-gm-open .mobile-topbar-header{visibility:hidden!important}' +
@@ -7898,7 +8450,6 @@
       '.gm-top.srch .gm-sug{left:0!important;right:0!important;top:100%!important;width:auto!important;border-radius:0;box-shadow:none;background:' + BG + ';max-height:none;height:calc(100vh - 100%);padding:6px 0 180px;box-sizing:border-box;animation:gmfade .12s both}.gm-top.srch .gm-sg-row{height:46px;padding-left:16px;font-size:15px}.gm-top.srch .gm-sg-hd{padding:8px 16px 4px}' +
       // 필터 알약·버튼: 작고 가볍게
       '.gm-seg{gap:6px!important;padding:12px 16px 2px!important}.gm-seg button{padding:6px 12px!important;font-size:12.5px!important;font-weight:600!important}' +
-      '.gm-seg .gm-yrb{padding:5px 8px 5px 11px!important;gap:2px!important}.gm-seg .gm-yrb i{width:16px!important;height:16px!important;-webkit-mask-image:url("' + gmIcon('down') + '")!important;-webkit-mask-size:16px 16px!important}' +
       '.gm-acts button{padding:8px 14px!important;font-size:13.5px!important}.gm-acts .ic{width:36px;height:36px;padding:0!important;justify-content:center;border-radius:18px!important}.gm-acts .ic i{width:18px;height:18px;-webkit-mask-size:18px 18px}' +
       '#glide-music input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}' +
       // 탭: 화면 폭을 4칸으로 고르게 (오른쪽이 비지 않게)
@@ -8009,11 +8560,18 @@
       '.gm-acard .tx{position:absolute;left:16px;right:84px;bottom:14px;z-index:1;color:#fff;pointer-events:none}.gm-acard .tx b{display:block;font:900 26px/1.15 ' + F + ';letter-spacing:-.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm-acard .tx span{display:block;margin-top:2px;font:400 12.5px/1.3 ' + F + ';color:#e6e6ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '.gm-acgo{all:unset;position:absolute;inset:0;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent}.gm-acgo:active{background:rgba(255,255,255,.06)}.gm-acard .gh-play{position:absolute;right:14px;bottom:14px;z-index:3;width:52px;height:52px}' +
       '.gm-ahead{display:flex;align-items:center;gap:16px;padding:16px 16px 4px}.gm-ahead img{width:84px;height:84px;border-radius:42px;object-fit:cover;background:' + CH + ';box-shadow:0 6px 20px rgba(0,0,0,.25)}.gm-ahead h2{margin:0;font:800 24px/1.2 ' + F + '}.gm-ahead p{margin:4px 0 0;font:400 12px/1 ' + F + ';color:' + T2 + '}' +
-      '.gm-seg .gm-yrb{all:unset;margin-left:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:17px;border:1px solid rgba(128,128,128,.35);font:600 13px/1 ' + F + ';cursor:pointer}.gm-seg .gm-yrb.on{border-color:' + AC + ';color:' + AC + '}' +
-      '.gm-yrb i{width:15px;height:15px;background-color:currentColor;-webkit-mask:url("' + gmIcon('tune') + '") center/15px 15px no-repeat}' +
       '.gm-ysheet{max-height:78%;display:flex;flex-direction:column}.gm-ys{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 16px 14px}' +
       '.gm-ys h4{margin:16px 4px 8px;font:800 14px/1 ' + F + ';color:' + T2 + '}.gm-yg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.gm-yg:first-child{grid-template-columns:1fr;margin-top:6px}' +
       '.gm-yb{all:unset;padding:11px 0;border-radius:10px;background:' + CH + ';text-align:center;font:600 14px/1 ' + F + ';cursor:pointer;transition:transform .15s}.gm-yb:active{transform:scale(.95)}.gm-yb.on{background:' + AC + ';color:#fff}' +
+      '#glide-music .gh-pick{all:unset;cursor:pointer;white-space:normal;-webkit-tap-highlight-color:transparent}#glide-music .gh-pick i{display:inline-block;width:.7em;height:.7em;margin-left:5px;vertical-align:.02em;opacity:.6;background-color:currentColor;-webkit-mask:url("' + gmIcon('down') + '") center/contain no-repeat}' +
+      '.gh-tx:has(.gh-pick){cursor:pointer}.gh-tx:has(.gh-pick):active h2{opacity:.6}' +
+      '.gm-ysheet.gm-cksh{height:min(74%,600px)}.gm-ckw{flex:1;min-height:0;display:flex;flex-direction:column}.gm-ckl{position:relative;padding-top:2px}' +
+      '.gm-ckk{display:flex;gap:4px;margin:4px 16px 0;padding:4px;border-radius:12px;background:' + CH + '}.gm-ckk button{all:unset;flex:1 1 0;padding:9px 0;border-radius:9px;text-align:center;font:600 14px/1 ' + F + ';color:' + T2 + ';cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s,color .15s}.gm-ckk button[aria-pressed=true]{background:' + T1 + ';color:' + BG + '}' +
+      '.gm-seg.gm-ul.gm-ckp{gap:0!important;padding:8px 16px 0!important;overflow:visible}.gm-seg.gm-ckp button{flex:1 1 0!important;text-align:center;padding:10px 0 11px!important}' +
+      '.gm-ckr{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 8px;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}.gm-ckr:active{background:' + CH + '}' +
+      '.gm-ckr b{flex:1;min-width:0;font:600 15px/1.2 ' + F + ';color:' + T1 + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm-ckr span{flex:none;font:500 13px/1 ' + F + ';color:' + T2 + '}.gm-ckr i{flex:none;width:20px;height:20px;background-color:transparent;-webkit-mask:url("' + gmIcon('check') + '") center/20px 20px no-repeat}' +
+      '.gm-ckr.on b{font-weight:800;color:' + AC + '}.gm-ckr.on i{background-color:' + AC + '}html.glide-rec-dark .gm-ckr.on b{color:' + LIME + '}html.glide-rec-dark .gm-ckr.on i{background-color:' + LIME + '}' +
+      '.gh-sub{margin-top:6px;font:500 13px/1.3 ' + F + ';color:' + T2 + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '.gm-mi.red span{color:#ff5a5f}' +
       '.pl-cv{position:relative;flex:none;border-radius:10px;overflow:hidden;background:' + CH + ';display:grid}.pl-cv.q{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.pl-cv img{width:100%;height:100%;object-fit:cover;display:block}' +
       '.pl-cv i{width:100%;height:100%;background-color:' + T2 + ';-webkit-mask:url("' + gmIcon('note') + '") center/40% 40% no-repeat;opacity:.6}.pl-cv i.plus{-webkit-mask-image:url("' + gmIcon('plus') + '");opacity:.9}' +
@@ -8080,10 +8638,11 @@
       '.gm-brand b{font-size:20px!important}.gm-brand .gm-search{flex:1 1 auto!important;width:auto!important;height:36px!important;padding:0 12px!important;margin-left:0!important;justify-content:flex-start!important;gap:6px!important;background:' + CH + '!important;border-radius:18px!important;min-width:0}' +
       '.gm-brand .gm-search i{width:16px!important;height:16px!important;-webkit-mask-size:16px 16px!important;background-color:' + T2 + '!important}' +
       '.gm-ph{min-width:0;font:400 13px/1 ' + F + ';color:' + T2 + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm-ph::after{content:"노래·가수 검색"}@media (max-width:340px){.gm-ph::after{content:"검색"}}.gm-top.srch .gm-ph{display:none}' +
-      '.gm-tabs{gap:8px!important;padding:2px 16px 10px!important;border-bottom:0!important;overflow-x:auto;scrollbar-width:none}.gm-tabs::-webkit-scrollbar{display:none}' +
-      '.gm-tabs button{flex:none!important;padding:7px 14px!important;border-radius:16px!important;border-bottom:0!important;background:' + CH + ';color:' + T1 + '!important;font:600 13px/1 ' + F + '!important}' +
-      '.gm-tabs button[aria-pressed=true]{background:' + LIME + '!important;color:#111!important}' +
-      '@media (max-width:340px){.gm-tabs{gap:6px!important}.gm-tabs button{padding:7px 11px!important}}' +
+      '.gm-tabs{gap:0!important;padding:0 6px!important;border-bottom:1px solid var(--gm-hl)!important;overflow:visible!important}' +
+      '.gm-tabs button{flex:1 1 0!important;min-width:0;text-align:center;padding:11px 0 0!important;border-radius:0!important;border-bottom:0!important;background:none!important;box-shadow:none!important;color:' + T2 + '!important;font:600 15px/1 ' + F + '!important}' +
+      '.gm-tabs button span{position:relative;display:inline-block;padding:0 2px 11px}.gm-tabs button span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px 3px 0 0;background:transparent;transition:background-color .15s}' +
+      '.gm-tabs button[aria-pressed=true]{color:' + T1 + '!important;font-weight:800!important}.gm-tabs button[aria-pressed=true] span::after{background:' + AC + '}html.glide-rec-dark .gm-tabs button[aria-pressed=true] span::after{background:' + LIME + '}' +
+      '@media (max-width:340px){.gm-tabs button{font-size:14px!important}}' +
       '.gm-sc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:6px 16px 2px}' +
       '.gm-sc button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;height:52px;min-width:0;border-radius:8px;background:' + CH + ';overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}.gm-sc button:active{opacity:.75}' +
       '.gm-sc .pl-cv{border-radius:0!important}.gm-sc b{min-width:0;padding-right:8px;font:700 12.5px/1.25 ' + F + ';white-space:normal;word-break:keep-all;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}' +
@@ -8590,7 +9149,7 @@
     return row;
   }
   // ---- 여러 곡 고르기: 길게 누르면 시작, 위에 버튼 줄(플레이리스트에 담기·재생·다음에 재생·맨 뒤에 추가·빼기) ----
-  function gmSelKey() { return [GM.view, GM.vpl, GM.plId, GM.chart, GM.year, GM.genre, GM.q, GM.artist, GM.aTab].join(':'); }
+  function gmSelKey() { return [GM.view, GM.vpl, GM.plId, GM.chart, GM.year, GM.period, GM.pkey, GM.genre, GM.q, GM.artist, GM.aTab].join(':'); }
   // 진동은 길게 누르기에만 (탭으로 체크/해제는 진동 없음 — 유튜브 앱은 탭에 진동이 없음)
   function gmSelToggle(it, how) {
     if (!GM.el) return;
@@ -8989,7 +9548,7 @@
     var lc = GM.cache && GM.cache.liked && GM.cache.liked.v;
     var mc = GM.cache && GM.cache['chart:melon'] && GM.cache['chart:melon'].v;
     var cover = function (items, icon, k) { return items && items.length ? plCover({ items: items }, 56) : G.el('div', { 'class': 'pl-cv gm-ic k-' + k, style: 'width:56px;height:56px' }, [G.el('i', { style: '-webkit-mask-image:url("' + gmIcon(icon) + '")' })]); };
-    var goChart = function () { GM.stack = []; GM.view = 'chart'; GM.chart = 'melon'; GM.year = 0; gmRender(); GM.el.scrollTop = 0; };
+    var goChart = function () { GM.stack = []; GM.view = 'chart'; GM.chart = 'melon'; GM.year = 0; GM.period = ''; gmRender(); GM.el.scrollTop = 0; };
     var sc = [['좋아요한 곡', cover(lc, 'heartf', 'liked'), function () { gmVplOpen('liked'); }]];
     if (recent.length) sc.push(['최근 들은 곡', cover(recent, 'note', 'recent'), function () { gmVplOpen('recent'); }]);
     sc.push(['멜론 TOP100', cover(mc, 'list', 'chart'), goChart]);
@@ -9013,7 +9572,7 @@
     // 실시간 차트 (2026-12-13 '음악 첫 화면 넓히기'): 멜론(매시간)·유튜브·해외 알약으로 바꿔 보는 위 5곡. 알약은 이 칸만 다시 그림(화면이 튀지 않게).
     // 줄은 차트 전체(100곡)로 그려 누르면 차트 전체가 대기열 (5곡만 이어지지 않게)
     var chOf = function (id) { return GM_CHARTS.filter(function (c) { return c.id === id; })[0] || GM_CHARTS[0]; };
-    body.appendChild(hh('실시간 차트', '전체 보기', function () { GM.stack = []; GM.view = 'chart'; GM.chart = chOf(GM.homeCh || 'melon').id; GM.year = 0; gmRender(); GM.el.scrollTop = 0; }));
+    body.appendChild(hh('실시간 차트', '전체 보기', function () { GM.stack = []; GM.view = 'chart'; GM.chart = chOf(GM.homeCh || 'melon').id; GM.year = 0; GM.period = ''; gmRender(); GM.el.scrollTop = 0; }));
     var hseg = G.el('div', { 'class': 'gm-seg gm-hseg' }), cap = G.el('div', { 'class': 'gm-cap gm-hcap' }), cbox = G.el('div', { 'class': 'gm-hch' }, [load]);
     var chDraw = function (id) {
       var ch = chOf(id), my = (GM.homeTok = (GM.homeTok || 0) + 1);
@@ -9165,7 +9724,9 @@
   }
   function gmHero(o) {
     var list = o.list || [];
-    var tx = G.el('div', { 'class': 'gh-tx' }, [o.eb ? G.el('div', { 'class': 'gm-eb', text: o.eb }) : null, G.el('h2', { text: o.title })]);
+    var h2 = o.pick ? G.el('h2', {}, [G.el('button', { type: 'button', 'class': 'gh-pick', 'aria-label': o.title + ' · ' + (o.pickName || '차트 고르기') }, [G.el('span', { text: o.title }), G.el('i')])]) : G.el('h2', { text: o.title });
+    var tx = G.el('div', { 'class': 'gh-tx' }, [o.eb ? G.el('div', { 'class': 'gm-eb', text: o.eb }) : null, h2, o.sub ? G.el('div', { 'class': 'gh-sub', text: o.sub }) : null]);
+    if (o.pick) tx.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.gh-meta')) return; e.preventDefault(); e.stopPropagation(); o.pick(); }, true); // 머리말·제목·둘째 줄 어디를 눌러도
     var row = list.length ? gmHeroRow(list, o) : null;
     if (row) tx.appendChild(row.querySelector('.gh-meta')); // 곡 수·시간은 제목 아래 (단추 줄에 두면 320px·글자 110% 에서 '1시간 …'으로 잘렸음, 폰)
     var top = G.el('div', { 'class': 'gh-top' }, [tx, list.length && !o.noMos && !o.bg ? gmMosaic(list) : null]);
@@ -9223,7 +9784,7 @@
     var tabs = GM.top.querySelector('.gm-tabs');
     recClear(tabs);
     GM_VIEWS.forEach(function (v) {
-      var b = G.el('button', { type: 'button', 'aria-pressed': String(GM.view === v[0] || (GM.view === 'search' && false)), text: v[1] });
+      var b = G.el('button', { type: 'button', 'aria-pressed': String(GM.view === v[0]) }, [G.el('span', { text: v[1] })]); // 밑줄은 글자 폭
       b.addEventListener('click', function (e) { e.preventDefault(); GM.stack = []; GM.view = v[0]; GM.genre = ''; gmSrch(false); gmRender(); GM.el.scrollTop = 0; }, true);
       tabs.appendChild(b);
     });
@@ -9236,49 +9797,53 @@
     if (view === 'home') {
       gmHome(body, token, load);
     } else if (view === 'chart') {
-      var seg = G.el('div', { 'class': 'gm-seg' });
-      GM_CHARTS.forEach(function (c) {
-        var b = G.el('button', { type: 'button', 'aria-pressed': String(GM.chart === c.id), text: c.name });
-        b.addEventListener('click', function (e) { e.preventDefault(); GM.chart = c.id; var yr = GM_YEARS[c.id === 'global' ? 'global' : 'kr']; if (GM.year) GM.year = Math.max(yr.from, Math.min(yr.to, GM.year)); gmRender(); }, true);
-        seg.appendChild(b);
-      });
-      // 시대별: 오른쪽 '최신 ▾' / '2015년 ▾' → 연도 고르기 (멜론 시대별 차트처럼)
-      var yb = G.el('button', { type: 'button', 'class': 'gm-yrb' + (GM.year ? ' on' : '') }, [GM.year ? GM.year + '년' : '시대별', G.el('i')]);
-      yb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); gmYearSheet(); }, true);
-      seg.appendChild(yb);
-      body.appendChild(seg);
-      var ch = GM_CHARTS.filter(function (c) { return c.id === GM.chart; })[0] || GM_CHARTS[0];
+      var ch = GM_CHARTS.filter(function (c) { return c.id === GM.chart; })[0] || GM_CHARTS[0], glob = ch.id === 'global';
+      // 차트 위 단추 줄 없음 (2026-12-16 사용자): 큰 제목 머리를 누르면 차트 고르기 창. 목록을 받기 전에도 머리는 먼저 (못 받아도 다른 차트로 바꿀 수 있게)
+      var hd = null, put = function (o) { o.pick = gmChartSheet; var h = gmHero(o); if (hd) hd.replaceWith(h); else body.insertBefore(h, body.firstChild); hd = h; };
+      var failK = function (e) { if (token !== GM.token) return; load.remove(); body.appendChild(G.el('div', { 'class': 'gm-note', text: e && e.status === 404 ? '앱을 최신으로 업데이트하면 주간·월간 차트를 볼 수 있어요' : '차트를 받지 못했어요. 당겨서 다시 시도해 주세요' })); log('warn', '음악 차트 못 받음: ' + (e && e.message)); };
       body.appendChild(load);
+      if (GM.period) {
+        // 멜론 주간·월간 (해외 TOP100 이면 멜론 해외 종합)
+        var pp = GM.period, pk = GM.pkey || '';
+        var per = function (k) { return { eb: ch.name, title: gmPerLabel(pp, k, 'title'), sub: gmPerName(pp, glob) + ' · ' + gmPerLabel(pp, k, 'range') }; };
+        put(per(pk || gmPerLatest(pp)));
+        gmGet('mper:' + pp + ':' + (glob ? 'g' : 'k') + ':' + pk, function () { return gmMelonChart(gmPerPath(pp, pk, glob)); }).then(function (list) {
+          if (!pk && gmPerLearn(pp, list.period) && GM.ckRedraw) GM.ckRedraw(); // 멜론이 알려 준 최신 기간
+          gmAudGate(list, load, function () {
+            if (token !== GM.token) return;
+            load.remove();
+            var o = per(pk || gmPerLatest(pp)); o.list = list; put(o);
+            body.appendChild(gmList(list, true, gmChartDelta('', list)));
+          });
+        }, failK);
+        return;
+      }
       if (GM.year) {
-        var yr0 = GM.year, kind0 = ch.id === 'global' ? 'global' : 'kr';
+        var yr0 = GM.year, kind0 = glob ? 'global' : 'kr';
+        var yo = function (r) { return { eb: (glob ? '해외' : '국내') + ' 연간 TOP100', title: yr0 + '년', sub: r && r.p ? '유튜브 재생목록 · ' + r.p.t : '연간 차트' }; };
+        put(yo(null));
         gmGet('yr:' + kind0 + ':' + yr0, function () { return gmYearPick(kind0, yr0).then(function (p) { return p ? gmPlaylist(p.id, 100).then(function (l) { return { p: p, list: gmDedupe(l) }; }) : { p: null, list: [] }; }); }).then(function (r) {
           if (token !== GM.token) return;
           load.remove();
-          body.appendChild(G.el('div', { 'class': 'gm-head' }, [G.el('div', {}, [G.el('h2', { text: yr0 + '년 ' + (kind0 === 'kr' ? '국내' : '해외') + ' TOP' + (r.list.length >= 90 ? '100' : r.list.length) }),
-            G.el('p', { text: r.p ? '연간 차트 · 유튜브 재생목록 ‘' + r.p.t + '’' : '' })])]));
+          var o = yo(r); o.list = r.list; put(o);
           if (!r.list.length) { body.appendChild(G.el('div', { 'class': 'gm-note', text: '이 해의 차트를 찾지 못했어요. 다른 해를 골라 보세요' })); return; }
-          body.appendChild(gmActs(r.list));
           body.appendChild(gmList(r.list, true));
-        }, fail);
+        }, failK);
         return;
       }
+      var nowO = function (list) { return { eb: ch.name, title: ch.id === 'melon' ? '실시간 차트' : '이번 주 차트', sub: ch.id !== 'melon' ? ch.sub : list && !list.melon ? '멜론 일간 · 매일 갱신' : '최근 24시간 이용량' + (list && list.hour ? ' · ' + gmHourText(list.hour) : '') }; };
+      put(nowO(null));
       gmGet('chart:' + ch.id, function () { return gmChartList(ch); }).then(function (list) { gmAudGate(list, load, function () {
         if (token !== GM.token) return;
         load.remove();
-        var delta = gmChartDelta(ch.id, list);
-        body.appendChild(G.el('div', { 'class': 'gm-cap', text: list.melon ? '멜론 TOP100 · 최근 24시간 이용량 · 매시간 갱신' : (ch.cap || '') + (delta ? ' · 지난 차트와 비교' : '') }));
-        body.appendChild(gmActs(list));
-        body.appendChild(gmList(list, true, delta));
-      }); }, fail);
+        var o = nowO(list); o.list = list; put(o);
+        body.appendChild(gmList(list, true, gmChartDelta(ch.id, list)));
+      }); }, failK);
     } else if (view === 'new') {
-      // 멜론 '최신음악 전체·국내·해외'처럼 나눠 봄
-      var nseg = G.el('div', { 'class': 'gm-seg gm-ul' }), nk = GM.newKind || 'all';
-      [['all', '전체'], ['kr', '국내'], ['global', '해외']].forEach(function (k) {
-        var b = G.el('button', { type: 'button', 'aria-pressed': String(nk === k[0]), text: k[1] });
-        b.addEventListener('click', function (e) { e.preventDefault(); GM.newKind = k[0]; gmRender(); }, true);
-        nseg.appendChild(b);
-      });
-      body.appendChild(nseg);
+      // 멜론 '최신음악 전체·국내·해외'처럼 나눠 봄. 고르는 줄 없이 큰 제목 '국내 최신 음악 ⌄' → 고르기 창 (2026-12-16, 차트 화면과 같은 방식)
+      var nk = GM.newKind || 'all', nhd = null;
+      var nput = function (list) { var h = gmHero({ eb: 'NEW RELEASES · ' + gmWeekLabel(), title: nk === 'kr' ? '국내 최신 음악' : nk === 'global' ? '해외 최신 음악' : '최신 음악', list: list || [], pick: gmNewSheet, pickName: '최신 음악 고르기' }); if (nhd) nhd.replaceWith(h); else body.insertBefore(h, body.firstChild); nhd = h; };
+      nput(null);
       body.appendChild(load);
       gmGet('new:' + nk, function () {
         // 공식 채널 곡만 남기면 한 쪽(20개 안팎)으로는 10곡 남짓이라 세 쪽씩 (2026-12-01 폰: 11곡)
@@ -9291,7 +9856,7 @@
         list = gmPure(list);
         var offi = list.filter(function (x) { return gmOfficial(x) && !GM_NOISE.test(x.raw || x.title || '') && !/teaser|티저|trailer|트레일러|\bfilm\b|highlight medley|하이라이트 메들리|spoiler/i.test(x.raw || x.title || ''); }); // 공식 채널 곡만 (2026-12-01 검수: 해외에 펀자브 채널·국내에 예능 무대)
         if (offi.length >= 8) list = offi;
-        body.insertBefore(gmHero({ eb: 'NEW RELEASES · ' + gmWeekLabel(), title: nk === 'kr' ? '국내 최신 음악' : nk === 'global' ? '해외 최신 음악' : '최신 음악', list: list }), nseg);
+        nput(list);
         if (!list.length) { body.appendChild(G.el('div', { 'class': 'gm-note', text: '찾은 노래가 없어요' })); return; }
         body.appendChild(gmFeature(list, '이번 주 신곡'));
         var rest = list.slice(1); rest.gmOne = false;
@@ -9600,6 +10165,10 @@
       '#glide-mp .lyb p{margin:0;padding:9px 0;font:800 22px/1.4 ' + F + ';color:rgba(255,255,255,.32);transition:color .25s,transform .25s;transform-origin:left center;cursor:pointer}#glide-mp .lyb p.on{color:#fff;transform:scale(1.03)}' +
       '#glide-mp .lyb pre{margin:0;white-space:pre-wrap;font:600 17px/1.7 ' + F + ';color:rgba(255,255,255,.85)}#glide-mp .lyn{padding:40px 0;text-align:center;font:500 14px/1.5 ' + F + ';color:rgba(255,255,255,.6)}' +
       '#glide-mp .lys{padding:8px 24px calc(12px + env(safe-area-inset-bottom));font:400 11px/1.3 ' + F + ';color:rgba(255,255,255,.4)}' +
+      // 가사 싱크 줄: ‹ 가사 빠르게 · 싱크 0초(누르면 되돌림) · 가사 늦게 ›
+      '#glide-mp .lyo{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 12px 0;white-space:nowrap}#glide-mp .lyo[hidden]{display:none}' +
+      '#glide-mp .lyo button{all:unset;box-sizing:border-box;height:34px;padding:0 12px;border-radius:17px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.88);font:600 12.5px/34px ' + F + ';cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+      '#glide-mp .lyo button:active{background:rgba(255,255,255,.2)}#glide-mp .lyo .v{min-width:76px;text-align:center;background:none;color:rgba(255,255,255,.6);font-weight:500}#glide-mp .lyo .v.on{color:#DDF46A}' +
       '#glide-mp:not(.big) .art .tb{display:none}#glide-mp .art img{aspect-ratio:auto!important;object-fit:contain;max-width:none}' +
       '#glide-mp.big .art{align-items:flex-end}#glide-mp.big .art img{aspect-ratio:1/1;border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55)}' +
       '#glide-mp .info{padding:16px 26px 2px}' +
@@ -10618,8 +11187,7 @@
     var lines = d.lines || (d.lines = lyParse(d.synced));
     if (!lines) { var pl = String(d.plain || '').split('\n').filter(function (x) { return x.trim(); }); for (i = 0; i < 5; i++) ps[i].textContent = pl[i] || ''; MP.lp.classList.add('plain'); return; }
     MP.lp.classList.remove('plain');
-    var v = mpVideo(), t = (v ? v.currentTime : 0) + 0.25, k = -1;
-    for (i = 0; i < lines.length; i++) { if (lines[i].t <= t) k = i; else break; }
+    var k = lyIdx(lines, lyNowT(mpVideo()));
     if (k === MP.lpK && ps[2].textContent) return;
     MP.lpK = k;
     var txt = function (n) { return n >= 0 && n < lines.length ? (lines[n].x || '♪') : ''; };
@@ -10653,8 +11221,7 @@
       void inn.offsetHeight; inn.style.transition = '';
     }
     if (mode !== 'sync') return;
-    var v = mpVideo(), t = (v ? v.currentTime : 0) + 0.25, k = -1;
-    for (i = 0; i < lines.length; i++) { if (lines[i].t <= t) k = i; else break; }
+    var k = lyIdx(lines, lyNowT(mpVideo()));
     if (k === MP.lyrK) return;
     var ps = inn.children;
     if (ps[MP.lyrK]) ps[MP.lyrK].classList.remove('on');
@@ -11127,7 +11694,8 @@
   }
   function eqWake() { try { if (EQ.ctx && EQ.ctx.state !== 'running') EQ.ctx.resume(); } catch (e) { /* ignore */ } }
   function eqTick(on) {
-    var o = eqGet(), el = mpVideo(), want = on && o.on && !eqFlat(o);
+    // night: 동영상 '밤 소리 고르게' (음악이 아닐 때만). 음악 이퀄라이저와 같은 소리 줄을 씀(영상 요소 하나에 소리 줄은 하나만 붙일 수 있음)
+    var o = eqGet(), el = mpVideo(), night = !on && nsWant(), want = (on && o.on && !eqFlat(o)) || night;
     if (EQ.yt && !on && role() === 'player' && location.pathname === '/watch') {
       if (!EQ.offAt) EQ.offAt = Date.now();
       else if (Date.now() - EQ.offAt > 3000 && !EQ.reloaded) {
@@ -11139,7 +11707,9 @@
     if (!EQ.ctx) {
       if (!want || !el) return;
       var AC = W.AudioContext || W.webkitAudioContext; if (!AC) return;
-      EQ.ctx = new AC({ latencyHint: 'playback' });
+      // 동영상(밤 소리)이 먼저 만들면 지연이 적은 'interactive': 소리 줄을 거친 소리는 늦게 나는 만큼 화면보다 뒤처짐(입 모양). 음악은 화면이 없어 'playback'(배터리)
+      // 밤 소리를 켜 둔 사람은 음악이 먼저 만들어도 'interactive' (나중에 같은 소리 줄에 영상이 붙음 — 검토 반영)
+      EQ.ctx = new AC({ latencyHint: (night || nsOn()) ? 'interactive' : 'playback' });
       EQ.srcs = new WeakMap();
       var cx = EQ.ctx;
       EQ.pre = cx.createGain();
@@ -11160,25 +11730,29 @@
       // 울림 (공연장): 그림(impulse)은 처음 쓸 때 만듦, 평소 0
       EQ.rv = cx.createConvolver(); EQ.wet = cx.createGain(); EQ.wet.gain.value = 0;
       EQ.post.connect(EQ.rv); EQ.rv.connect(EQ.wet); EQ.wet.connect(cx.destination);
-      log('info', '이퀄라이저 준비 (' + EQ.ctx.state + ', ' + EQ.ctx.sampleRate + 'Hz)');
+      log('info', '이퀄라이저 준비 (' + EQ.ctx.state + ', ' + EQ.ctx.sampleRate + 'Hz, ' + (night ? '밤 소리' : '음악') + ', 지연 ' + Math.round(((EQ.ctx.baseLatency || 0) + (EQ.ctx.outputLatency || 0)) * 1000) + 'ms)');
     }
     var ctx = EQ.ctx, playing = el && !el.paused && !el.ended;
-    if (playing) EQ.idleAt = 0; else if (!EQ.idleAt) EQ.idleAt = Date.now();
-    // 돌리는 요소가 재생 중이면 늘 깨어 있게, 멈춘 지 20초면 쉼(배터리)
+    // 쉼: 멈췄거나, 재생 중이어도 소리 줄에 안 붙었고 붙일 일도 없으면(밤 소리를 끈 영상 등 — 소리 없이 깨어 있으면 배터리만 씀, 검토 반영)
+    var idle = !playing || (!EQ.srcs.has(el) && !want);
+    if (!idle) EQ.idleAt = 0; else if (!EQ.idleAt) EQ.idleAt = Date.now();
+    // 돌리는 요소가 재생 중이면 늘 깨어 있게, 쉰 지 20초면 멈춤(배터리)
     if (playing && EQ.srcs.has(el) && ctx.state !== 'running') eqWake();
-    else if (!playing && EQ.idleAt && Date.now() - EQ.idleAt > 20000 && ctx.state === 'running') { try { ctx.suspend(); } catch (e) { /* ignore */ } }
+    else if (idle && EQ.idleAt && Date.now() - EQ.idleAt > 20000 && ctx.state === 'running') { try { ctx.suspend(); } catch (e) { /* ignore */ } }
     // 연결: 켰을 때만, 깨어 있는 것을 확인한 뒤(쉬는 중에 이으면 소리가 멈춤), 페이지 안 주소(blob: — 유튜브 MSE·저장된 곡)만
     if (want && el && !EQ.srcs.has(el)) {
       if (ctx.state !== 'running') eqWake();
       else if (/^blob:/.test(el.currentSrc || el.src || '')) {
         var sn = ctx.createMediaElementSource(el); sn.connect(EQ.pre); EQ.srcs.set(el, sn);
         el.addEventListener('play', eqWake);
-        if (el !== LM.el) EQ.yt = true;
-        log('info', '이퀄라이저 연결 (' + (el === LM.el ? '저장된 곡' : '유튜브') + ') ' + eqName(o));
+        if (el !== LM.el && on) EQ.yt = true; // 음악에서 붙인 것만: 음악을 떠나면 새로 불러와 떼어 냄(위 EQ.offAt). 밤 소리로 붙인 것은 그대로 둠
+        // 출력 지연은 소리가 나기 시작한 뒤에야 제대로 잡힘 → 3초 뒤 한 번 더 (폰에서 입 모양이 늦는지 볼 때)
+        G.setTimeout.call(W, function () { log('info', '소리 줄 지연 ' + Math.round(((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000) + 'ms (' + (night ? '밤 소리' : '음악') + ')'); }, 3000);
+        log('info', '이퀄라이저 연결 (' + (el === LM.el ? '저장된 곡' : '유튜브') + ') ' + (night ? '밤 소리 고르게' : eqName(o)) + ', 지연 ' + Math.round(((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000) + 'ms');
       }
     }
     // 값: 음악이고 켰을 때만, 아니면 0dB. 올린 만큼 앞에서 줄여 찢어지지 않게
-    var g = on && o.on ? o.g : [0, 0, 0, 0, 0], md = on && o.on ? eqMode(o) : null, key = g.join() + '|' + (md ? md.id : '');
+    var g = on && o.on ? o.g : [0, 0, 0, 0, 0], md = on && o.on ? eqMode(o) : null, key = g.join() + '|' + (md ? md.id : '') + (night ? '|night' : '');
     if (key === EQ.set) return;
     EQ.set = key;
     var t = ctx.currentTime, mx = Math.max.apply(null, g.concat(0)), T = 0.06;
@@ -11187,7 +11761,8 @@
     var st = md && md.s, M = st === 'mono' ? [0.5, 0.5, 0.5, 0.5] : st === 'wide' ? [1.35, -0.35, -0.35, 1.35] : st === 'kar' ? [1, 1, -1, -1] : [1, 0, 0, 1];
     EQ.mx.forEach(function (n, i) { n.gain.setTargetAtTime(M[i], t, T); });
     EQ.kb.gain.setTargetAtTime(st === 'kar' ? 0.9 : 0, t, T);
-    var C = [[0, 1, 0], [-22, 2.5, 18], [-28, 4, 12], [-36, 8, 8]][(md && md.c) || 0]; // 기준 dB · 비율 · 부드러운 폭
+    // 밤 소리: -28dB 넘는 소리를 4분의 1로 누르고, 크롬이 줄인 만큼 전체를 저절로 키워 작은 대사가 커짐(약 +12dB)
+    var C = night ? [-28, 4, 12] : [[0, 1, 0], [-22, 2.5, 18], [-28, 4, 12], [-36, 8, 8]][(md && md.c) || 0]; // 기준 dB · 비율 · 부드러운 폭
     EQ.comp.threshold.setTargetAtTime(C[0], t, T); EQ.comp.ratio.setTargetAtTime(C[1], t, T); EQ.comp.knee.setTargetAtTime(C[2], t, T);
     EQ.post.gain.setTargetAtTime(Math.pow(10, ((md && md.v) || 0) / 20), t, T);
     if (md && md.r && !EQ.rv.buffer) EQ.rv.buffer = eqImpulse(ctx);
@@ -11393,6 +11968,30 @@
     var ks = Object.keys(c); if (ks.length > 80) ks.sort(function (a, b) { return (c[a].at || 0) - (c[b].at || 0); }).slice(0, ks.length - 80).forEach(function (k) { delete c[k]; });
     gmLsSet(LY_KEY, c);
   }
+  // 가사 싱크 (2026-12-16 사용자: "가사가 몇 초나 0.몇 초 틀어짐"): 가사(LRCLIB)는 사람이 앨범 음원에 맞춘 시간표라 인트로가 붙은 뮤직비디오·다른 편집이면 몇 초 밀림
+  //  → 곡(영상 ID)마다 사용자가 맞춘 만큼(+면 가사를 늦게) 기억. 줄은 0.15초 먼저 밝힘(읽을 틈).
+  //  예전엔 timeupdate(약 0.25초 간격)에만 줄을 바꿔 0.25초 앞당긴 값과 섞여 0~0.5초 들쭉날쭉 → 다음 줄 시각에 맞춘 타이머로 바꿈(lyArm)
+  var LYO_KEY = 'glide:gmLyrOff', LYT = 0;
+  function lyOff(vid) { var o = gmLsGet(LYO_KEY) || {}; return +o[vid] || 0; } // 메모하지 않음: 다른 웹뷰가 바꾸거나 백업을 불러온 값도 바로
+  function lyOffSet(vid, off) {
+    var LYO = gmLsGet(LYO_KEY) || {}; off = Math.round(off * 10) / 10;
+    if (Math.abs(off) >= 0.05) LYO[vid] = off; else delete LYO[vid];
+    var ks = Object.keys(LYO); if (ks.length > 300) delete LYO[ks[0]];
+    gmLsSet(LYO_KEY, LYO);
+  }
+  function lyNowT(v) { return (v ? v.currentTime : 0) + 0.15 - lyOff(mpVid()); }
+  function lyIdx(lines, t) { var k = -1; for (var i = 0; i < lines.length; i++) { if (lines[i].t <= t) k = i; else break; } return k; }
+  function lyAll() { try { lyTick(false); if (MP.lpData) lpDraw(); lyrDraw(); } catch (e) { /* ignore */ } }
+  function lyArm() {
+    if (LYT) { G.clearTimeout.call(W, LYT); LYT = 0; }
+    var d = MP.lpData, lines = (d && (d.lines || (d.lines = lyParse(d.synced)))) || (LY.vid === mpVid() && LY.lines), v = mpVideo();
+    if (!lines || !v || v.paused || v.readyState < 3 || document.hidden || !MP.on) return; // 버퍼링 중엔 시각이 멈춰 있음 → 다시 움직이면 timeupdate 가 다시 맞춤
+    var t = lyNowT(v), k = lyIdx(lines, t), nt = lines[k + 1] && lines[k + 1].t;
+    if (nt == null) return;
+    var ms = (nt - t) / (v.playbackRate || 1) * 1000 + 12;
+    if (ms > 20000) return; // 멀면 다음 timeupdate 가 다시 맞춤
+    LYT = G.setTimeout.call(W, function () { LYT = 0; lyAll(); lyArm(); }, Math.max(40, ms));
+  }
   function lyFetch(info, dur) {
     var t = lyClean(info.title), a = lyClean(info.artist), a2 = lyInner(info.artist);
     var urls = [
@@ -11433,7 +12032,18 @@
     var close = G.el('button', { type: 'button', 'class': 'ib', 'aria-label': '가사 닫기' }, [G.el('i', { style: '-webkit-mask-image:url("' + gmIcon('down') + '")' })]);
     close.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); lyClose(); }, true);
     var src = G.el('div', { 'class': 'lys' });
-    LY.el = G.el('div', { 'class': 'ly', 'data-glide': 'music' }, [G.el('div', { 'class': 'lyh' }, [G.el('div', {}, [G.el('b', { text: info.title || '' }), G.el('span', { text: info.artist || '' })]), close]), body, src]);
+    var ov = G.el('button', { type: 'button', 'class': 'v', 'aria-label': '가사 싱크 되돌리기' });
+    var ofs = G.el('div', { 'class': 'lyo', hidden: '' }, [
+      G.el('button', { type: 'button', 'data-d': '-0.5', text: '‹ 가사 빠르게', 'aria-label': '가사를 0.5초 빠르게' }), ov,
+      G.el('button', { type: 'button', 'data-d': '0.5', text: '가사 늦게 ›', 'aria-label': '가사를 0.5초 늦게' })]);
+    var ovDraw = function () { var o = lyOff(vid); ov.textContent = o ? (o > 0 ? o.toFixed(1) + '초 늦게' : (-o).toFixed(1) + '초 빠르게') : '싱크 맞음'; ov.classList.toggle('on', !!o); };
+    ofs.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button'); if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      lyOffSet(vid, b === ov ? 0 : lyOff(vid) + parseFloat(b.getAttribute('data-d')));
+      ovDraw(); MP.lyrK = -2; MP.lpK = null; LY.user = 0; lyTick(true); if (MP.lpData) lpDraw(); lyrDraw(); lyArm();
+    }, true);
+    LY.el = G.el('div', { 'class': 'ly', 'data-glide': 'music' }, [G.el('div', { 'class': 'lyh' }, [G.el('div', {}, [G.el('b', { text: info.title || '' }), G.el('span', { text: info.artist || '' })]), close]), body, ofs, src]);
     MP.el.appendChild(LY.el);
     lastGeom = ''; reportGeom();
     body.addEventListener('scroll', function () { if (Date.now() - (LY.prog || 0) > 900) LY.user = Date.now(); }, { passive: true });
@@ -11447,10 +12057,10 @@
         LY.lines = lines;
         lines.forEach(function (l, k) {
           var d = G.el('p', { text: l.x || '♪' });
-          d.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); var vv = mpVideo(); if (vv) { MPG.until = 0; vv.currentTime = l.t; LY.user = 0; } }, true);
+          d.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); var vv = mpVideo(); if (vv) { MPG.until = 0; vv.currentTime = Math.max(0, l.t + lyOff(vid)); LY.user = 0; } }, true);
           body.appendChild(d);
         });
-        lyTick(true);
+        lyTick(true); ofs.hidden = false; ovDraw(); lyArm();
       } else body.appendChild(G.el('pre', { text: r.plain }));
       src.textContent = '가사: LRCLIB' + (lines ? ' · 줄을 누르면 그 부분부터' : '');
     };
@@ -11463,8 +12073,7 @@
     if (!LY.el || !LY.lines) return;
     if (LY.vid !== mpVid()) { lyClose(); return; }
     var v = mpVideo(); if (!v) return;
-    var t = v.currentTime + 0.25, k = -1;
-    for (var i = 0; i < LY.lines.length; i++) { if (LY.lines[i].t <= t) k = i; else break; }
+    var k = lyIdx(LY.lines, lyNowT(v));
     if (k === LY.cur && !jump) return;
     var ps = LY.el.querySelectorAll('.lyb p');
     if (ps[LY.cur]) ps[LY.cur].classList.remove('on');
@@ -11534,7 +12143,7 @@
   }, true);
   ['timeupdate', 'play', 'pause', 'playing', 'durationchange'].forEach(function (t) {
     document.addEventListener(t, function () {
-      if (MP.on) { try { if (mpVid() && MP.likeVid !== mpVid()) mpLikeLoad(mpVid()); mpLog(); mpFade(); xfTick(); lyTick(false); lmPrefetch(); lmLoudSave(); if (MP.lpData) lpDraw(); } catch (e) { /* ignore */ } } // 화면이 꺼져 있어도(잠금화면·PIP) 기록·소리 줄이기
+      if (MP.on) { try { if (mpVid() && MP.likeVid !== mpVid()) mpLikeLoad(mpVid()); mpLog(); mpFade(); xfTick(); lyTick(false); lmPrefetch(); lmLoudSave(); if (MP.lpData) lpDraw(); lyArm(); } catch (e) { /* ignore */ } } // 화면이 꺼져 있어도(잠금화면·PIP) 기록·소리 줄이기
       if (MP.on && MP.el && !MP.el.hidden) { try { mpTick(); } catch (e) { /* ignore */ } }
     }, true);
   });
@@ -11792,6 +12401,183 @@
     if (v.paused) v.play().catch(function () {});
     log('info', '타임스탬프 → ' + t + '초 (조작부·깜빡임 없이)');
   }, true);
+
+  // ---- 명장면 지도 (2026-12-16 사용자: 댓글 속 시간("3:12 여기 미쳤다")을 진행 막대에 점으로, 누르면 그 장면 + 댓글) ----
+  // 댓글 첫 쪽 토큰(플레이어 getWatchNextResponse 의 continuationCommand 'Eg0S…', 인기순)으로 로그인 없이(yti) 최대 5쪽(약 100개, 쪽마다 0.15초) 받아
+  // 본문 속 같은 영상 시간 링크(watchEndpoint.startTimeSeconds)를 모음. 가까운 시간끼리 묶고(영상 길이 1.2%, 4~30초) 좋아요로 무게 → 위 8곳.
+  // 시간이 4개 넘게 든 댓글(목차·타임라인)은 한 곳 무게를 나눔. 3분 넘는 영상, 앱이 보일 때만, 음악·라이브·광고·저장 중 제외. 설정 sceneMap(기본 켬)
+  // 점은 유튜브 진행 막대 안(.ytPlayerProgressBarProgressBar)에 넣어 막대와 같이 나타나고 사라짐.
+  // 막대를 탭만 하면 유튜브는 옮기지 않음(끌어야 옮김, 실제 사이트) → 점 근처 탭(click)만 Glide 가 받아 그 시각으로 + 말풍선
+  var SCN = { vid: '', list: null, busy: false, cache: {}, bub: null, bubT: 0, live: false, liveAt: 0, retryAt: 0 };
+  function scnOn() {
+    return S().enabled && S().sceneMap !== false && role() === 'player' && onWatch() && !G.musicNow() &&
+      !document.documentElement.hasAttribute('data-glide-mv') && !G.capturing();
+  }
+  function scnHit(cr, vid, dur, hits) {
+    var runs = (cr.contentText && cr.contentText.runs) || [], lines = [{ s: '', ts: [] }], n = 0;
+    runs.forEach(function (r) {
+      var we = r.navigationEndpoint && r.navigationEndpoint.watchEndpoint, t = we && we.startTimeSeconds != null && (!we.videoId || we.videoId === vid) ? +we.startTimeSeconds : -1;
+      if (t >= 2 && t < dur - 1) { lines[lines.length - 1].ts.push(t); n++; return; } // 시간 글자는 말풍선에서 뺌(시간은 따로 보임)
+      String(r.text || '').split('\n').forEach(function (x, i) { if (i) lines.push({ s: '', ts: [] }); lines[lines.length - 1].s += x; });
+    });
+    if (!n) return 0;
+    var tidy = function (x) { return x.replace(/\s+/g, ' ').replace(/^[\s\-~:·•|,.]+/, '').trim(); };
+    var all = tidy(lines.map(function (l) { return l.s; }).join(' '));
+    var lk = recText(cr.voteCount), likes = Math.max(0, gmViews(lk + '회')); // gmViews 는 '회' 앞 숫자를 읽음 (1.2천·3만 그대로)
+    var w = (1 + Math.log(1 + likes) / Math.LN10) / (n > 3 ? n : 1);
+    lines.forEach(function (l) {
+      var tx = tidy(l.s);
+      l.ts.forEach(function (t) { hits.push({ t: t, w: w, likes: likes, lk: likes ? lk : '', text: tx.length > 1 ? tx : all, cid: cr.commentId || all, real: n <= 3 }); });
+    });
+    return n <= 3 ? 1 : 0; // 목차·타임라인 댓글은 '장면 댓글' 수에 안 셈 (받기 그만둘 기준)
+  }
+  function scnPick(hits, dur) {
+    var win = Math.max(4, Math.min(30, dur * 0.012)), groups = [], g = null;
+    hits.sort(function (a, b) { return a.t - b.t; }).forEach(function (h) {
+      if (!g || h.t - g.t0 > win) groups.push(g = { t0: h.t, hs: [] });
+      g.hs.push(h);
+    });
+    // 점끼리 영상 길이 3.5%(폭 360 에서 약 13px)보다 가까우면 무게 큰 쪽에 합침 (붙은 두 점은 눌러도 어느 쪽인지 모름 — 실제 사이트 129·132초)
+    // 한 댓글은 한 번만 셈('3:10~3:40' 같은 댓글이 두 배 무게·'댓글 2개'가 됐음)
+    var gap = Math.max(win, dur * 0.035), out = [];
+    var score = function (ids) { var s = 0; for (var k in ids) s += ids[k]; return s; };
+    groups.map(function (gr) {
+      var ids = {}, real = false;
+      gr.hs.forEach(function (h) { ids[h.cid] = Math.max(ids[h.cid] || 0, h.w); if (h.real) real = true; });
+      gr.hs.sort(function (a, b) { return b.w - a.w || b.likes - a.likes; });
+      return { t: gr.hs[0].t, ids: ids, real: real, top: gr.hs[0] };
+    }).sort(function (a, b) { return score(b.ids) - score(a.ids); }).forEach(function (x) {
+      var near = out.filter(function (o) { return Math.abs(o.t - x.t) < gap; })[0];
+      if (!near) { out.push(x); return; }
+      for (var k in x.ids) near.ids[k] = Math.max(near.ids[k] || 0, x.ids[k]);
+      if (x.real) near.real = true;
+    });
+    // 진짜 장면이 3곳 넘으면 목차 댓글로만 생긴 자리(챕터 시작)는 뺌
+    var reals = out.filter(function (x) { return x.real; }).length;
+    if (reals >= 3) out = out.filter(function (x) { return x.real; });
+    out.forEach(function (x) { x.score = score(x.ids); x.n = Object.keys(x.ids).length; delete x.ids; });
+    return out.sort(function (a, b) { return b.score - a.score; }).slice(0, 8).map(function (x, i) { x.big = i < 3; return x; })
+      .sort(function (a, b) { return a.t - b.t; });
+  }
+  function scnLoad(vid, dur) {
+    var root = null, tok = null;
+    try { root = mainPlayer().getWatchNextResponse(); if (root.currentVideoEndpoint.watchEndpoint.videoId !== vid) return; } catch (e) { return; }
+    (function walk(o, d) {
+      if (tok || !o || typeof o !== 'object' || d > 40) return;
+      if (o.continuationCommand && /^Eg0S/.test(o.continuationCommand.token || '')) { tok = o.continuationCommand.token; return; }
+      for (var k in o) walk(o[k], d + 1);
+    })(root, 0);
+    SCN.busy = true;
+    var hits = [], page = 0, seen = 0, scenes = 0;
+    var fail = function () { // 첫 쪽부터 실패(네트워크·429)면 빈 목록으로 굳히지 않고 1분 뒤 다시
+      if (hits.length) { done(); return; }
+      SCN.busy = false; SCN.retryAt = Date.now() + 60000;
+    };
+    var done = function () {
+      SCN.busy = false;
+      var list = scnPick(hits, dur), keys = Object.keys(SCN.cache);
+      if (keys.length > 20) delete SCN.cache[keys[0]];
+      SCN.cache[vid] = list;
+      if (SCN.vid === vid) SCN.list = list;
+      log('info', '명장면 지도: 댓글 ' + seen + '개 중 시간 있는 댓글 → 장면 ' + list.length + '곳');
+    };
+    var next = function (t) {
+      if (SCN.vid !== vid || !scnOn() || !APPVIS) { SCN.busy = false; return; } // 영상이 바뀌었거나 끔·앱 숨김이면 그만(다음에 처음부터)
+      if (!t || page >= 5 || scenes >= 40) { done(); return; }
+      page++;
+      var old = CS.sort, req; CS.sort = 'top'; // 사용자가 댓글 창을 최신순으로 봐도 명장면은 인기순 댓글로 (정렬 바꾸기는 JSON.stringify 가로채기)
+      try { req = yti('next', { continuation: t }); } finally { CS.sort = old; }
+      req.then(function (j) {
+        var more = null;
+        (function walk(o, d, key) {
+          if (!o || typeof o !== 'object' || d > 30 || key === 'replies') return; // 답글은 안 셈
+          if (o.commentRenderer) { seen++; scenes += scnHit(o.commentRenderer, vid, dur, hits); return; }
+          if (o.continuationItemRenderer) { var m = !more && JSON.stringify(o.continuationItemRenderer).match(/"token":"([^"]+)"/); if (m) more = m[1]; return; }
+          for (var k in o) walk(o[k], d + 1, k);
+        })(j, 0, '');
+        G.setTimeout.call(W, function () { next(more); }, 250);
+      }, fail);
+    };
+    next(tok);
+  }
+  function scnBubHide() {
+    if (SCN.bubT) { G.clearTimeout.call(W, SCN.bubT); SCN.bubT = 0; }
+    if (SCN.bub && !SCN.bub.hidden) { SCN.bub.hidden = true; document.documentElement.classList.remove('glide-scnb'); }
+  }
+  function scnBubble(sc, dot) {
+    var b = SCN.bub;
+    if (!b) {
+      b = SCN.bub = G.el('div', { id: 'glide-scnb', role: 'status' });
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); scnBubHide(); }, true);
+    }
+    var parent = fullscreenEl() || document.body;
+    if (b.parentNode !== parent) parent.appendChild(b);
+    recClear(b);
+    var meta = [sc.top.lk ? '좋아요 ' + sc.top.lk : '', sc.n > 1 ? '댓글 ' + sc.n + '개' : ''].filter(Boolean).join(' · ');
+    b.appendChild(G.el('b', { text: sbFmt(sc.t) }));
+    if (meta) b.appendChild(G.el('span', { text: meta }));
+    b.appendChild(G.el('p', { text: sc.top.text }));
+    b.appendChild(G.el('button', { 'class': 'x', type: 'button', 'aria-label': '닫기' })); // 누르면 말풍선 click 이 닫음
+    b.hidden = false;
+    document.documentElement.classList.add('glide-scnb');
+    var r = dot.getBoundingClientRect(), cx = r.left + r.width / 2, bw = b.offsetWidth, bh = b.offsetHeight;
+    var x = Math.max(8, Math.min(innerWidth - 8 - bw, cx - bw / 2));
+    b.style.left = x + 'px'; b.style.top = Math.max(8, r.top - 9 - bh) + 'px';
+    b.style.setProperty('--ax', Math.max(12, Math.min(bw - 12, cx - x)) + 'px');
+    if (SCN.bubT) G.clearTimeout.call(W, SCN.bubT);
+    SCN.bubT = G.setTimeout.call(W, scnBubHide, 4500);
+  }
+  function scnTick() {
+    if (role() !== 'player') return; // 둘러보기 웹뷰에는 진행 막대가 없음
+    if (!APPVIS) { scnBubHide(); return; } // 화면 꺼짐·다른 앱: 쉼
+    var on = scnOn(), p = on ? mainPlayer() : null, v = p && p.querySelector('video'), ad = G.inAd();
+    var vid = v && !ad ? G.currentVideoId(p) || '' : '';
+    if (vid && vid !== SCN.vid) { SCN.vid = vid; SCN.list = SCN.cache[vid] || null; SCN.liveAt = 0; SCN.retryAt = 0; scnBubHide(); }
+    var dur = v ? v.duration : 0, now = Date.now();
+    if (vid && now - SCN.liveAt > 2000) { SCN.liveAt = now; var vd = null; try { vd = p.getVideoData(); } catch (e) { /* ignore */ } SCN.live = !!(vd && vd.isLive); }
+    var h = document.documentElement;
+    if (vid && !SCN.list && !SCN.busy && !SCN.live && now > SCN.retryAt && isFinite(dur) && dur >= 180 && v.currentTime > 1 && !document.hidden && !h.hasAttribute('data-glide-bg')) scnLoad(vid, dur);
+    var show = !!(vid && vid === SCN.vid && SCN.list && SCN.list.length && !SCN.live && isFinite(dur) && dur > 0 && !p.classList.contains('ad-showing'));
+    var hosts = document.querySelectorAll('.watch-page-progress-bar .ytPlayerProgressBarProgressBar');
+    for (var i = 0; i < hosts.length; i++) {
+      var host = hosts[i], lay = host.querySelector(':scope > .glide-scn');
+      if (!show) { if (lay) lay.remove(); continue; }
+      if (!lay) { lay = G.el('div', { 'class': 'glide-scn' }); host.insertBefore(lay, host.querySelector(':scope > yt-progress-bar-playhead')); }
+      var key = vid + '|' + Math.round(dur);
+      if (lay.getAttribute('data-k') !== key) {
+        recClear(lay);
+        SCN.list.forEach(function (sc, k) { if (sc.t < dur - 1) lay.appendChild(G.el('i', { 'class': sc.big ? 'b' : '', 'data-i': String(k), style: 'left:' + (sc.t / dur * 100).toFixed(3) + '%' })); });
+        lay.setAttribute('data-k', key);
+      }
+      var line = host.querySelector(':scope > .ytProgressBarLineHost');
+      if (line) { var tp = line.offsetTop + 'px', ht = line.offsetHeight + 'px'; if (lay.style.top !== tp) lay.style.top = tp; if (lay.style.height !== ht) lay.style.height = ht; }
+    }
+    if (SCN.bub && !SCN.bub.hidden && (!show || SCN.bub.parentNode !== (fullscreenEl() || document.body) || h.classList.contains('glide-mini') || h.classList.contains('glide-pip'))) scnBubHide();
+  }
+  (function scnLoop() {
+    try { scnTick(); } catch (e) { /* 문서 시작이면 다음에 */ }
+    G.setTimeout.call(W, scnLoop, 300);
+  })();
+  // 점 근처(좌우 18px) 탭 → 그 장면으로 + 말풍선. 조작부가 숨어 있을 때의 탭은 유튜브 몫(조작부 띄우기)
+  W.addEventListener('click', function (e) {
+    // 두 번 탭·타임스탬프 직후(glide-dt-on)엔 조작부가 투명할 뿐 남아 있어, 안 보이는 막대 탭을 장면 이동으로 받으면 안 됨
+    if (!e.isTrusted || !SCN.list || !SCN.list.length || !controlsShown() || document.documentElement.classList.contains('glide-dt-on')) return;
+    var bar = e.target && e.target.closest && e.target.closest('.watch-page-progress-bar'), lay = bar && bar.querySelector('.glide-scn');
+    if (!lay) return;
+    var best = null, bd = 18;
+    Array.prototype.forEach.call(lay.children, function (d) { var r = d.getBoundingClientRect(), dx = Math.abs(r.left + r.width / 2 - e.clientX); if (r.width && dx <= bd) { bd = dx; best = d; } });
+    var sc = best && SCN.list[+best.getAttribute('data-i')], v = mainPlayer() && mainPlayer().querySelector('video');
+    if (!sc || !v) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    v.currentTime = sc.t;
+    if (v.paused) v.play().catch(function () {});
+    scnBubble(sc, best);
+    log('info', '명장면 → ' + sbFmt(sc.t) + ' (댓글 ' + sc.n + '개)');
+  }, true);
+  // 말풍선 밖에 손가락이 닿으면 닫힘 (막대도: 끌면 유튜브 미리보기 그림이 다시 보이게, 다른 점을 누르면 click 에서 새 말풍선)
+  W.addEventListener('touchstart', function (e) {
+    if (SCN.bub && !SCN.bub.hidden && !(e.target && e.target.closest && e.target.closest('#glide-scnb'))) scnBubHide();
+  }, { capture: true, passive: true });
 
   // ---- 자막: 유튜브 앱처럼 사용자가 직접 켠 때만 ----
   // 모바일 웹은 계정의 '항상 자막 표시'(PREF f6, 서버가 되돌림)를 따라 영상마다 자막을 저절로 켜고, 한국어 자막이 없으면

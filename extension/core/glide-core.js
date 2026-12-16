@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  var CORE_VERSION = '1.0.29';
+  var CORE_VERSION = '1.0.30';
   var CORE_API = 4; // filters.json의 minCore와 비교
 
   var W = window;
@@ -1330,6 +1330,12 @@
     if (!(v instanceof HTMLVideoElement)) return;
     var p = playerOf(v);
     if (!p || !isMainPlayer(p)) return;
+    // 스마트 듣기(앱)가 말 없는 틈에 잠깐 올린 배속: 알림 보고·배속 기억·안전장치 모두 건너뜀 (원래 배속으로 돌아올 때 한 번 알림)
+    var ssh = document.documentElement, ssr = ssh.getAttribute('data-glide-ss');
+    if (ssr && +ssr === v.playbackRate && !SK.inAd) return;
+    // 스마트 듣기가 원래 배속으로 되돌린 것: 말 없는 틈마다 알림·위젯을 다시 그리지 않게 15초에 한 번만 보고(잠금화면 진행 위치 맞추기)
+    var ssd = ssh.getAttribute('data-glide-ssd');
+    if (ssd !== null) { ssh.removeAttribute('data-glide-ssd'); if (+ssd === v.playbackRate && !SK.inAd) { if (perf() - ssRepAt < 15000) return; ssRepAt = perf(); } }
     if (PLATFORM === 'android' && !SK.inAd) mediaReport(v, p, 'ratechange'); // 잠금화면 진행 막대가 배속에 맞게 흐르도록
     if (SK.inAd && SK.player && p !== SK.player) return;
     if (adStillOn(p) && on('skip')) {
@@ -1794,7 +1800,15 @@
   function setMediaMeta(h) { mediaMeta = typeof h === 'function' ? h : null; lastMedia = ''; }
   // 음악 재생 화면(MP.on)일 때만: 이어폰·알림의 재생·일시정지·이전·다음을 음악 쪽이 먼저 처리 (동영상은 아래 예전 처리 그대로 — 음악·동영상 분리)
   var mediaKeys = null;
+  // 스마트 듣기(앱)가 말 없는 틈에 잠깐 올린 배속이면 원래 배속을 알림 (잠금화면 진행 막대가 튀지 않게)
+  function ssBase(v) {
+    var h = document.documentElement, r = h.getAttribute('data-glide-ss');
+    return r && +r === v.playbackRate ? (+h.getAttribute('data-glide-ssb') || 1) : v.playbackRate;
+  }
   function setMediaKeys(h) { mediaKeys = typeof h === 'function' ? h : null; }
+  // 동영상(음악 아님)의 이전·다음을 먼저 처리할 곳 (스마트 듣기: 챕터 넘기기). true 를 돌려주면 예전 처리(다음·이전 영상)는 안 함
+  var videoKeys = null, ssRepAt = -1e9;
+  function setVideoKeys(h) { videoKeys = typeof h === 'function' ? h : null; }
   function mediaRefresh() { lastMedia = ''; var p = mainPlayer(), v = videoOf(p) || document.querySelector('video'); if (v && p) mediaReport(v, p, 'pause'); }
   function mediaReport(v, p, type) {
     if (localMedia) return;
@@ -1802,7 +1816,7 @@
     if (type !== 'playing' && type !== 'pause' && type !== 'loadedmetadata' && type !== 'ended' && type !== 'durationchange' && type !== 'seeked' && type !== 'ratechange') return;
     if (!p || !isMainPlayer(p) || !watchContext()) return;
     mediaMain = true;
-    var data = { main: true, muted: v.muted, state: v.paused ? 'paused' : 'playing', ad: isAdShowing(p), duration: isFinite(v.duration) ? v.duration : 0, position: v.currentTime || 0, rate: v.playbackRate, w: v.videoWidth || 0, h: v.videoHeight || 0 };
+    var data = { main: true, muted: v.muted, state: v.paused ? 'paused' : 'playing', ad: isAdShowing(p), duration: isFinite(v.duration) ? v.duration : 0, position: v.currentTime || 0, rate: ssBase(v), w: v.videoWidth || 0, h: v.videoHeight || 0 };
     var vid = currentVideoId(p);
     data.videoId = vid;
     try {
@@ -1838,6 +1852,7 @@
       log('info', 'cmd', cmd + ' 무시 (오프라인 저장 중)');
       return;
     }
+    if (videoKeys && PLATFORM === 'android' && (cmd === 'next' || cmd === 'prev') && !musicNow()) { try { if (videoKeys(cmd)) return; } catch (e) { log('error', 'cmd', '동영상 ' + cmd + ' 실패: ' + e.message); } }
     var p = mainPlayer();
     var v = videoOf(p) || document.querySelector('video');
     try {
@@ -1920,7 +1935,7 @@
         mainPlayer: mainPlayer, playerOf: playerOf, videoOf: videoOf, isMainPlayer: isMainPlayer,
         isAdShowing: isAdShowing, inAd: function () { return SK.inAd; },
         afterAd: function () { return perf() < SK.guardUntil; },
-        urlVideoId: urlVideoId, currentVideoId: currentVideoId, musicNow: musicNow, setLocalMedia: setLocalMedia, setMediaMeta: setMediaMeta, mediaRefresh: mediaRefresh, setMediaKeys: setMediaKeys,
+        urlVideoId: urlVideoId, currentVideoId: currentVideoId, musicNow: musicNow, setLocalMedia: setLocalMedia, setMediaMeta: setMediaMeta, mediaRefresh: mediaRefresh, setMediaKeys: setMediaKeys, setVideoKeys: setVideoKeys,
         videoMeta: function (id) { return (id && videoMeta.get(id)) || null; },
         getPath: getPath, setTimeout: nativeSetTimeout, clearTimeout: nativeClearTimeout,
         parse: nativeParse, stringify: nativeStringify, disguise: disguise, el: makeEl

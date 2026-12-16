@@ -494,6 +494,7 @@
     var t = now();
     var rate = v.playbackRate;
     if (document.documentElement.dataset.glideHold || capturing()) return; // 길게 눌러 잠깐 2배속 중 / 저장 중
+    if (+document.documentElement.getAttribute('data-glide-ss') === rate) return; // 스마트 듣기가 말 없는 틈에 잠깐 올린 배속
     // Glide가 방금 건 배속, 영상 로딩 직후 유튜브가 맞추는 배속, 광고 직후 복구는 기억하지 않음
     if ((Math.abs(rate - CS.applied) < 0.001 && t - CS.appliedAt < 1000) || t - CS.startedAt < P.learnDelayMs || G.afterAd()) return;
     if (!(rate > 0 && rate <= 4)) return;
