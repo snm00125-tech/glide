@@ -453,8 +453,10 @@
       '@media (orientation:landscape){player-fullscreen-controls .action-menu-engagement-buttons-wrapper{justify-content:flex-start!important;gap:8px}}' +
       '.glide-fsi.ask{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M12 2.5l2.3 6.6 6.7 2.4-6.7 2.4L12 20.5l-2.3-6.6L3 11.5l6.7-2.4z%27/%3E%3C/svg%3E") center/24px no-repeat}' +
       '.glide-fsi.cm{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.7%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M4 5h16v11H9l-5 4z%27/%3E%3Cpath d=%27M8 9.5h8M8 12.5h5%27/%3E%3C/svg%3E") center/24px no-repeat}' +
-      // '공유'를 넣은 ⋯ 메뉴는 창 높이를 내용에 맞춤 (웹이 넣기 전 높이로 고정해 '신고'가 화면 밖이었음)
-      '.ytSpecBottomSheetLayoutHost:has(#glide-fs-share){top:auto!important;height:auto!important;max-height:none!important}.ytSpecBottomSheetLayoutHost:has(#glide-fs-share) *{max-height:none!important}' +
+      // '공유'·Glide 항목(영상 ⋯ 메뉴)을 넣은 메뉴는 창 높이를 내용에 맞춤 (웹이 넣기 전 높이로 고정해 '신고'가 화면 밖이었음,
+      //  Glide 4항목은 앞 2개만 보였음). 가로 화면처럼 낮으면 창 안에서 굴림
+      '.ytSpecBottomSheetLayoutHost:has(#glide-fs-share,.glide-vm){top:auto!important;height:auto!important;max-height:calc(100vh - 24px)!important;overflow-y:auto!important}' +
+      '.ytSpecBottomSheetLayoutHost:has(#glide-fs-share,.glide-vm) *{max-height:none!important}' +
       '.glide-fsi.share{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.7%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M14 5l6 6-6 6v-3.5c-4.5 0-7.5 1.4-10 4.5.8-5 3.5-9 10-10z%27/%3E%3C/svg%3E") center/24px no-repeat}' +
       '.glide-fsi.more{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Ccircle cx=%275%27 cy=%2712%27 r=%271.8%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%271.8%27/%3E%3Ccircle cx=%2719%27 cy=%2712%27 r=%271.8%27/%3E%3C/svg%3E") center/24px no-repeat}' +
       // 세로 전체화면 위 버튼 줄: 유튜브 앱은 화면 위에서 약 16 아래 (Glide 는 맨 위에 붙어 있었음)
@@ -494,16 +496,17 @@
     // 댓글이 한 줄에 열몇 자뿐이었음 (2026-12-01 사용자 "댓글창이 너무 좁아"). 오른쪽 칸 전체를 화면의 40%(320~500px)로 넓히고
     // 영상 칸(ytm-watch margin-right)도 같이 줄임. 상단 바를 숨긴 영상 화면이면 칸 위 48px 빈 띠도 없앰
     var RW = 'min(500px,max(320px,40vw))';
+    // 유튜브가 시험 중인 태블릿 나눔 화면(html …metadata-split-view, 오른쪽 336px 고정 칸)에는 걸지 않음 — 그 배치를 몰라 영상·칸이 겹쳤음 (2026-12-17 폴드 조사, 클래스를 붙여 흉내)
     css += '@media (min-width:931px) and (orientation:landscape){' +
-      'html ytm-watch{margin-right:' + RW + '!important}' +
+      'html:not([class*=metadata-split-view]) ytm-watch{margin-right:' + RW + '!important}' +
       // 영상 칸(고정 위치, 유튜브 right:256px). 전체화면·앱 전체화면·PIP 에서는 유튜브·Glide 규칙 그대로
-      'html:not(.glide-full):not(.glide-pip):not(:has(:fullscreen)) body:not(.page-shorts):not([faux-fullscreen=true]) .player-container{right:' + RW + '!important}' +
-      'html ytm-single-column-watch-next-results-renderer .related-items-container,html ytm-single-column-watch-next-results-renderer>ytm-playlist,' +
-      'html ytm-single-column-watch-next-results-renderer .playlist-content,html .playlist-entrypoint-background-protection,html ytm-playlist-panel-entry-point,' +
-      'html ytm-engagement-panel:not(.is-shorts-style):not(.ignore-landscape-max-width){width:' + RW + '!important}' +
-      'html.glide-notop ytm-single-column-watch-next-results-renderer .related-items-container,html.glide-notop ytm-single-column-watch-next-results-renderer>ytm-playlist,' +
-      'html.glide-notop ytm-engagement-panel:not(.is-shorts-style):not(.force-fullscreen){top:0!important}' +
-      'html.glide-notop ytm-single-column-watch-next-results-renderer .related-items-container{bottom:0!important;height:auto!important}}\n';
+      'html:not([class*=metadata-split-view]):not(.glide-full):not(.glide-pip):not(:has(:fullscreen)) body:not(.page-shorts):not([faux-fullscreen=true]) .player-container{right:' + RW + '!important}' +
+      'html:not([class*=metadata-split-view]) ytm-single-column-watch-next-results-renderer .related-items-container,html:not([class*=metadata-split-view]) ytm-single-column-watch-next-results-renderer>ytm-playlist,' +
+      'html:not([class*=metadata-split-view]) ytm-single-column-watch-next-results-renderer .playlist-content,html:not([class*=metadata-split-view]) .playlist-entrypoint-background-protection,html:not([class*=metadata-split-view]) ytm-playlist-panel-entry-point,' +
+      'html:not([class*=metadata-split-view]) ytm-engagement-panel:not(.is-shorts-style):not(.ignore-landscape-max-width){width:' + RW + '!important}' +
+      'html:not([class*=metadata-split-view]).glide-notop ytm-single-column-watch-next-results-renderer .related-items-container,html:not([class*=metadata-split-view]).glide-notop ytm-single-column-watch-next-results-renderer>ytm-playlist,' +
+      'html:not([class*=metadata-split-view]).glide-notop ytm-engagement-panel:not(.is-shorts-style):not(.force-fullscreen){top:0!important}' +
+      'html:not([class*=metadata-split-view]).glide-notop ytm-single-column-watch-next-results-renderer .related-items-container{bottom:0!important;height:auto!important}}\n';
     // 댓글 창 안쪽: 유튜브 앱처럼 촘촘하게 (2026-11-20 같은 폰 비교). 프로필 사진 24px·글 칸 48px부터, '자세히 알아보기'는 작은 한 줄,
     // 댓글 입력칸은 아래에 붙은 막대(누르면 키보드 바로 위에 입력창 — 실기 확인). 막대 배경은 창 배경을 물려받음(밝게·어둡게 모두)
     // 주의: 댓글 본문도 <button>(YtmCommentRendererContent)이라 답글 칸의 button 전체를 건드리면 답글이 찌그러짐 → '답글 더보기' 버튼만
@@ -520,6 +523,10 @@
       CP + 'ytm-comment-replies-renderer ytm-continuation-item-renderer button{height:32px!important}' +
       CP + '.engagement-panel-content-wrapper,' + CP + 'ytm-section-list-renderer,' + CP + 'lazy-list,' + CP + 'ytm-item-section-renderer,' + CP + 'ytm-comments-header-renderer{background-color:inherit}' +
       CP + 'ytm-comments-header-renderer{position:fixed!important;left:0;right:0;bottom:0;z-index:5;box-shadow:0 -1px 0 rgba(128,128,128,.25)}' +
+      // 좁은 가로(폭 930 이하, 폴드2 펼친 가로 약 841): 유튜브는 창을 문서와 함께 굴려 창 칸이 목록 길이만큼 길어짐 → 고정 막대가 목록 맨 끝에 붙었음.
+      //  그 배치에선 유튜브 웹처럼 목록 위에 두고, 상단 바를 숨긴 만큼(48) 창을 올려 영상과 창 사이 빈 띠를 없앰 (2026-12-17 폴드 조사)
+      '@media (orientation:landscape) and (max-width:930px){' + CP + 'ytm-comments-header-renderer{position:static!important;box-shadow:none}' +
+      'html.glide-notop ytm-engagement-panel:not(.is-shorts-style):not(.force-fullscreen){margin-top:-48px!important}}' +
       CP + 'ytm-comments-header-renderer ytm-comment-simplebox-renderer{padding:8px 12px!important}' +
       CP + '.YtmCommentSimpleboxRendererIcon{display:none!important}' +
       CP + '.YtmCommentSimpleboxRendererInput{margin:0!important;flex:1!important}' +
@@ -537,11 +544,16 @@
     // 다음에 재생 (1.8.6): 메뉴 항목 아이콘 · 영상 화면 '다음에 재생 N개' 줄 · 목록 창
     var QI = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h11M3 11h11M3 16h7'/%3E%3Cpath d='M15 13.5v7l5.5-3.5z' fill='%23000'/%3E%3C/svg%3E", QF = 'Roboto,"Noto Sans KR",sans-serif';
     css += '.glide-qi{display:block;width:24px;height:24px;background-color:currentColor;-webkit-mask:url("' + QI + '") center/24px 24px no-repeat}' +
+      '.glide-vmi{display:block;width:24px;height:24px;background-color:currentColor;-webkit-mask:center/24px 24px no-repeat}' +
+      ['loop', 'sleep', 'script', 'peak'].map(function (k) { return '.glide-vmi.' + k + '{-webkit-mask-image:url("' + vmIcon(k) + '")}'; }).join('') +
+      // 전체화면에서 Glide 아래 창이 떠 있으면 밝기·회전 버튼(z 최고)이 창 위로 보였음 → 그동안 숨김
+      'html:has(#glide-subsheet) #glide-bright-btn,html:has(#glide-subsheet) #glide-bright-bar,html:has(#glide-subsheet) #glide-rot-btn{visibility:hidden!important}' +
+      '#glide-subsheet i.chk{-webkit-mask:url("' + vmIcon('chk') + '") center/24px no-repeat}#glide-subsheet i.nochk{visibility:hidden}#glide-subsheet i.no{display:none}' +
       '#glide-queue{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:calc(100% - 24px);margin:4px 12px 2px;padding:10px 12px 10px 14px;border-radius:12px;background:rgba(128,128,128,.12);color:inherit;font:400 13px/1.3 ' + QF + ';cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}' +
       '#glide-queue i{flex:none;width:22px;height:22px;background-color:currentColor;-webkit-mask:url("' + QI + '") center/22px 22px no-repeat}' +
       '#glide-queue b{flex:none;font:600 14px/1.3 ' + QF + '}#glide-queue span{flex:1;min-width:0;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#glide-queue::after{content:"›";font-size:20px;line-height:1;opacity:.55}#glide-queue:active{opacity:.6}' +
       '#glide-qscrim{position:fixed;inset:0;z-index:2147483640;background:rgba(0,0,0,.45);animation:gqfade .13s ease-out}' +
-      '#glide-subsheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483641;border-radius:16px;background:#fff;color:#0f0f0f;padding:4px 0 8px;font:400 14px/1.35 ' + QF + ';box-shadow:0 -6px 24px rgba(0,0,0,.2);animation:gqup .13s cubic-bezier(.2,0,0,1)}' +
+      '#glide-subsheet{position:fixed;left:8px;right:8px;bottom:8px;max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;z-index:2147483641;border-radius:16px;background:#fff;color:#0f0f0f;padding:4px 0 8px;font:400 14px/1.35 ' + QF + ';box-shadow:0 -6px 24px rgba(0,0,0,.2);animation:gqup .13s cubic-bezier(.2,0,0,1)}' +
       '#glide-subsheet.d{background:#212121;color:#f1f1f1}#glide-subsheet .qg{width:40px;height:4px;border-radius:2px;margin:6px auto 10px;background:rgba(128,128,128,.4)}' +
       '#glide-subsheet h3{margin:0;padding:4px 16px 8px;font:600 16px/1.3 ' + QF + '}' +
       '#glide-subsheet .sr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:16px;width:100%;min-height:48px;padding:8px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}#glide-subsheet .sr:active{background:rgba(128,128,128,.16)}' +
@@ -1022,7 +1034,7 @@
       // 웹 ⋯ 메뉴에는 공유가 없음 → 맨 위에 '공유' 넣기 (누르면 숨긴 웹 공유 버튼)
       var n = 0;
       (function add() {
-        var items = [].filter.call(document.querySelectorAll('bottom-sheet-container yt-list-item-view-model, bottom-sheet-container ytm-menu-service-item-renderer'), function (x) { return x.getBoundingClientRect().height > 0; });
+        var items = [].filter.call(document.querySelectorAll('bottom-sheet-container yt-list-item-view-model, bottom-sheet-container ytm-menu-service-item-renderer'), function (x) { return !x.classList.contains('glide-vm') && x.getBoundingClientRect().height > 0; });
         if (!items.length) { if (n++ < 20) G.setTimeout.call(W, add, 50); return; }
         var first = items[0];
         if (first.parentNode.querySelector('#glide-fs-share')) return;
@@ -1877,14 +1889,15 @@
   // ===========================================================================
   var LP = { on: false, vid: null };
   function loopReport() { G.send('loopState', { on: LP.on, videoId: LP.vid }); }
-  G.onCommand('loop', function (arg) {
+  G.onCommand('loop', function (arg) { lpSet(!!(arg && arg.on)); });
+  function lpSet(on) {
     var p = mainPlayer(), v = p && p.querySelector('video');
-    LP.on = !!(arg && arg.on) && onWatch();
+    LP.on = on && onWatch();
     LP.vid = LP.on ? G.currentVideoId(p) : null;
     if (v) v.loop = false; // 유튜브 플레이어와 부딪히지 않게 요소 자체 반복은 쓰지 않음
     log('info', '반복 재생 ' + (LP.on ? '켜짐 [' + LP.vid + ']' : '꺼짐'));
     loopReport();
-  });
+  }
   document.addEventListener('timeupdate', function (e) {
     if (!LP.on) return;
     var v = e.target, p = mainPlayer();
@@ -2773,13 +2786,16 @@
   // 거의 바닥까지(약 80%) 끌어야 닫힘. 모바일 웹은 320px만 끌어도 닫았음 (폴드2 실측, 2026-11-25).
   // → 느리게 놓았고 70% 미만이면 웹에 손 뗌을 넘기지 않고, 시작 위치로 되돌린 움직임 + 손 뗌을 대신 보내 웹이 제자리로 돌리게 함. 빠르게 쓸면 그대로(닫힘)
   var ED = null, edSynth = false;
+  // 넓은 가로 화면(Glide '넓은 가로 화면' 규칙과 같은 조건)과 그때 오른쪽에 붙은 옆 칸(댓글·설명 창)
+  function wideLand() { if (!wideLand.mq) wideLand.mq = W.matchMedia('(min-width:931px) and (orientation:landscape)'); return wideLand.mq.matches; }
+  function sideCol(el) { return !!(el && el.matches && el.matches('ytm-engagement-panel') && wideLand() && el.getBoundingClientRect().left > 40); }
   function edPanelOf(t) { var p = t && t.closest && t.closest('ytm-engagement-panel'); return p && p.getClientRects().length ? p : null; }
   W.addEventListener('touchstart', function (e) {
     if (edSynth) return;
     ED = null;
     if (!S().enabled || !onYT() || e.touches.length !== 1) return;
     var p = edPanelOf(e.target);
-    if (!p) return;
+    if (!p || sideCol(p)) return;
     var t = e.touches[0];
     ED = { el: p, target: e.target, id: t.identifier, x: t.clientX, y: t.clientY, s: [{ t: Date.now(), y: t.clientY }], top: p.getBoundingClientRect().top, scrolled: false };
   }, { capture: true, passive: true });
@@ -2821,6 +2837,7 @@
       if (REC && el === REC.el) continue;
       if (GM && el === GM.el) continue;
       if (el.matches && el.matches('.mobile-topbar-header, ytm-search, .fullscreen-controls')) continue;
+      if (sideCol(el)) continue; // 넓은 가로 화면의 옆 댓글·설명 칸은 아래 창이 아님 (빠르게 쓸면 닫혔음)
       if (el.contains(target)) return el;
     }
     return null;
@@ -2832,6 +2849,7 @@
     return false;
   }
   function flClose(el) {
+    if (SUBS && el === SUBS.el) { subSheetClose(); return; }
     if (QU && el === QU.sheet) { quSheetClose(); return; }
     if (BM && BM.note && el === BM.note.box) { bmNoteClose(); return; }
     if (BM && BM.sheet && el === BM.sheet.box) { bmClose(); return; }
@@ -4542,10 +4560,12 @@
     var hold = role() === 'player' && !!((typeof LY !== 'undefined' && LY.el) || (MP && MP.sl) || (typeof CMS !== 'undefined' && CMS) || (typeof QU !== 'undefined' && QU.sheet && MP && MP.on)); // 음악 다음 곡 창도 (폰: ≡ 끌기를 앱이 '작게'로 가져가 touchcancel)
     var full = role() === 'player' && inFull();
     var mpOn = role() === 'player' && !!(MP && MP.on && MP.el && !MP.el.hidden); // 음악 재생 화면(턴테이블)이 떠 있음 — 앱은 이때만 작은 플레이어를 숨김
-    var sig = JSON.stringify([rect, innerWidth, innerHeight, sheet, top, chat, pop, hold, np, gmo, full, mpOn]);
+    // 넓은 가로 화면: 영상 오른쪽 칸(추천 목록·옆 댓글 창)이 시작하는 x → 앱은 거기서 시작한 끌기를 가져가지 않음 (2026-12-17 폴드 조사)
+    var side = rect && !full && wideLand() && rect[0] + rect[2] < innerWidth - 100 ? rect[0] + rect[2] : 0;
+    var sig = JSON.stringify([rect, innerWidth, innerHeight, sheet, top, chat, pop, hold, np, gmo, full, mpOn, side]);
     if (sig === lastGeom) return;
     lastGeom = sig;
-    G.send('geom', { rect: rect, iw: innerWidth, ih: innerHeight, sheet: sheet, top: top, chat: chat, pop: pop, hold: hold, np: np, gm: gmo, full: full, mp: mpOn });
+    G.send('geom', { rect: rect, iw: innerWidth, ih: innerHeight, sheet: sheet, top: top, chat: chat, pop: pop, hold: hold, np: np, gm: gmo, full: full, mp: mpOn, side: side });
   }
   // 누른 뒤 열리는 창(댓글·설명·메뉴)을 앱이 빨리 알게: 창이 열린 직후 아래로 끌면 창 대신 영상이 작아졌음
   W.addEventListener('click', function () { [350, 900].forEach(function (ms) { G.setTimeout.call(W, reportGeom, ms); }); }, true);
@@ -5174,7 +5194,7 @@
     for (var i = hosts.length - 1; i >= 0 && !list; i--) if (hosts[i].getBoundingClientRect().height > 40 && hosts[i].querySelector(QU_MI)) list = hosts[i];
     if (!list) { G.setTimeout.call(W, function () { quWaitMenu(n + 1); }, 80); return; }
     if (list.querySelector('#glide-qnext')) { try { fbMenu(list, QU.menuFor, list.querySelector('#glide-qnext')); } catch (x) { /* ignore */ } return; }
-    var tpl = list.querySelector(QU_MI);
+    var tpl = [].filter.call(list.querySelectorAll(QU_MI), function (x) { return !x.classList.contains('glide-vm'); })[0] || list.querySelector(QU_MI);
     var c = tpl.cloneNode(true);
     c.id = 'glide-qnext';
     // 글자: 복제한 항목의 첫 글자 칸만 바꿈, 아이콘: 유튜브 아이콘 대신 Glide 아이콘
@@ -5409,27 +5429,114 @@
     var nm = (document.querySelector('.page-header-view-model-wiz__page-header-title, yt-page-header-view-model h1, .ytPageHeaderViewModelTitle') || {}).textContent || '';
     return id ? { id: id, name: nm.trim() } : null;
   }
-  function subSheet(realBtn) {
+  // Glide 아래 창 (구독중 창과 같은 모양): rows = [{icon, label, sub, fn}]. 뒤로 가기·열린 창 목록은 SUBS 로 연결돼 있음
+  function glSheet(title, rows) {
     subSheetClose();
+    var els = rows.map(function (r) {
+      var b = G.el('button', { type: 'button', 'class': 'sr' }, [G.el('i', { 'class': r.icon || 'no' }), G.el('span', {}, [G.el('b', { text: r.label }), r.sub ? G.el('small', { text: r.sub }) : null])]);
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); subSheetClose(); r.fn(); });
+      return b;
+    });
+    SUBS.el = G.el('div', { id: 'glide-subsheet', 'data-glide': 'sheet', role: 'dialog', 'aria-label': title }, [G.el('div', { 'class': 'qg' }), G.el('h3', { text: title })].concat(els));
+    SUBS.el.classList.toggle('d', quDark());
+    SUBS.scrim = G.el('div', { id: 'glide-qscrim', 'data-glide': 'sheet' });
+    SUBS.scrim.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); subSheetClose(); });
+    // 유튜브 전체화면(브라우저 전체화면)이면 그 요소 밖은 안 그려짐 → 그 안에 (전체화면 ⋯ 의 수면 타이머·대본)
+    var host = document.fullscreenElement || document.body;
+    host.appendChild(SUBS.scrim);
+    host.appendChild(SUBS.el);
+    lastGeom = ''; reportGeom();
+  }
+  // 창이 열린 채 전체화면이 바뀌면 창이 그려지지 않는 쪽에 남음 → 닫음
+  document.addEventListener('fullscreenchange', function () { if (SUBS.el) subSheetClose(); });
+  function subSheet(realBtn) {
     var ch = subChannel(realBtn);
     var on = !!ch && (S().notifyChannels || []).some(function (x) { return x && x.id === ch.id; });
-    function row(icon, label, sub, fn) {
-      var b = G.el('button', { type: 'button', 'class': 'sr' }, [G.el('i', { 'class': icon }), G.el('span', {}, [G.el('b', { text: label }), sub ? G.el('small', { text: sub }) : null])]);
-      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); subSheetClose(); fn(); });
-      return b;
-    }
     var rows = [];
-    if (ch) rows.push(row(on ? 'bell-on' : 'bell', on ? '새 영상 알림 끄기' : '새 영상 알림 받기', 'Glide가 2시간마다 확인해 알려 줘요', function () {
+    if (ch) rows.push({ icon: on ? 'bell-on' : 'bell', label: on ? '새 영상 알림 끄기' : '새 영상 알림 받기', sub: 'Glide가 2시간마다 확인해 알려 줘요', fn: function () {
       G.send('notifyToggle', { id: ch.id, name: ch.name });
+    } });
+    rows.push({ icon: 'unsub', label: '구독 취소', fn: function () { SUBS.pass = true; realBtn.click(); SUBS.pass = false; } });
+    glSheet('알림', rows);
+  }
+  // 영상 ⋯ 메뉴의 Glide 항목 (2026-12-17 사용자: 빠른 메뉴 맨 위 '이 영상' 칸을 영상 ⋯ 메뉴로 — 쓰는 자리에서 바로)
+  //  반복 재생 · 수면 타이머 · 대본 · 많이 본 구간. 음악 재생 화면·저장 중·저장 버튼이 숨겨 대신 연 메뉴(CMA)에는 안 넣음
+  function vmIcon(k) {
+    var d = {
+      loop: "<path d='M17 2l3 3-3 3'/><path d='M4 11V9a4 4 0 0 1 4-4h12'/><path d='M7 22l-3-3 3-3'/><path d='M20 13v2a4 4 0 0 1-4 4H4'/>",
+      sleep: "<circle cx='12' cy='13' r='8'/><path d='M12 9v4l2.5 2.5M10 2h4'/>",
+      script: "<path d='M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z'/><path d='M14 2.5V8h5.5M8.5 13h7M8.5 17h5'/>",
+      peak: "<path d='M3 17l6-6 4 4 8-8'/><path d='M14.5 7H21v6.5'/>",
+      chk: "<path d='M5 12.5l4.5 4.5L19 7.5'/>"
+    }[k] || '';
+    return 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>" + d + '</svg>');
+  }
+  var VM = { at: 0 };
+  function vmLoopOn() { return LP.on && LP.vid === G.currentVideoId(mainPlayer()); }
+  function vmSleepLabel() {
+    var s = MP.sleep || {};
+    if (s.mode === 'end') return '수면 타이머 · 영상 끝나면';
+    if (s.mode === 'minutes' && s.until > Date.now()) return '수면 타이머 · ' + Math.ceil((s.until - Date.now()) / 60000) + '분 남음';
+    return '수면 타이머';
+  }
+  document.addEventListener('click', function (e) {
+    // 유튜브는 메뉴 칸을 다른 메뉴(목록 ⋮·댓글 ⋯)에 다시 씀 → 다른 버튼을 누르면 남은 Glide 항목을 지움
+    var bb = e.target && e.target.closest && e.target.closest('button');
+    if (bb && !bb.closest('.glide-vm')) [].forEach.call(document.querySelectorAll('.glide-vm'), function (x) { x.remove(); });
+    if (!S().enabled || role() !== 'player' || !onWatch() || G.musicNow() || CAP || CMA.want || !e.target || !e.target.closest) return;
+    var b = e.target.closest('button'), bar = b && b.closest(BAR_SEL), m = bar && moreSlot(bar);
+    if (!m || !m.contains(b)) return;
+    VM.at = Date.now();
+    vmWait();
+  }, true);
+  function vmWait() {
+    if (!VM.at || Date.now() - VM.at > 2500) return;
+    var list = null, hosts = document.querySelectorAll('bottom-sheet-container yt-sheet-view-model, .ytSpecBottomSheetLayoutHost');
+    for (var i = hosts.length - 1; i >= 0 && !list; i--) if (hosts[i].getBoundingClientRect().height > 40 && hosts[i].querySelector(QU_MI)) list = hosts[i];
+    if (!list) { G.setTimeout.call(W, vmWait, 60); return; }
+    VM.at = 0;
+    [].forEach.call(list.querySelectorAll('.glide-vm'), function (x) { x.remove(); }); // 유튜브가 메뉴 칸을 다시 쓸 때 남은 것
+    var tpl = [].filter.call(list.querySelectorAll(QU_MI), function (x) { return !/^glide-/.test(x.id || ''); })[0];
+    if (!tpl) return;
+    [['loop', vmLoopOn() ? '반복 재생 끄기' : '반복 재생', vmLoop], ['sleep', vmSleepLabel(), vmSleep], ['script', '대본', vmScript], ['peak', '많이 본 구간', function () { G.run('peak'); }]].forEach(function (it) {
+      var c = tpl.cloneNode(true), leaf = null;
+      c.removeAttribute('id'); c.classList.add('glide-vm');
+      [].some.call(c.querySelectorAll('*'), function (x) { if (!x.children.length && (x.textContent || '').trim()) { leaf = x; return true; } return false; });
+      if (!leaf) return;
+      leaf.textContent = it[1];
+      var ic = c.querySelector('c3-icon, yt-icon');
+      if (ic) { while (ic.firstChild) ic.removeChild(ic.firstChild); ic.appendChild(G.el('i', { 'class': 'glide-vmi ' + it[0] })); }
+      [].forEach.call(c.querySelectorAll('[aria-label]'), function (x) { x.setAttribute('aria-label', it[1]); });
+      c.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        quCloseMenu();
+        G.setTimeout.call(W, it[2], 160); // 메뉴가 닫힌 뒤 (아래 창이 겹치지 않게)
+      }, true);
+      tpl.parentNode.insertBefore(c, tpl);
+    });
+  }
+  function vmLoop() {
+    var on = !vmLoopOn();
+    lpSet(on);
+    hint(on ? '이 영상을 반복 재생해요' : '반복 재생 끔', 1800);
+  }
+  function vmSleep() {
+    var s = MP.sleep || {}, pk = MP.sleepPick, live = s.mode === 'minutes' && s.until > Date.now();
+    var left = live ? Math.ceil((s.until - Date.now()) / 60000) + '분 남음' : '';
+    glSheet('수면 타이머', [[0, '끄기'], [15, '15분'], [30, '30분'], [45, '45분'], [60, '1시간'], [-1, '이 영상이 끝나면']].map(function (o) {
+      var on = o[0] === 0 ? !live && s.mode !== 'end' : o[0] === -1 ? s.mode === 'end' : live && !!pk && pk.min === o[0] && Math.abs(s.until - pk.until) < 5000;
+      return { icon: on ? 'chk' : 'nochk', label: o[1], sub: on && o[0] > 0 ? left : '', fn: function () {
+        G.send('sleepSet', { min: o[0] });
+        MP.sleep = o[0] === 0 ? { mode: 'off', until: 0 } : o[0] === -1 ? { mode: 'end', until: 0 } : { mode: 'minutes', until: Date.now() + o[0] * 60000 };
+        MP.sleepPick = o[0] > 0 ? { min: o[0], until: MP.sleep.until } : null;
+        hint(o[0] === 0 ? '수면 타이머 끔' : o[0] === -1 ? '이 영상이 끝나면 멈춰요' : o[1] + ' 뒤 멈춰요', 1800);
+      } };
     }));
-    rows.push(row('unsub', '구독 취소', '', function () { SUBS.pass = true; realBtn.click(); SUBS.pass = false; }));
-    SUBS.el = G.el('div', { id: 'glide-subsheet', role: 'dialog', 'aria-label': '구독' }, [G.el('div', { 'class': 'qg' }), G.el('h3', { text: '알림' })].concat(rows));
-    SUBS.el.classList.toggle('d', quDark());
-    SUBS.scrim = G.el('div', { id: 'glide-qscrim' });
-    SUBS.scrim.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); subSheetClose(); });
-    document.body.appendChild(SUBS.scrim);
-    document.body.appendChild(SUBS.el);
-    lastGeom = ''; reportGeom();
+  }
+  function vmScript() {
+    var av = /Android (\d+)/.exec(navigator.userAgent), rows = [['copy', '대본 복사', '시간 표시 포함'], ['summary', '요약용으로 복사', '제목·주소 포함'], ['share', '다른 앱으로 보내기', '']];
+    if (!av || +av[1] >= 10) rows.push(['file', '파일로 저장', '다운로드 폴더']); // 파일 저장은 안드로이드 10부터 (앱 MediaStore)
+    glSheet('대본', rows.map(function (r) { return { label: r[1], sub: r[2], fn: function () { G.run('transcript', { mode: r[0] }); } }; }));
   }
   // 채널 화면 '구독중' 버튼 모양도 앱처럼 '🔔 구독중 ⌄' (글자 앞뒤 아이콘만 ::before/::after, 유튜브 글자는 그대로)
   function subLook() {

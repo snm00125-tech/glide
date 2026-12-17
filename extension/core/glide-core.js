@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  var CORE_VERSION = '1.1.1';
+  var CORE_VERSION = '1.1.2';
   var CORE_API = 4; // filters.json의 minCore와 비교
 
   var W = window;
@@ -2029,6 +2029,7 @@
         onSettings: function (cb) { settingsListeners.push(cb); },
         onFilters: function (cb) { filtersListeners.push(cb); },
         onCommand: function (name, cb) { commandHandlers[name] = cb; },
+        run: runCommand, // 페이지 안에서 앱 명령과 같은 길로 (영상 ⋯ 메뉴의 대본·많이 본 구간)
         addTransformer: function (t) { transformers.push(t); },
         send: send, sendBinary: sendBinary, capturing: capturing, log: log, stat: stat,
         mainPlayer: mainPlayer, playerOf: playerOf, videoOf: videoOf, isMainPlayer: isMainPlayer,
