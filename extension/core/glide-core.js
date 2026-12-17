@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  var CORE_VERSION = '1.1.0';
+  var CORE_VERSION = '1.1.1';
   var CORE_API = 4; // filters.json의 minCore와 비교
 
   var W = window;
@@ -223,7 +223,14 @@
       // 재생 중인 영상(본편 재생 2.5초 넘음·위치 2초 넘음·듣기 모드 영상)의 화질은 바꾸지 않음: 다음 영상부터 새 설정
       // (재생 중 화질 변경 = 처음부터 다시 불러옴, 1.5.5). 예: 화면을 끄고 데이터로 듣다가 집 와이파이에 연결돼 화질 설정이 바뀌는 경우
       var cvid = mp ? currentVideoId(mp) : '';
-      if (mv && ((mv.currentTime || 0) > 2 || inProgress(cvid) || (qualityListen && qualityListen === cvid))) mp = null;
+      if (mv && listenNow() && (mv.currentTime || 0) > 2) { if (!bgTimer) bgTimer = nativeSetTimeout(bgDowngrade, 3000); mp = null; } // 화면 꺼진 채 모바일 데이터로 바뀜 → 144p 한 번에
+      else if (mv && ((mv.currentTime || 0) > 2 || inProgress(cvid) || (qualityListen && qualityListen === cvid))) {
+        // 1.1.1: 더 낮은 화질로 바뀐 경우(예: 집 와이파이 → 모바일 데이터)는 보던 영상도 바로 낮춤 — 예전에는 긴 영상을 끝까지 와이파이 화질로 받았음
+        var lvN = S.quality && S.quality !== 'auto' && !musicNow() && !(qualityListen && qualityListen === cvid) && qualityLevels(mp);
+        var tgN = lvN && pickQuality(lvN, S.quality), curN = ''; try { curN = mp.getPlaybackQuality(); } catch (e) { /* ignore */ }
+        if (tgN && Q_ORDER.indexOf(curN) >= 0 && Q_ORDER.indexOf(tgN) > Q_ORDER.indexOf(curN)) { qualityDone = cvid + S.quality; decidedVid = cvid; qualityVid = cvid; qualitySwitchLive(mp, tgN, '화질 설정이 낮아짐(모바일 데이터 등)'); }
+        mp = null;
+      }
       // 고정했던 화질을 '자동'으로 되돌리면 지금 영상의 고정도 풂 (예: 와이파이 1080p → 데이터 자동)
       if (mp && S.quality === 'auto' && qualityDone) {
         try { if (mp.setPlaybackQualityRange) mp.setPlaybackQualityRange('auto', 'auto'); if (mp.setPlaybackQuality) mp.setPlaybackQuality('auto'); log('info', 'quality', '화질 자동으로 되돌림'); } catch (e) { /* ignore */ }
@@ -231,6 +238,8 @@
       qualityDone = '';
       if (mp) applyQuality(mp);
     }
+    // 화면이 꺼진 채 와이파이 → 모바일 데이터 (와이파이·데이터 화질이 같아 위에서 안 걸린 경우 포함)
+    if (prev.metered !== S.metered && listenNow() && !bgTimer) bgTimer = nativeSetTimeout(bgDowngrade, 3000);
     BG.active = PLATFORM === 'android' && on('background');
     notify(settingsListeners, S);
   }
@@ -1574,7 +1583,8 @@
   var decidedVid = '', playVid = '', playAt = 0;
   function listenNow() {
     var h = document.documentElement;
-    return PLATFORM === 'android' && !!S.listenSaver && !!h && h.hasAttribute('data-glide-bg');
+    // 1.1.1: 모바일 데이터(요금 나가는 망)에서만 — 와이파이에서는 화질을 건드리지 않아 바꾸는 순간의 끊김 위험도 없앰 (사용자: 외부에서 데이터 아끼는 게 기본)
+    return PLATFORM === 'android' && !!S.listenSaver && S.metered !== false && !!h && h.hasAttribute('data-glide-bg');
   }
   // Glide Music(앱 음악 탭)으로 연 곡: 영상 웹뷰의 html[data-glide-music] (glide-android.js mpBoot/mpTick)
   // 주소에 glide_music=1 이거나, 음악 세션(localStorage 'glide:gm', 24시간)의 곡이면 음악. 영상 웹뷰에서만
@@ -1612,6 +1622,103 @@
     if (!ad && vid !== playVid) { playVid = vid; playAt = Date.now(); }
   }
 
+  // 지금 고를 수 있는 화질 (없으면 null)
+  function qualityLevels(p) {
+    var levels = [];
+    try {
+      var data = p.getAvailableQualityData && p.getAvailableQualityData();
+      if (data && data.length) {
+        data.forEach(function (d) { if (d && d.isPlayable !== false && !d.paygatedQualityDetails && levels.indexOf(d.quality) === -1) levels.push(d.quality); });
+      } else if (p.getAvailableQualityLevels) levels = p.getAvailableQualityLevels() || [];
+    } catch (e) { return null; }
+    levels = levels.filter(function (q) { return Q_ORDER.indexOf(q) !== -1; });
+    return levels.length ? levels : null;
+  }
+  // 원하는 화질('720' 등) 또는 그보다 낮은 것 중 가장 높은 것
+  function pickQuality(levels, want) {
+    var from = want === 'highest' ? 0 : Q_ORDER.indexOf(Q_MAP[want]);
+    if (from < 0) return null;
+    for (var i = from; i < Q_ORDER.length; i++) if (levels.indexOf(Q_ORDER[i]) !== -1) return Q_ORDER[i];
+    return levels[levels.length - 1];
+  }
+
+  // ---------------------------------------------------------------------------
+  // 1.1.1 데이터 절약 (2026-12-17 사용자: 20일도 안 돼 모바일 데이터 43GB, 유튜브 앱으로 볼 때는 이만큼 쓴 적 없음)
+  //  예전 듣기 모드는 '앱이 안 보일 때 새로 시작하는 영상'만 낮춰서, 화면을 끄기 전에 틀어 둔 영상(대부분의 '화면 꺼도 소리')은
+  //  끝까지 원래 화질로 받았음 (PC 측정 같은 영상 1분: 1080p 약 20MB · 480p 약 4MB · 144p 약 1~2MB). 와이파이 → 데이터로 바뀌어도 보던 영상은 그대로였음.
+  //  → 앱이 안 보인 지 10초 지나면 재생 중인 영상도 144p, 앱이 다시 보이면 원래 화질. 데이터로 바뀌면 보던 영상도 낮춤.
+  //  재생 중 화질 변경 = 유튜브가 미디어를 다시 불러옴: PC 측정 약 0.4초 멈춘 뒤 제자리, 가끔(위치 5초 안팎) 0초로 돌아감(1.5.5 폴드5에서도)
+  //  → 바꾸는 동안 소리를 끄고, 앞으로 돌아가면 원래 위치로 되돌림. 화질을 올릴 때는 다시 불러오지 않고 다음 조각부터 바뀜(PC 측정)
+  // ---------------------------------------------------------------------------
+  var bgDown = '', bgTimer = 0, bgPending = false, liveMuted = null, liveGen = 0;
+  function qualitySwitchLive(p, target, why) {
+    var v = videoOf(p);
+    if (!v) return;
+    var gen = ++liveGen, at = v.currentTime || 0, t0 = Date.now(), wasPlaying = !v.paused && !v.ended, kicked = false;
+    if (liveMuted === null) { var m0 = false; try { m0 = !!(p.isMuted && p.isMuted()); } catch (e) { /* ignore */ } liveMuted = m0; if (!m0 && p.mute) try { p.mute(); } catch (e) { /* ignore */ } }
+    if (lsGet('glide:saver-prev') === null) lsSet('glide:saver-prev', JSON.stringify({ v: lsGet('yt-player-quality') })); // 유튜브 화질 선호는 그대로 남게
+    try { if (p.setPlaybackQualityRange) p.setPlaybackQualityRange(target, target); if (p.setPlaybackQuality) p.setPlaybackQuality(target); }
+    catch (e) { log('error', 'quality', '화질 변경 실패: ' + e.message); }
+    nativeSetTimeout(function () { restoreSaverPref(true); }, 2000);
+    nativeSetTimeout(function () { restoreSaverPref(false); }, 8000);
+    (function guard() {
+      if (gen !== liveGen) return; // 그사이 다시 바꿈(화면을 껐다 바로 켬 등) → 새 변경이 이어받음
+      var cur = videoOf(p), late = Date.now() - t0;
+      if (cur && cur.readyState >= 1 && cur.currentTime < at - 3 && late < 6000) { try { cur.currentTime = at; } catch (e) { /* ignore */ } } // 0초로 돌아감 → 원래 위치
+      else {
+        var settled = cur && cur.readyState >= 3 && cur.currentTime >= at - 1;
+        var stuck = wasPlaying && cur && cur.paused && !cur.ended;
+        // 다시 불러온 뒤 멈춰 버림 → 한 번만 다시 틂 (화면이 꺼진 채 멈추면 사용자가 알아채기 어려움)
+        if (stuck && late > 1500 && !kicked) { kicked = true; try { p.playVideo(); } catch (e) { /* ignore */ } log('warn', 'quality', '화질을 바꾼 뒤 멈춰 다시 재생'); }
+        // 멈춰 있던 영상이 다시 불러오며 저절로 재생됨 → 다시 멈춤
+        if (!wasPlaying && cur && !cur.paused && !kicked && late < 3000) { kicked = true; try { p.pauseVideo(); } catch (e) { /* ignore */ } }
+        if ((settled && (!stuck || kicked)) || late > 6000) {
+          if (liveMuted === false && p.unMute) try { p.unMute(); } catch (e) { /* ignore */ }
+          liveMuted = null;
+          return;
+        }
+      }
+      nativeSetTimeout(guard, 100);
+    })();
+    log('info', 'quality', why + ' → ' + (Q_LABEL[target] || target) + ' (위치 ' + at.toFixed(1) + '초)');
+  }
+  function bgDowngrade() {
+    bgTimer = 0;
+    var p = mainPlayer();
+    if (!p || !listenNow() || !S.enabled || capturing() || (typeof watchContext === 'function' && !watchContext()) || musicNow()) return;
+    if (isAdShowing(p)) { bgTimer = nativeSetTimeout(bgDowngrade, 3000); return; } // 광고 중: 끝난 뒤 본편을 낮춤 (안 그러면 광고 뒤 본편이 끝까지 원래 화질)
+    var vid = currentVideoId(p), v = videoOf(p);
+    if (!vid || !v || qualityListen === vid) return;
+    if (v.paused || v.ended) { bgPending = true; return; } // 다시 틀 때 낮춤 (멈춘 영상은 더 받지 않음)
+    if (v.duration && isFinite(v.duration) && v.duration - v.currentTime < 20) return; // 곧 끝남: 바꾸지 않음 (다음 영상은 처음부터 144p)
+    var cur = ''; try { cur = p.getPlaybackQuality(); } catch (e) { /* ignore */ }
+    qualityListen = vid; listenLocked = true; qualityVid = vid; decidedVid = vid; qualityDone = vid + '144'; bgDown = vid;
+    if (cur === 'tiny') return;
+    qualitySwitchLive(p, 'tiny', '화면 꺼짐·다른 앱 10초: 소리만 듣는 동안 데이터 절약');
+  }
+  function bgRestore() {
+    if (bgTimer) { clearTimeout(bgTimer); bgTimer = 0; }
+    bgPending = false;
+    var p = mainPlayer(), vid = p ? currentVideoId(p) : '', down = bgDown;
+    if (p && down && vid === down && isAdShowing(p)) { nativeSetTimeout(function () { if (!document.documentElement.hasAttribute('data-glide-bg')) bgRestore(); }, 1000); return; } // 광고 끝난 뒤
+    bgDown = '';
+    if (!p || !down || vid !== down || musicNow() || !S.enabled) return;
+    var want = S.quality, target = 'auto';
+    if (want && want !== 'auto') { var lv = qualityLevels(p); target = lv && pickQuality(lv, want); if (!target) return; }
+    qualityListen = ''; listenLocked = false; qualityVid = vid; decidedVid = vid; qualityDone = vid + want;
+    qualitySwitchLive(p, target, '앱으로 돌아옴: 원래 화질로');
+  }
+  if (PLATFORM === 'android' && W.MutationObserver) {
+    (function watchBg() {
+      var h = document.documentElement;
+      if (!h) { nativeSetTimeout(watchBg, 50); return; }
+      new W.MutationObserver(function () {
+        if (h.hasAttribute('data-glide-bg')) { if (!bgTimer && listenNow()) bgTimer = nativeSetTimeout(bgDowngrade, 10000); }
+        else bgRestore();
+      }).observe(h, { attributes: true, attributeFilter: ['data-glide-bg'] });
+    })();
+  }
+
   function applyQuality(p) {
     if (!S.enabled || capturing()) return; // 저장 중에는 저장 기능이 화질을 정함
     // 홈·구독 피드의 소리 없는 미리보기(같은 플레이어를 옮겨 씀)에는 화질을 걸지 않음: 미리보기에 1080p를 걸어 데이터를 더 쓰고,
@@ -1619,13 +1726,14 @@
     if (typeof watchContext === 'function' && !watchContext()) return;
     var vid = currentVideoId(p);
     if (!vid) return;
+    if (bgPending && listenNow()) { bgPending = false; nativeSetTimeout(bgDowngrade, 0); } // 화면 끄고 멈춰 있던 영상을 다시 틂
     if (qualityListen && qualityListen !== vid) qualityListen = ''; // 다른 영상으로 넘어감
     if (qualityListen === vid) return; // 듣기 모드로 시작한 영상: 화면을 켜도 끝까지 그대로
     var v = videoOf(p);
     var at = v ? (v.currentTime || 0) : 0;
     var music = musicNow();
     var listen = listenNow() || music;
-    if (!music && !listenNow() && lsGet('glide:saver-prev') !== null) restoreSaverPref(false, '음악이 끝나 유튜브 화질 선호를 되돌림');
+    if (!music && !listenNow() && lsGet('glide:saver-prev') !== null) restoreSaverPref(false, '듣기·음악이 끝나 유튜브 화질 선호를 되돌림');
     // 음악: 곡마다 처음 한 번 144p (이어보기 위치가 있어도 — 음악은 처음부터 재생하므로 at 은 보지 않음)
     // (속성이 첫 재생보다 늦게 붙어 이미 다른 화질로 정했어도 한 번은 144p로 바꿈)
     if (music && qualityDone === vid + '144') return;
@@ -1635,7 +1743,7 @@
     if (!music && listen && (qualityVid === vid || at > 2 || inProgress(vid))) { qualityVid = vid; return; } // 이미 시작한 영상(이어보기 위치 포함): 그대로 둠
     // 화질을 이미 정했고 본편이 재생 중인 영상: 설정(와이파이·데이터 화질)이 바뀌어도 그대로, 다음 영상부터 (재생 중 화질 변경 = 처음부터 다시 불러옴, 1.5.5)
     if (!music && inProgress(vid)) { decidedVid = vid; return; }
-    var want = music ? '144' : listen ? '240' : S.quality;
+    var want = listen ? '144' : S.quality; // 듣기(화면 꺼짐·음악): 144p — 1.1.1 전에는 영상 240p
     if (!want || want === 'auto') {
       // 직전 듣기 모드 영상의 240p 고정이 플레이어에 남아 있으면, 새 영상을 시작할 때(재생 전) 풀어 줌
       if (!listen && listenLocked && at < 1 && !inProgress(vid)) {
@@ -1645,20 +1753,10 @@
       qualityVid = vid; decidedVid = vid; return;
     }
     if (qualityDone === vid + want) return;
-    var levels = [];
-    try {
-      var data = p.getAvailableQualityData && p.getAvailableQualityData();
-      if (data && data.length) {
-        data.forEach(function (d) { if (d && d.isPlayable !== false && !d.paygatedQualityDetails && levels.indexOf(d.quality) === -1) levels.push(d.quality); });
-      } else if (p.getAvailableQualityLevels) levels = p.getAvailableQualityLevels() || [];
-    } catch (e) { return; }
-    levels = levels.filter(function (q) { return Q_ORDER.indexOf(q) !== -1; });
-    if (!levels.length) return; // 아직 준비 안 됨 → 다음 이벤트에서 다시
-    var from = want === 'highest' ? 0 : Q_ORDER.indexOf(Q_MAP[want]);
-    if (from < 0) return;
-    var target = null;
-    for (var i = from; i < Q_ORDER.length && !target; i++) if (levels.indexOf(Q_ORDER[i]) !== -1) target = Q_ORDER[i];
-    if (!target) target = levels[levels.length - 1];
+    var levels = qualityLevels(p);
+    if (!levels) return; // 아직 준비 안 됨 → 다음 이벤트에서 다시
+    var target = pickQuality(levels, want);
+    if (!target) return;
     // 원래 화질 선호는 처음 한 번만 보관 (2초 안에 듣기 영상이 두 번 바뀌어도 240p를 '원래 값'으로 덮지 않게)
     if (listen && lsGet('glide:saver-prev') === null) lsSet('glide:saver-prev', JSON.stringify({ v: lsGet('yt-player-quality') }));
     var curQ = null; try { curQ = p.getPlaybackQuality && p.getPlaybackQuality(); } catch (e) { /* ignore */ }
@@ -1679,6 +1777,7 @@
       listenLocked = true;
       // 유튜브가 나중에 선호를 다시 쓸 수 있어 두 번 되돌리고, 두 번째에 보관본을 지움
       if (!music) {
+        bgDown = vid; // 앱으로 돌아오면 원래 화질로
         nativeSetTimeout(function () { restoreSaverPref(true); }, 2000);
         nativeSetTimeout(function () { restoreSaverPref(false); }, 8000);
       }

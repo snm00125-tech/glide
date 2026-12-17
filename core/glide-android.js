@@ -146,10 +146,16 @@
       'html.glide-rec-dark #glide-sg .sgc{background:rgba(255,255,255,.1);color:#f1f1f1}html.glide-rec-dark #glide-sg .sgc.on{background:#f1f1f1;color:#0f0f0f}' +
       '[data-glide-sgx]{display:none!important}' +
       // 검색 결과 필터 칩 (구독 묶음 칩과 같은 모양)
-      '#glide-sfc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 12px 10px;-webkit-overflow-scrolling:touch}#glide-sfc::-webkit-scrollbar{display:none}' +
+      '#glide-sfc{display:flex;align-items:center;padding:4px 0 10px}' +
+      '#glide-sfc .sfx{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:0 12px;-webkit-overflow-scrolling:touch}#glide-sfc .sfx::-webkit-scrollbar{display:none}' +
       '#glide-sfc .sgc{all:unset;box-sizing:border-box;flex:none;height:32px;padding:0 12px;border-radius:8px;display:flex;align-items:center;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;' +
       'font:500 14px/1 Roboto,"Noto Sans KR",sans-serif;background:rgba(0,0,0,.05);color:#0f0f0f}#glide-sfc .sgc.on{background:#0f0f0f;color:#fff}' +
       'html.glide-rec-dark #glide-sfc .sgc{background:rgba(255,255,255,.1);color:#f1f1f1}html.glide-rec-dark #glide-sfc .sgc.on{background:#f1f1f1;color:#0f0f0f}' +
+      // 오른쪽 끝 정렬 ▾ (배경 없는 글자 단추, 칩이 밑으로 사라짐) · 구독자순 Glide 목록
+      '#glide-sfc .sgc.sort{position:relative;gap:6px;margin-right:6px;padding:0 10px 0 6px;background:#fff;color:#0f0f0f}#glide-sfc .sort i{border:4.5px solid transparent;border-top:5px solid currentColor;border-bottom:0}' +
+      '#glide-sfc .sort::before{content:"";position:absolute;right:100%;top:0;bottom:0;width:36px;background:linear-gradient(to right,rgba(255,255,255,0),#fff 80%);pointer-events:none}' +
+      'html.glide-rec-dark #glide-sfc .sgc.sort{background:#0f0f0f;color:#f1f1f1}html.glide-rec-dark #glide-sfc .sort::before{background:linear-gradient(to right,rgba(15,15,15,0),#0f0f0f 80%)}' +
+      '[data-glide-sfh]{display:none!important}#glide-sfs{padding-bottom:8px}#glide-sfs .gr-card{margin:8px 12px}#glide-sfs .ft{margin:0;padding:4px 16px 20px;font:400 12px/1.5 Roboto,"Noto Sans KR",sans-serif;color:#606060}html.glide-rec-dark #glide-sfs .ft{color:#aaa}' +
       // 밝은/어두운 모드가 섞일 때 (2026-12-04 사용자 캡처: 검색창 칸이 밝은 회색이라 글자 안 보임, 필터 상자가 흰 칸만). 유튜브는 모드별 스타일 파일에 이 세 곳 색을 직접 박아 둠
       // (밝은 파일 #f1f1f1 · 어두운 파일 #212121) → 폰 모드가 바뀌어 글자색(변수)만 바뀌면 흰 바탕에 흰 글자. 실제 글자색(glide-rec-dark)에 맞춰 다시 칠함
       'html.glide-rec-dark ytm-select:not(.language-picker-dropdown *){background:#212121!important}html:not(.glide-rec-dark) ytm-select:not(.language-picker-dropdown *){background:#f1f1f1!important}' +
@@ -4279,35 +4285,145 @@
   })();
 
   // ---- 검색 결과 필터 칩 (2026-12-12, 유튜브 앱처럼 결과 맨 위 한 줄. 웹은 위 '검색 필터' 아이콘 창뿐이었음) ----
-  // 유튜브 검색 주소의 sp(필터) 값을 바꿔 앱 안 이동. 쇼츠는 Glide가 숨기고, 시청함/안 함은 웹 필터에 없어 뺌
-  var SF_CHIPS = [['', '전체'], ['EgIQAQ==', '동영상'], ['CAISAhAB', '최근 업로드'], ['EgJAAQ==', '라이브'], ['EgIQAw==', '재생목록']];
+  // 1.1.1 (2026-12-17 사용자: 최신순·조회수순·구독자순): 종류 칩(전체·동영상·라이브·재생목록) + 오른쪽 끝 정렬 ▾ 한 줄 (단추 줄 두 개 싫음)
+  // 유튜브 검색 주소의 sp(필터) 값을 바꿔 앱 안 이동. sp = 정렬(1번 칸: 2 업로드 날짜 · 3 조회수) + 거르기 묶음(2번 칸 안: 유형 2번 칸 1 동영상 · 3 재생목록, 라이브 8번 칸)
+  // 구독자순은 유튜브에 없음 → 결과 앞쪽 영상의 채널 구독자 수를 받아 Glide가 줄 세운 목록을 유튜브 목록 대신 보여 줌. 쇼츠는 Glide가 숨기고, 시청함/안 함은 웹 필터에 없어 뺌
+  var SF_TYPES = [['', '전체'], ['video', '동영상'], ['live', '라이브'], ['playlist', '재생목록']];
+  var SF_SORTS = [[0, '관련순'], [2, '최신순'], [3, '조회수순'], ['subs', '구독자순']];
+  var SF = { subs: '' }; // 구독자순으로 보는 검색 '검색어|종류'
   function sfSp() { var v = new URLSearchParams(location.search).get('sp') || ''; try { for (var i = 0; i < 3 && /%/.test(v); i++) v = decodeURIComponent(v); } catch (e) { /* ignore */ } return v; }
-  function sfMark(bar, cur) { [].forEach.call(bar.children, function (b) { var on = b.getAttribute('data-sp') === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
+  function sfQ() { return new URLSearchParams(location.search).get('search_query') || ''; }
+  // sp ↔ { sort, type, rest(모르는 거르기 칸: 유튜브 '검색 필터' 창에서 고른 기간·길이 등은 그대로 둠) }
+  function sfParse(sp) {
+    var o = { sort: 0, type: '', rest: [] };
+    try {
+      var b = atob(sp || ''), i = 0;
+      if (b.charCodeAt(0) === 8) { o.sort = b.charCodeAt(1); i = 2; }
+      if (b.charCodeAt(i) === 0x12) {
+        var f = b.substr(i + 2, b.charCodeAt(i + 1));
+        for (var j = 0; j + 1 < f.length; j += 2) {
+          var t = f.charCodeAt(j), v = f.charCodeAt(j + 1);
+          if (t === 0x10 && v === 1) o.type = 'video'; else if (t === 0x10 && v === 3) o.type = 'playlist'; else if (t === 0x40 && v === 1) o.type = 'live'; else o.rest.push(t, v);
+        }
+      }
+    } catch (e) { /* 모르는 값: 처음부터 */ }
+    return o;
+  }
+  function sfBuild(o) {
+    var f = o.rest.slice();
+    if (o.type === 'video') f.push(0x10, 1); else if (o.type === 'playlist') f.push(0x10, 3); else if (o.type === 'live') f.push(0x40, 1);
+    var b = (o.sort ? [8, o.sort] : []).concat(f.length ? [0x12, f.length].concat(f) : []);
+    return b.length ? btoa(String.fromCharCode.apply(null, b)) : '';
+  }
+  function sfCur() { var o = sfParse(sfSp()); if (SF.subs && SF.subs === sfQ() + '|' + o.type) o.sort = 'subs'; return o; }
+  function sfMark(bar, o) {
+    o = o || sfCur();
+    [].forEach.call(bar.querySelectorAll('[data-t]'), function (b) { var on = b.getAttribute('data-t') === o.type; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    var lab = (SF_SORTS.filter(function (x) { return x[0] === o.sort; })[0] || SF_SORTS[0])[1], sb = bar.querySelector('.sort');
+    if (sb.firstChild.textContent !== lab) { sb.firstChild.textContent = lab; sb.setAttribute('aria-label', '정렬: ' + lab); }
+  }
   function sfEnsure() {
     var bar = document.getElementById('glide-sfc');
-    if (role() !== 'browse' || !S().enabled || location.pathname !== '/results') { if (bar && bar.parentNode) bar.parentNode.removeChild(bar); return; }
+    if (role() !== 'browse' || !S().enabled || location.pathname !== '/results') { ['glide-sfc', 'glide-sfs'].forEach(function (id) { var x = document.getElementById(id); if (x && x.parentNode) x.parentNode.removeChild(x); }); return; }
     var sl = document.querySelector('ytm-search ytm-section-list-renderer');
     if (!sl) return;
     if (!bar) {
-      bar = G.el('div', { id: 'glide-sfc', role: 'toolbar', 'aria-label': '검색 필터' }, SF_CHIPS.map(function (c) {
-        var b = G.el('button', { type: 'button', 'class': 'sgc', 'data-sp': c[0], text: c[1] });
-        b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); sfGo(c[0]); }, true);
+      recCss(); // 정렬 창·구독자순 카드 모양 (추천 탭과 같음)
+      var sortB = G.el('button', { type: 'button', 'class': 'sgc sort', 'aria-haspopup': 'menu' }, [G.el('span'), G.el('i')]);
+      sortB.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); sfSortMenu(); }, true);
+      bar = G.el('div', { id: 'glide-sfc', role: 'toolbar', 'aria-label': '검색 필터' }, [G.el('div', { 'class': 'sfx' }, SF_TYPES.map(function (c) {
+        var b = G.el('button', { type: 'button', 'class': 'sgc', 'data-t': c[0], text: c[1] });
+        b.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var o = sfCur(); if (o.type !== c[0]) sfGo(o.sort === 'subs' && c[0] === 'playlist' ? 0 : o.sort, c[0]);
+        }, true);
         return b;
-      }));
+      })), sortB]);
     }
     var list = null;
     for (var i = 0; i < sl.children.length; i++) if (sl.children[i].tagName === 'LAZY-LIST') { list = sl.children[i]; break; }
-    if (bar.parentNode !== sl || (list && bar.nextElementSibling !== list)) sl.insertBefore(bar, list || sl.firstChild);
-    var q = new URLSearchParams(location.search).get('search_query') || '';
-    if (bar.getAttribute('data-q') !== q) { bar.setAttribute('data-q', q); bar.scrollLeft = 0; }
-    sfMark(bar, sfSp());
+    if (bar.parentNode !== sl || (list && bar.nextElementSibling !== list && bar.nextElementSibling !== document.getElementById('glide-sfs'))) sl.insertBefore(bar, list || sl.firstChild);
+    var q = sfQ();
+    if (bar.getAttribute('data-q') !== q) { bar.setAttribute('data-q', q); bar.firstChild.scrollLeft = 0; }
+    sfMark(bar);
+    sfSubs(bar, list);
   }
-  function sfGo(sp) {
-    if (sp === sfSp()) return;
-    var bar = document.getElementById('glide-sfc'); if (bar) sfMark(bar, sp); // 누른 순간 표시
-    var q = new URLSearchParams(location.search).get('search_query') || '';
-    log('info', '검색 필터: ' + (SF_CHIPS.filter(function (c) { return c[0] === sp; })[0] || ['', sp])[1]);
+  function sfGo(sort, type) {
+    var o = sfParse(sfSp()), q = sfQ(), cur = sfSp();
+    SF.subs = sort === 'subs' ? q + '|' + type : '';
+    var bar = document.getElementById('glide-sfc'); if (bar) sfMark(bar, { type: type, sort: sort }); // 누른 순간 표시
+    log('info', '검색 필터: ' + SF_TYPES.filter(function (c) { return c[0] === type; })[0][1] + ' · ' + SF_SORTS.filter(function (c) { return c[0] === sort; })[0][1]);
+    if (sort === 'subs' && type === o.type) { sfEnsure(); return; } // 구독자순은 주소 그대로 (Glide 목록)
+    o.type = type; o.sort = sort === 'subs' ? 0 : sort;
+    var sp = sfBuild(o);
+    if (sp === cur) { sfEnsure(); return; }
     navigateTo('/results?search_query=' + encodeURIComponent(q) + (sp ? '&sp=' + encodeURIComponent(sp) : ''));
+  }
+  function sfSortMenu() {
+    var o = sfCur();
+    recSheet([G.el('div', { 'class': 'mt', text: '정렬' })].concat(SF_SORTS.filter(function (x) { return x[0] !== 'subs' || o.type !== 'playlist'; }).map(function (x) {
+      return recBtn('', x[1], function () { recMenuClose(); if (o.sort !== x[0]) sfGo(x[0], o.type); }, { role: 'menuitemradio', 'aria-checked': String(o.sort === x[0]) });
+    })));
+  }
+  // 구독자순: 유튜브 목록을 숨기고 Glide 목록 (검색어·종류가 바뀌면 다시 셈)
+  function sfSubs(bar, list) {
+    var o = sfCur(), key = o.sort === 'subs' ? sfQ() + '|' + o.type : '', box = document.getElementById('glide-sfs');
+    if (list) { if (key) list.setAttribute('data-glide-sfh', ''); else list.removeAttribute('data-glide-sfh'); }
+    if (!key) { if (box) box.remove(); return; }
+    if (!box || box.getAttribute('data-k') !== key) { if (box) box.remove(); box = G.el('div', { id: 'glide-sfs', 'data-k': key }); sfSubsLoad(box, sfQ(), o); }
+    if (box.previousElementSibling !== bar) bar.parentNode.insertBefore(box, bar.nextSibling);
+  }
+  function sfSubsLoad(box, q, o) {
+    var note = recNote('구독자 수를 세는 중…', '검색 결과 앞쪽 영상의 채널을 하나씩 확인해요');
+    box.appendChild(note);
+    var params = sfBuild({ sort: 0, type: o.type === 'live' ? 'live' : 'video', rest: o.rest }), items = [], seen = {};
+    var add = function (j) { var w = recWalk(j); w.items.forEach(function (x) { if (!seen[x.id]) { seen[x.id] = 1; items.push(x); } }); return w.cont; };
+    yti('search', { query: q, params: params }).then(function (j) {
+      var c = add(j);
+      return c ? yti('search', { continuation: c }).then(add, function () { /* 첫 묶음만 */ }) : null;
+    }).then(function () {
+      return sfSubsCount(items.map(function (x) { return x.chId; }), function (n, m) { note.firstChild.textContent = '구독자 수를 세는 중… ' + n + '/' + m; });
+    }).then(function (subs) {
+      items.forEach(function (x, i) { var s = subs[x.chId]; x.rank = i; x.subN = s ? s[0] : -1; x.subT = s && s[0] >= 0 ? s[1] : ''; });
+      items.sort(function (a, b) { return (b.subN - a.subN) || (a.rank - b.rank); });
+      recClear(box);
+      if (!items.length) { box.appendChild(recNote('영상이 없어요', '다른 검색어나 종류로 찾아보세요')); return; }
+      items.forEach(function (x) { box.appendChild(sfCard(x)); });
+      box.appendChild(G.el('p', { 'class': 'ft', text: '검색 결과 앞쪽 영상 ' + items.length + '개를 채널 구독자 수로 줄 세웠어요' }));
+      log('info', '검색 구독자순: 영상 ' + items.length + '개');
+    }).catch(function (e) {
+      recClear(box);
+      box.appendChild(recNote('불러오지 못했어요', '인터넷 연결을 확인해 주세요', '다시 시도', function () { box.remove(); sfEnsure(); }));
+      log('warn', '검색 구독자순 실패: ' + (e && e.message));
+    });
+  }
+  // 채널 구독자 수: 채널 첫 화면 머리의 '구독자 12만명'. 7일 보관(최대 500개), 한 번에 6개씩 받음. 못 받거나 비공개면 -1 (맨 뒤로)
+  function sfSubsCount(ids, prog) {
+    var cache = {}; try { cache = JSON.parse(localStorage.getItem('glide:chSubs') || '{}') || {}; } catch (e) { cache = {}; }
+    var now = Date.now(), need = ids.filter(function (id, i) { return id && ids.indexOf(id) === i && !(cache[id] && now - cache[id][2] < 7 * 864e5); }), all = need.length, done = 0;
+    prog(0, all);
+    var next = function () {
+      var id = need.shift(); if (!id) return Promise.resolve();
+      return yti('browse', { browseId: id }).then(function (j) { var s = sfSubsText(j); cache[id] = [s[0], s[1], now]; }, function () { /* 못 받은 채널은 뒤로 */ })
+        .then(function () { prog(++done, all); return next(); });
+    };
+    return Promise.all([1, 2, 3, 4, 5, 6].map(function () { return next(); })).then(function () {
+      var keys = Object.keys(cache);
+      if (keys.length > 500) keys.sort(function (a, b) { return cache[a][2] - cache[b][2]; }).slice(0, keys.length - 500).forEach(function (k) { delete cache[k]; });
+      try { localStorage.setItem('glide:chSubs', JSON.stringify(cache)); } catch (e) { /* ignore */ }
+      return cache;
+    });
+  }
+  function sfSubsText(j) {
+    var s = JSON.stringify((j && j.header) || {}), m = /구독자\s*([\d.,]+)\s*(천|만|억)?\s*명/.exec(s) || /([\d.,]+)\s*([KMB])?\s*subscribers/i.exec(s);
+    if (!m) return [-1, ''];
+    return [Math.round(parseFloat(m[1].replace(/,/g, '')) * ({ '천': 1e3, '만': 1e4, '억': 1e8, K: 1e3, M: 1e6, B: 1e9 }[(m[2] || '').toUpperCase()] || 1)), m[1] + (m[2] || '')];
+  }
+  function sfCard(it) {
+    return G.el('a', { 'class': 'gr-big', href: '/watch?v=' + it.id }, [recThumb(it), G.el('div', { 'class': 'gr-info' }, [
+      it.avatar ? G.el('img', { 'class': 'gr-av', src: it.avatar, alt: '', loading: 'lazy' }) : G.el('div', { 'class': 'gr-av' }),
+      G.el('div', { 'class': 'gr-text' }, [G.el('div', { 'class': 'gr-t', text: it.title }), recMeta([it.ch, it.subT ? '구독자 ' + it.subT : '', it.views, it.age])])
+    ])]);
   }
   (function sfLoop() {
     try { if (location.pathname === '/results') recTheme(); sfEnsure(); } catch (e) { /* ignore */ }
@@ -5598,7 +5714,7 @@
   }
   // 둘 중 원본일 가능성이 큰 쪽: 조회수 많은 쪽, 같으면 먼저 올린 쪽
   function recBetter(a, b) { var va = a.v < 0 ? 0 : a.v, vb = b.v < 0 ? 0 : b.v; return va !== vb ? va > vb : (a.a >= 0 ? a.a : 0) >= (b.a >= 0 ? b.a : 0); }
-  function recItems(json) {
+  function recWalk(json) {
     var out = [], cont = null;
     (function walk(o, d) {
       if (!o || typeof o !== 'object' || d > 20) return;
@@ -5610,6 +5726,10 @@
         walk(v, d + 1);
       }
     })(json, 0);
+    return { items: out, cont: cont };
+  }
+  function recItems(json) {
+    var w = recWalk(json), out = w.items, cont = w.cont;
     // 조회수가 날짜에 비해 너무 적은 영상 · 복제 채널 영상은 뺌 (recJunk). 뺀 것은 '거른 영상 보기'에서 확인할 수 있게 모아 둠
     var q = recSt().recQuality || 'normal', good = [];
     out.forEach(function (x, i) {
@@ -5810,6 +5930,7 @@
   //   REC.srcs: 출처별 첫 쪽(가로 줄에 씀) / REC.all: 받은 영상 전부(분류 보기) / REC.items: '맞춤 추천'·'더 많은 추천' 섞은 순서
   REC.view = 'all'; REC.sub = ''; REC.all = [];
   var REC_VIEWS = [['all', '전체'], ['topic', '내 주제'], ['like', '비슷한 영상'], ['trend', '트렌드'], ['new', '새 주제']];
+  var REC_SORTS = [['rec', '추천순'], ['new', '최신순'], ['view', '조회수순']];
   function recAddAll(srcs) {
     var have = {};
     REC.all.forEach(function (it) { have[it.id] = 1; });
@@ -5936,9 +6057,13 @@
       '.gr-chip{all:unset;flex:none;padding:8px 12px;border-radius:8px;background:' + C + ';color:' + T1 + ';font:500 14px/1.2 ' + F + ';white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
       '.gr-chip[aria-pressed=true]{background:' + T1 + ';color:' + BG + '}' +
       '.gr-chip.icon{display:flex;align-items:center;justify-content:center;width:40px;padding:0;align-self:stretch}.gr-chip.icon i{width:20px;height:20px;background-color:currentColor;-webkit-mask:url("' + TUNE_I + '") center/20px 20px no-repeat}' +
-      '.gr-sub{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}.gr-sub::-webkit-scrollbar{display:none}' +
-      '.gr-sub .gr-chip{padding:6px 10px;border-radius:16px;font-size:13px;background:transparent;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4)}' +
-      '.gr-sub .gr-chip[aria-pressed=true]{background:' + T1 + ';color:' + BG + ';box-shadow:none}' +
+      // 1.1.0: 분류 칩 + 오른쪽 끝 정렬 단추 한 줄 (정렬·세부 칩 줄을 없앰 — 사용자: 단추 밑에 또 단추 줄 싫음) · 분류 안 세부(주제 이름)는 고른 칩 ▾ → 창
+      '.gr-bar{display:flex;align-items:center}.gr-bar .gr-chips{position:relative;flex:1;min-width:0}' +
+      '.gr-chip.gr-sortb{position:relative;display:flex;align-items:center;gap:6px;margin-right:6px;padding:8px 10px 8px 6px;background:' + BG + '}' +
+      '.gr-sortb::before{content:"";position:absolute;right:100%;top:0;bottom:0;width:36px;background:linear-gradient(to right,transparent,' + BG + ' 80%);pointer-events:none}' +
+      '.gr-sortb i,.gr-dd i{flex:none;border:4.5px solid transparent;border-top:5px solid currentColor;border-bottom:0}' +
+      '.gr-chip.gr-dd{display:flex;align-items:center;gap:6px}.gr-dd span{max-width:140px;overflow:hidden;text-overflow:ellipsis}' +
+      '#glide-rec-menu button[aria-checked]{display:flex;align-items:center;justify-content:space-between}#glide-rec-menu button[aria-checked=true]{font-weight:700}#glide-rec-menu button[aria-checked=true]::after{content:"✓";color:var(--gr-blue);font-weight:700}' +
       // 영역 머리
       '.gr-sec{padding:6px 0 10px}' +
       '.gr-sh{display:flex;align-items:flex-end;gap:12px;padding:14px 12px 10px}' +
@@ -6029,7 +6154,7 @@
       '.gr-more{all:unset;flex:none;width:32px;height:40px;margin:-8px -8px 0 -4px;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;box-sizing:border-box;color:' + T1 + ';cursor:pointer;-webkit-tap-highlight-color:transparent}' +
       '.gr-more::before{content:"";width:4px;height:18px;background:radial-gradient(circle,currentColor 1.6px,transparent 1.9px) 0 0/4px 6px repeat-y}' +
       '.gr-small .gr-row{display:flex;align-items:flex-start;gap:4px}.gr-small .gr-row>div{flex:1;min-width:0}.gr-small .gr-more{margin-top:0}' +
-      '#glide-rec-menu{position:fixed;left:8px;right:8px;bottom:8px;z-index:6;padding:8px 0;border-radius:16px;background:' + RAISED + ';color:' + T1 + ';box-shadow:0 6px 24px var(--gr-shadow);font:400 15px/1.4 ' + F + ';animation:grup .2s cubic-bezier(.2,0,0,1)}' +
+      '#glide-rec-menu{position:fixed;left:8px;right:8px;bottom:8px;z-index:6;max-height:70vh;overflow-y:auto;padding:8px 0;border-radius:16px;background:' + RAISED + ';color:' + T1 + ';box-shadow:0 6px 24px var(--gr-shadow);font:400 15px/1.4 ' + F + ';animation:grup .2s cubic-bezier(.2,0,0,1)}' +
       '#glide-rec-menu .mt{padding:8px 20px 10px;color:' + T2 + ';font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '#glide-rec-menu button{all:unset;display:block;box-sizing:border-box;width:100%;min-height:48px;padding:13px 20px;cursor:pointer}#glide-rec-menu button:active{background:var(--gr-chip)}' +
       '#glide-rec-editor .opt.off[aria-pressed=true]{background:var(--gr-red);color:#fff}#glide-rec-editor .opt.off[aria-pressed=true]::before{content:"⊘"}' +
@@ -6146,20 +6271,36 @@
     return b;
   }
   function recMenuClose() { var had = false; ['glide-rec-menu', 'glide-rec-mscrim'].forEach(function (id) { var x = document.getElementById(id); if (x) { x.remove(); had = true; } }); if (had) { lastGeom = ''; reportGeom(); } }
-  function recMenu(it) {
+  // 아래에서 올라오는 작은 메뉴 창 (카드 ⋮ · 정렬). 뒤로 가기·바깥 누르기로 닫힘
+  function recSheet(kids) {
     recMenuClose();
     if (FB.toast && FB.toast.isConnected) FB.toast.remove(); // 앞서 뜬 알림이 메뉴를 가리지 않게
-    var chKey = it.handle || it.chId || it.ch;
     var scrim = G.el('div', { id: 'glide-rec-mscrim', style: 'position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.4)' });
     scrim.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); recMenuClose(); });
-    var m = G.el('div', { id: 'glide-rec-menu', role: 'menu' }, [
+    document.body.appendChild(scrim); document.body.appendChild(G.el('div', { id: 'glide-rec-menu', role: 'menu' }, kids));
+    lastGeom = ''; reportGeom();
+  }
+  function recMenu(it) {
+    var chKey = it.handle || it.chId || it.ch;
+    recSheet([
       G.el('div', { 'class': 'mt', text: it.title }),
       recBtn('', '관심 없음', function () { recMenuClose(); recDrop('video', it); }, { role: 'menuitem' }),
       chKey ? recBtn('', '‘' + (it.ch || chKey) + '’ 채널 안 보기', function () { recMenuClose(); recDrop('channel', it); }, { role: 'menuitem' }) : null,
       recBtn('', '취소', recMenuClose, { role: 'menuitem' })
     ]);
-    document.body.appendChild(scrim); document.body.appendChild(m);
-    lastGeom = ''; reportGeom();
+  }
+  // 분류 안 세부(내 주제의 주제 이름 등): 고른 칩을 다시 누르면 창에서 고름
+  function recSubMenu(v, labels) {
+    recSheet([G.el('div', { 'class': 'mt', text: v[1] })].concat([''].concat(labels).map(function (l) {
+      return recBtn('', l || '모두', function () { recMenuClose(); if ((REC.sub || '') !== l) recGo(v[0], l); }, { role: 'menuitemradio', 'aria-checked': String((REC.sub || '') === l) });
+    })));
+  }
+  // 정렬: 추천순(기본, 아래 구성 그대로) · 최신순 · 조회수순 (2026-11-23 사용자) — 고르면 지금 보기의 영상을 한 목록으로 정렬
+  function recSortMenu() {
+    var cur = REC.sort || 'rec';
+    recSheet([G.el('div', { 'class': 'mt', text: '정렬' })].concat(REC_SORTS.map(function (o) {
+      return recBtn('', o[1], function () { recMenuClose(); if (cur === o[0]) return; REC.sort = o[0]; recRender(); if (REC.el) REC.el.scrollTop = 0; }, { role: 'menuitemradio', 'aria-checked': String(cur === o[0]) });
+    })));
   }
   // 화면·목록에서 빼고 앱 목록에 저장. 실행 취소하면 목록에서 지우고 그 자리로 되돌림 (다시 그림)
   function recDrop(kind, it) {
@@ -6210,28 +6351,32 @@
   function recRender() {
     if (!REC.el) return;
     var st = recSt(), topics = st.recTopics || [];
-    // 위: 분류 칩 (⚙ · 전체 · 내 주제 · 비슷한 영상 · 트렌드 · 새 주제) + 분류 안 세부 칩
+    var chipX = (REC.top.querySelector('.gr-chips') || {}).scrollLeft || 0; // 다시 그려도 칩 줄이 맨 앞으로 튀지 않게
+    // 위 한 줄: 분류 칩 (⚙ · 전체 · 내 주제 · 비슷한 영상 · 트렌드 · 새 주제, 고른 칩에 세부가 있으면 ▾) + 오른쪽 끝 정렬
     recClear(REC.top);
     var setBtn = recBtn('gr-chip icon', '', function () { recEditor(false); }, { 'aria-label': '추천 설정' });
     setBtn.appendChild(G.el('i'));
     var chips = G.el('div', { 'class': 'gr-chips' }, [setBtn]);
-    REC_VIEWS.forEach(function (v) { chips.appendChild(recBtn('gr-chip', v[1], function () { recGo(v[0]); }, { 'aria-pressed': String(REC.view === v[0]) })); });
-    REC.top.appendChild(chips);
-    if (REC.view !== 'all') {
-      var labels = [];
-      REC.all.forEach(function (it) { if (it.tag.kind === REC.view && it.tag.kind !== 'like' && labels.indexOf(it.tag.label) < 0) labels.push(it.tag.label); });
-      if (labels.length > 1) {
-        var sub = G.el('div', { 'class': 'gr-sub' }, [recBtn('gr-chip', '모두', function () { recGo(REC.view); }, { 'aria-pressed': String(!REC.sub) })]);
-        labels.forEach(function (l) { sub.appendChild(recBtn('gr-chip', l, function () { recGo(REC.view, l); }, { 'aria-pressed': String(REC.sub === l) })); });
-        REC.top.appendChild(sub);
-      }
-    }
-    // 정렬: 추천순(기본, 아래 구성 그대로) · 최신순 · 조회수순 (2026-11-23 사용자) — 고르면 지금 보기의 영상을 한 목록으로 정렬
-    var sorts = G.el('div', { 'class': 'gr-sub gr-sort' });
-    [['rec', '추천순'], ['new', '최신순'], ['view', '조회수순']].forEach(function (o) {
-      sorts.appendChild(recBtn('gr-chip', o[1], function () { if ((REC.sort || 'rec') === o[0]) return; REC.sort = o[0]; recRender(); if (REC.el) REC.el.scrollTop = 0; }, { 'aria-pressed': String((REC.sort || 'rec') === o[0]) }));
+    REC_VIEWS.forEach(function (v) {
+      var on = REC.view === v[0], labels = [];
+      if (on && v[0] !== 'all') REC.all.forEach(function (it) { if (it.tag.kind === v[0] && it.tag.kind !== 'like' && labels.indexOf(it.tag.label) < 0) labels.push(it.tag.label); });
+      if (labels.length < 2) { chips.appendChild(recBtn('gr-chip', v[1], function () { recGo(v[0]); }, { 'aria-pressed': String(on) })); return; }
+      var b = recBtn('gr-chip gr-dd', '', function () { recSubMenu(v, labels); }, { 'aria-pressed': 'true', 'aria-haspopup': 'menu', 'aria-label': v[1] + (REC.sub ? ': ' + REC.sub : '') });
+      b.appendChild(G.el('span', { text: REC.sub || v[1] })); b.appendChild(G.el('i'));
+      chips.appendChild(b);
     });
-    if (REC.view !== 'hidden') REC.top.appendChild(sorts);
+    var bar = G.el('div', { 'class': 'gr-bar' }, [chips]);
+    if (REC.view !== 'hidden') {
+      var sortL = REC_SORTS.filter(function (o) { return o[0] === (REC.sort || 'rec'); })[0][1];
+      var sortB = recBtn('gr-chip gr-sortb', sortL, recSortMenu, { 'aria-label': '정렬: ' + sortL, 'aria-haspopup': 'menu' });
+      sortB.appendChild(G.el('i'));
+      bar.appendChild(sortB);
+    }
+    REC.top.appendChild(bar);
+    // 고른 칩(▾로 세부를 고름)이 정렬 단추 밑이나 화면 밖에 숨지 않게
+    chips.scrollLeft = chipX;
+    var selC = chips.querySelector('[aria-pressed=true]');
+    if (selC) chips.scrollLeft = Math.min(Math.max(chips.scrollLeft, selC.offsetLeft + selC.offsetWidth + 40 - chips.clientWidth), selC.offsetLeft - 12);
     recClear(REC.body); REC.moreList = null; REC.more.textContent = '';
     // 거른 영상 보기 (설정 창에서): 무엇이 왜 빠졌는지 확인 (보기 싫은 주제가 엉뚱한 영상을 거르지 않는지)
     if (REC.view === 'hidden') {
