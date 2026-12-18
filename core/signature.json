@@ -1,10 +1,10 @@
 {
-  "version": "2026.12.17.3",
+  "version": "2026.12.18.1",
   "files": {
-    "glide-core.js": "3fa359fedb93d10dcb0dde7a39d1eafda050a9f31c8f4929d682cf55c6ca3676",
+    "glide-core.js": "5585a8d4fea598a342fa0141b7ec693add77c9b99cad6f56ac4e18b3ee62736b",
     "glide-plus.js": "2d09e6ff7ed99131336823d54eb0bf242c0c882a77bfeda16f62ac3a2ed45cdd",
-    "glide-android.js": "ac7c33bfbdcf76b05ab288ce3b86e5b3c38e34d1e82470467b73a24a42f005ef",
-    "filters.json": "d79d36cc2c322843cd1d4894dd719483017b92eea3257fddef93fe989467842e"
+    "glide-android.js": "dc23e88fa7016083f719b41c1fd5aa91198d91f017e931196933436ac4322dbb",
+    "filters.json": "9f50162c665f8f1bd62fd573001bb7e45e4dc31c8845f0c01c4bbddc13e13656"
   },
-  "sig": "MEYCIQDjUKMVNmaEebK1g0Y5M04RIEWB8YbD7V0ZS9epxXJR6QIhAJaQeyug71ZdXypzYcq0yWT++SHvEv5swUkkjIwV0faz"
+  "sig": "MEUCIQC4VeR/BO6MFk85WtR8gcpG0EuXcoYGfwb2Ke0ZCv/YrAIgUtClrn6DYtKyY6DgUOFfFD9rJNnQE06byA8NUXdu/WY="
 }

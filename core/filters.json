@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026.12.17.3",
+  "version": "2026.12.18.1",
   "minCore": 4,
   "updateUrl": "https://raw.githubusercontent.com/snm00125-tech/glide/main/core/filters.json",
   "note": "topicPacks: 보기 싫은 주제 묶음 (words 는 제목·채널 이름에 들어 있으면 걸림, 앞에 ^ 를 붙이면 낱말 첫머리에서만(검정치마의 정치 X), except 가 들어 있으면 그 묶음은 안 걸림). 유튜브 구조가 바뀌면 이 파일만 고치고 version을 올리세요. 필드 설명은 CLAUDE.md '설정 파일 필드' 참고.",
@@ -928,6 +928,8 @@
       ".ytLockupMetadataViewModelMenuButton,ytm-media-item .media-item-menu{margin-right:13px!important}",
       "badge-shape.ytBadgeShapeThumbnailDefault{padding:1px 6px!important;border-radius:6px!important}",
       "ytm-single-column-watch-next-results-renderer ytm-media-item .media-item-thumbnail-container{margin:0 12px!important}",
+      "@media (min-width:550px) and (orientation:portrait),(min-width:1280px) and (orientation:landscape){ytm-single-column-watch-next-results-renderer [section-identifier=related-items] ytm-media-item .media-item-thumbnail-container{margin:0!important}}",
+      ".ytPageHeaderViewModelTitleLarge{font-size:2.8rem!important;line-height:1.3!important}",
       ".ytVideoMetadataViewModelContent{padding-left:12px!important;padding-right:12px!important}",
       "yt-video-metadata-carousel-view-model{margin-left:12px!important;margin-right:12px!important}",
       ".ytCarouselTitleViewModelTitle{font-weight:700!important}",
