@@ -1,13 +1,12 @@
 {
-  "versionCode": 30036,
-  "versionName": "1.1.5",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.1.5.apk",
-  "sha256": "f68754af79397d60a9cf1d4a62b02ea6fdaa336260efe9cad6ebb7af98bc5a38",
-  "size": 5034674,
+  "versionCode": 30037,
+  "versionName": "1.1.6",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.1.6.apk",
+  "sha256": "bc27c4a8d981ec283e97a928046cc3cf6069291fcbe90b6478960326ab23f67d",
+  "size": 5035002,
   "notes": [
-    "펼친 폴드를 세로에서 가로로 돌리면 영상 오른쪽이 비어 있던 문제를 고쳤어요. 유튜브 앱처럼 오른쪽에 관련 영상이 바로 떠요",
-    "영상 제목 아래 조회수가 유튜브 앱처럼 '조회수 5.4만회'로 짧게 보여요",
-    "펼친 화면에서 영상 제목이 유튜브 앱과 같은 보통 굵기가 되고, 구독 중인 채널은 종 모양 버튼 하나로 보여요. 누르면 새 영상 알림·구독 취소를 고를 수 있어요"
+    "태블릿·펼친 폴드에서 전체화면으로 보다가 세로로 돌려도 전체화면이 그대로 유지돼요. 유튜브 앱과 같아요",
+    "노래 재생 화면을 가로로 두고 댓글을 열면 화면 위쪽부터 넓게 보여요. 연 채로 돌려도 그 방향에 맞게 자리를 잡아요"
   ],
   "date": "2026-12-18"
 }

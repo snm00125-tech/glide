@@ -11365,13 +11365,22 @@
     var old = CS.vid; CS.vid = vid;
     try { return csFlip(tok) || tok; } catch (e) { return tok; } finally { CS.vid = old; }
   }
+  function mpCmTop() {
+    var H = MP.el.clientHeight || innerHeight, ar = MP.art.getBoundingClientRect(), er = MP.el.getBoundingClientRect();
+    // 가로 화면은 높이가 낮아 절반 아래로는 댓글 두어 개뿐 (탭 S6 가로 2026-12-18) → 위 줄 아래부터
+    if (er.width > H) return Math.round(Math.max(48, H * 0.1));
+    return Math.round(Math.min(H * 0.48, Math.max(H * 0.3, ar.bottom - er.top)));
+  }
+  // 연 채로 돌리면 그 방향에 맞게 (세로에서 연 창이 가로에서 127px만 보였음)
+  W.addEventListener('resize', function () {
+    [150, 700].forEach(function (ms) { G.setTimeout.call(W, function () { if (CMS && MP.el) CMS.el.style.top = mpCmTop() + 'px'; }, ms); });
+  });
   function mpComments() {
     if (CMS) { mpCmClose(); return; }
     lyClose(); if (MP.sl) mpSleepClose();
     var v = mpVid();
     // 앨범 바로 아래부터 (너무 낮거나 높으면 화면의 30~48% 지점)
-    var H = MP.el.clientHeight || innerHeight, ar = MP.art.getBoundingClientRect(), er = MP.el.getBoundingClientRect();
-    var top = Math.round(Math.min(H * 0.48, Math.max(H * 0.3, ar.bottom - er.top)));
+    var top = mpCmTop();
     var cnt = G.el('span', { text: '' });
     var close = G.el('button', { type: 'button', 'class': 'cmx', 'aria-label': '닫기' }, [G.el('i')]);
     close.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mpCmClose(); }, true);
