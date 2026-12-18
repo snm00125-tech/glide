@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Glide
-// @namespace    https://github.com/snm00125-tech/glide
-// @version      1.1.6.20261218.2130
+// @namespace    https://getglide.pages.dev
+// @version      1.1.6.20261218.2148
 // @description  유튜브 광고를 처음부터 걷어내는 개인용 광고 차단기 (아이폰 시험판)
 // @match        https://m.youtube.com/*
 // @match        https://www.youtube.com/*
@@ -9,8 +9,8 @@
 // @unwrap
 // @grant        none
 // @noframes
-// @updateURL    https://raw.githubusercontent.com/snm00125-tech/glide/main/ios/glide-ios.meta.js
-// @downloadURL  https://raw.githubusercontent.com/snm00125-tech/glide/main/ios/glide-ios.user.js
+// @updateURL    https://getglide.pages.dev/ios/glide.meta.js
+// @downloadURL  https://getglide.pages.dev/ios/glide.user.js
 // ==/UserScript==
 // 아이폰 0단계 진단 (docs/ios-design.md 6장). 유튜브·Glide 코어보다 먼저 돌며 다음을 기록하고, 화면 왼쪽 아래 'G' 버튼으로 보여 줌·복사:
 //  1) 스크립트가 유튜브 스크립트보다 먼저 들어왔는지  2) 유튜브가 아이폰에서 쓰는 재생 방식(ManagedMediaSource/MSE/HLS)
