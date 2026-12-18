@@ -114,6 +114,12 @@
       '#glide-bright-bar>b{position:absolute;left:0;right:0;bottom:8px;height:20px;background:url("' + SUN_ICON + '") center/18px 18px no-repeat;filter:invert(.6);pointer-events:none}\n';
     css += '[data-glide-fb]{display:none!important}\n';
     css += '.ytVideoSubtitleViewModelSubstring[data-glide-dup]{display:none!important}\n';
+    // 제목 아래 조회수를 유튜브 앱처럼 짧게 ('조회수 54,370회' → '조회수 5.4만회', 2026-12-18 펼친 폴드5 두 앱 비교). 유튜브 글자는 그대로 두고 보이는 것만 (subDedupe)
+    // 글자 크기는 정보 줄 크기를 그대로(등록한 길이 변수라 1em 이 그 칸에서 px 로 굳음)
+    css += '@property --glide-vcfs{syntax:"<length>";inherits:true;initial-value:12px}.ytVideoSubtitleViewModelSubtitleContent{--glide-vcfs:1em}' +
+      '.ytVideoSubtitleViewModelSubstring[data-glide-vc]{font-size:0!important}.ytVideoSubtitleViewModelSubstring[data-glide-vc]::after{content:attr(data-glide-vc);font-size:var(--glide-vcfs);line-height:calc(var(--glide-vcfs) * 1.5)}\n';
+    // 펼친 화면(태블릿 배치) 영상 제목: 유튜브 앱은 한글이 보통 굵기(같은 폰 캡처). 좁은 폰 화면은 예전 비교대로 그대로(appCss 600)
+    css += '@media (min-width:600px){html .ytVideoMetadataViewModelTitle{font-weight:400!important}}\n';
     // 전체화면을 오가는 동안 문서 높이 붙잡기 (fspHold): 가로에서 목록이 짧아져 스크롤이 맨 아래로 밀리며 목록을 더 불러오던 것
     css += 'html.glide-fsh{min-height:var(--glide-fsh)!important}\n';
     css += 'html.glide-pip #glide-bright-btn,html.glide-pip #glide-bright-bar{display:none!important}\n';
@@ -276,6 +282,13 @@
       '#glide-owner .gw-sub{all:unset;box-sizing:border-box;flex:none;height:30px;padding:0 12px;border-radius:15px;font:600 12px/30px Roboto,"Noto Sans KR",sans-serif;pointer-events:auto;cursor:pointer;' +
       'background:#0f0f0f;color:#fff;-webkit-tap-highlight-color:transparent}#glide-owner.d .gw-sub{background:#f1f1f1;color:#0f0f0f}' +
       '#glide-owner .gw-sub.on,#glide-owner.d .gw-sub.on{background:rgba(128,128,128,.18);color:inherit}#glide-owner .gw-sub[hidden]{display:none}#glide-owner .gw-sub:active{box-shadow:inset 0 0 0 100px color-mix(in srgb,currentColor 16%,transparent)}\n';
+    // 구독 중이면 유튜브 앱처럼 '종 ⌄' 알약 하나 (2026-12-18 펼친 폴드5 두 앱 비교: 앱은 따로 된 종·'구독중' 글자 없음). 종 = Glide 새 영상 알림(켬 채운 종 / 끔 빗금), 누르면 알림·구독 취소 창
+    // 펼친 화면(600px 이상)에서만 — 좁은 폰은 같은 폰에서 앱과 아직 안 견줘 예전 모양 그대로
+    css += '@media (min-width:600px){#glide-owner:has(.gw-sub.on) .gw-bell{display:none!important}#glide-owner .gw-sub.on{font-size:0!important;display:flex;align-items:center;justify-content:center;gap:2px;padding:0 10px 0 12px}' +
+      '#glide-owner .gw-sub.on::before,#glide-owner .gw-sub.on::after{content:"";flex:none;background-color:currentColor}' +
+      '#glide-owner .gw-sub.on::before{width:20px;height:20px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.7%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2h-11%27/%3E%3Cpath d=%27M10 20.5a2 2 0 0 0 4 0M4 4l16 16%27/%3E%3C/svg%3E") center/20px 20px no-repeat}' +
+      '#glide-owner .gw-sub.on[data-bell=on]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z%27/%3E%3Cpath d=%27M10 20.5a2 2 0 0 0 4 0%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.7%27/%3E%3C/svg%3E")}' +
+      '#glide-owner .gw-sub.on::after{width:16px;height:16px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.7%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M7 10l5 5 5-5%27/%3E%3C/svg%3E") center/16px 16px no-repeat}}\n';
     // 크기는 유튜브 앱과 같게: 높이 32 · 글자 12 · 아이콘 20 · 버튼 사이 8 (2026-11-20 같은 폰 캡처로 잼)
     css += '[data-glide-label],[data-glide-pill]{width:auto!important;min-width:0!important;height:32px!important;margin:8px 4px!important;padding:0 12px 0 10px!important;border-radius:16px!important;background-color:' + CHIP + '!important;gap:6px!important;flex:none!important}' +
       '[data-glide-label] .ytSpecButtonShapeNextIcon,[data-glide-pill] .ytSpecButtonShapeNextIcon{zoom:.8334}' +
@@ -521,7 +534,13 @@
       'html:not([class*=metadata-split-view]) ytm-engagement-panel:not(.is-shorts-style):not(.ignore-landscape-max-width){width:' + RW + '!important}' +
       'html:not([class*=metadata-split-view]).glide-notop ytm-single-column-watch-next-results-renderer .related-items-container,html:not([class*=metadata-split-view]).glide-notop ytm-single-column-watch-next-results-renderer>ytm-playlist,' +
       'html:not([class*=metadata-split-view]).glide-notop ytm-engagement-panel:not(.is-shorts-style):not(.force-fullscreen){top:0!important}' +
-      'html:not([class*=metadata-split-view]).glide-notop ytm-single-column-watch-next-results-renderer .related-items-container{bottom:0!important;height:auto!important}}\n';
+      'html:not([class*=metadata-split-view]).glide-notop ytm-single-column-watch-next-results-renderer .related-items-container{bottom:0!important;height:auto!important}' +
+      // 필터 줄(모두·○○ 제공…)이 있는 모양: 폰 폭으로 그린 화면은 관련 영상 칸이 .related-items-container 가 아니라 결과 칸의 직접 자식이라
+      // 유튜브 넓은 가로 규칙이 안 먹어, 펼친 폴드를 가로로 돌리면 관련 영상이 왼쪽 아래에 남고 오른쪽 40%가 비었음(2026-12-18 사용자 캡처, 폴드5 재현) → 그 칸을 오른쪽 칸으로
+      'html:not([class*=metadata-split-view]) ytm-single-column-watch-next-results-renderer>ytm-item-section-renderer[section-identifier=related-items]:not(ytm-playlist~*){position:fixed!important;right:0!important;top:48px;bottom:0!important;width:' + RW + '!important;' +
+        'height:auto!important;margin:0!important;padding:4px 8px 8px!important;box-sizing:border-box!important;overflow-y:auto!important;overscroll-behavior:contain}' +
+      'html:not([class*=metadata-split-view]).glide-notop ytm-single-column-watch-next-results-renderer>ytm-item-section-renderer[section-identifier=related-items]:not(ytm-playlist~*){top:0!important}' +
+      'html:not([class*=metadata-split-view]) ytm-single-column-watch-next-results-renderer>.related-chips-slot-wrapper{transform:none!important}}\n';
     // 댓글 창 안쪽: 유튜브 앱처럼 촘촘하게 (2026-11-20 같은 폰 비교). 프로필 사진 24px·글 칸 48px부터, '자세히 알아보기'는 작은 한 줄,
     // 댓글 입력칸은 아래에 붙은 막대(누르면 키보드 바로 위에 입력창 — 실기 확인). 막대 배경은 창 배경을 물려받음(밝게·어둡게 모두)
     // 주의: 댓글 본문도 <button>(YtmCommentRendererContent)이라 답글 칸의 button 전체를 건드리면 답글이 찌그러짐 → '답글 더보기' 버튼만
@@ -2603,6 +2622,7 @@
     }
     var vm = curChannel();
     var bellOn = !!vm &&(S().notifyChannels || []).some(function (x) { return x && x.id === vm.channelId; });
+    var subbed = !!subBtn && !/^(구독|Subscribe)$/i.test(subText);
     var bellBtn = row.querySelector('.gw-bell');
     if (bellBtn) { bellBtn.hidden = !vm; bellBtn.setAttribute('aria-pressed', String(bellOn)); bellBtn.setAttribute('aria-label', bellOn ? '새 영상 알림 끄기' : '새 영상 알림 켜기'); }
     var link = row.firstChild;
@@ -2613,7 +2633,10 @@
     var sbtn = row.lastChild;
     sbtn.hidden = !subBtn;
     if (subBtn && sbtn.textContent !== subText) sbtn.textContent = subText || '구독';
-    sbtn.className = 'gw-sub' + (subBtn && !/^(구독|Subscribe)$/i.test(subText) ? ' on' : '');
+    sbtn.className = 'gw-sub' + (subbed ? ' on' : '');
+    if (sbtn.getAttribute('data-bell') !== (bellOn ? 'on' : 'off')) sbtn.setAttribute('data-bell', bellOn ? 'on' : 'off');
+    var sl = subbed ? (subText || '구독중') + ', 알림 설정' : subText || '구독';
+    if (sbtn.getAttribute('aria-label') !== sl) sbtn.setAttribute('aria-label', sl);
     var cm = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(host).color);
     var dk = !!cm && (+cm[1] + +cm[2] + +cm[3]) / 3 > 128; // 글자색이 밝으면 어두운 테마
     if (row.classList.contains('d') !== dk) row.classList.toggle('d', dk);
@@ -2649,6 +2672,8 @@
       if (/^@\S+$/.test(t) || /^좋아요\s/.test(t) || /^[\d.,]+[KMB]?\s+likes?$/i.test(t)) dup = true;
       else if (/^(방금|오늘|\d+\s*(초|분|시간|일|주|개월|년)\s*전)$/.test(t) && ownTxt.indexOf(t) >= 0) dup = true;
       if (dup !== ss[i].hasAttribute('data-glide-dup')) { if (dup) ss[i].setAttribute('data-glide-dup', ''); else ss[i].removeAttribute('data-glide-dup'); }
+      var vc = /^조회수\s*([\d,]+)\s*회$/.exec(t), vn = vc ? +vc[1].replace(/,/g, '') : 0, short = vn >= 1000 ? '조회수 ' + shortNum(vn) + '회' : '';
+      if ((ss[i].getAttribute('data-glide-vc') || '') !== short) { if (short) ss[i].setAttribute('data-glide-vc', short); else ss[i].removeAttribute('data-glide-vc'); }
     }
   }
   // 좋아요 수: 영상 정보 줄의 '좋아요 2.6천개'를 그대로, 없으면 버튼 설명의 숫자를 유튜브 앱처럼 줄여서
@@ -2661,11 +2686,14 @@
     var d = /([\d,]+)/.exec(btn.getAttribute('aria-label') || '');
     if (!d) return '';
     var n = +d[1].replace(/,/g, '');
-    if (!isFinite(n)) return '';
+    return isFinite(n) ? shortNum(n) : '';
+  }
+  // 유튜브 앱 한국어 줄임(버림, 두 자리): 999 · 1.2천 · 5.4만 · 47만 · 1234만 · 1.2억 · 18억
+  function shortNum(n) {
     if (n < 1000) return String(n);
     if (n < 10000) return (Math.floor(n / 100) / 10) + '천';
     if (n < 1e8) return (n < 1e5 ? Math.floor(n / 1000) / 10 : Math.floor(n / 1e4)) + '만';
-    return (Math.floor(n / 1e7) / 10) + '억';
+    return (n < 1e9 ? Math.floor(n / 1e7) / 10 : Math.floor(n / 1e8)) + '억';
   }
   // 버튼 줄 옆으로 넘기기: 글자를 붙여 줄이 화면보다 길어졌는데, 유튜브의 영상 아래 영역 처리기(.watch-below-the-player ontouchmove)가
   // 모든 손가락 움직임을 preventDefault 해서 웹 엔진이 옆으로 넘기지 않았음 (실기 확인) → 이 줄에서 시작한 가로 움직임은 Glide가 직접 넘김
@@ -5026,6 +5054,17 @@
     try { gaScan(); } catch (err) { /* ignore */ }
     try { plInfoScan(); } catch (err) { /* ignore */ }
     try { wpScan(); } catch (err) { /* ignore */ }
+    try { relVert(); } catch (err) { /* ignore */ }
+  }
+  // 위 '필터 줄 모양' 오른쪽 칸의 영상 카드: 폰 폭으로 그린 카드는 가로에서 유튜브가 200px 썸네일 + 좁은 글자 칸(제목 '미드 김…')으로 바꿈 →
+  // 넓은 가로인 동안만 유튜브 자체 세로 카드 속성(use-vertical-layout, 보통 모양 오른쪽 칸과 같은 모습)을 붙이고, 세로로 돌아오면 붙인 것만 뗌
+  var RV_SEL = 'ytm-single-column-watch-next-results-renderer>ytm-item-section-renderer[section-identifier=related-items]:not(ytm-playlist~*) ytm-media-item';
+  function relVert() {
+    var on = wideLand(), list = document.querySelectorAll(on ? RV_SEL + ':not([use-vertical-layout])' : 'ytm-media-item[data-glide-vl]');
+    for (var i = 0; i < list.length; i++) {
+      if (on) { list[i].setAttribute('use-vertical-layout', ''); list[i].setAttribute('data-glide-vl', ''); } else { list[i].removeAttribute('use-vertical-layout'); list[i].removeAttribute('data-glide-vl'); }
+    }
+    if (!relVert.l && wideLand.mq && wideLand.mq.addEventListener) { relVert.l = 1; wideLand.mq.addEventListener('change', function () { try { relVert(); } catch (e) { /* ignore */ } }); }
   }
   // 썸네일 아래 빨간 줄 (2026-12-12 사용자: "홈 썸네일에도 어디까지 봤는지, 누르면 그 지점부터"): 계정 시청 기록을 꺼 둬서 유튜브 줄이 안 나옴 →
   // 앱이 폰에 남긴 본 위치(이어보기·Glide 시청 기록, 'progressAsk' → 'progressMap')로 그림. 누르면 이어보기(resume:get)가 그 자리부터 틂.
