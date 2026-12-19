@@ -98,7 +98,7 @@
       timers: { boost: arr(tm.boost), recordMinMs: tm.recordMinMs || 2000 },
       frameGuard: { props: fg.props ? arr(fg.props) : ['fetch', 'Request'] },
       recovery: {
-        enabled: rc.enabled === true, hosts: arr(rc.hosts), markers: arr(rc.markers), edits: arr(rc.edits),
+        enabled: rc.enabled === true, hosts: arr(rc.hosts), markers: arr(rc.markers), mobileMarkers: arr(rc.mobileMarkers), edits: arr(rc.edits),
         markerPattern: rc.markerPattern || '', refererSuffix: rc.refererSuffix || '',
         snackbarKey: rc.snackbarKey || '', umpLengths: arr(rc.umpLengths)
       },
@@ -436,8 +436,11 @@
   //   marker는 ytcfg INNERTUBE_CONTEXT.client.userAgent에 붙이고, JSON.stringify 단계에서
   //   해당 marker의 요청 수정(edits)을 적용함. 안 되면 다음 marker로, 다 쓰면 원래대로.
   // ===========================================================================
-  var RC = { ready: false, base: [], list: [], flagged: false, origUA: null, marker: '', lastCheck: 0, reloads: 0, pollUntil: 0 };
-  function rcActive() { return S.enabled && S.prune && F.recovery.enabled && hostIn(F.recovery.hosts) && !isPremium(); }
+  // 모바일 유튜브(앱): 광고를 지운 다음 영상은 스트리밍 서버가 '4.8~12초 뒤에 다시 요청'(NEXT_REQUEST_POLICY backoff)과 멈춤 신호만 보내
+  //   다른 영상을 열 때 가끔 10초 넘게 걸렸음 (2026-12-19 폴드2 실측). PC 와 같은 신호를 받아, 플레이어 요청 params 에 "eAFgAQ"
+  //   (uBO 의 eafg 방식, 15번 항목이 광고 없는 응답을 줌)를 붙여 다시 불러오면 신호 뒤 약 1초에 시작. 음악(곡)은 따로 다루므로 뺌
+  var RC = { ready: false, base: [], list: [], flagged: false, origUA: null, marker: '', lastCheck: 0, reloads: 0, pollUntil: 0, mobile: location.hostname === 'm.youtube.com', rvid: '' };
+  function rcActive() { return S.enabled && S.prune && F.recovery.enabled && hostIn(F.recovery.hosts) && !isPremium() && !(RC.mobile && musicNow()); }
   function isPremium() {
     try {
       var d = W.ytInitialData;
@@ -447,14 +450,15 @@
     } catch (e) { return false; }
   }
   function innertubeClient() {
-    try { return W.ytcfg.data_.INNERTUBE_CONTEXT.client; } catch (e) { return null; }
+    try { return W.ytcfg.data_.INNERTUBE_CONTEXT.client; } catch (e) { /* 모바일 유튜브는 data_ 가 없고 get 만 있음 (같은 객체라 바꾸면 요청에 그대로 실림, 폴드2 확인) */ }
+    try { return W.ytcfg.get('INNERTUBE_CONTEXT').client; } catch (e) { return null; }
   }
   function rcInit() {
     if (RC.ready || !hostIn(F.recovery.hosts)) return;
     var c = innertubeClient();
     if (!c || typeof c.userAgent !== 'string') return; // ytcfg가 아직 없음: 신호·페이지 준비 때 다시 시도
     RC.origUA = c.userAgent;
-    RC.base = F.recovery.markers.slice();
+    RC.base = (RC.mobile && F.recovery.mobileMarkers.length ? F.recovery.mobileMarkers : F.recovery.markers).slice();
     RC.list = RC.base.slice();
     RC.ready = true;
   }
@@ -472,10 +476,14 @@
     try { s.stats = p.getStatsForNerds && p.getStatsForNerds(); } catch (e) { /* ignore */ }
     try { s.prog = p.getProgressState && p.getProgressState(); } catch (e) { /* ignore */ }
     try { var o = p.getPlayerStateObject && p.getPlayerStateObject(); s.buffering = !!(o && o.isBuffering); } catch (e) { /* ignore */ }
+    s.v = p.querySelector('video');
     return s;
   }
   function rcStuck(s) {
-    return !!s.buffering && !!s.stats && s.stats.buffer_health_seconds === '0.00 s' && s.stats.resolution === '0x0' && RC.list.length > 0;
+    if (!s.buffering || RC.list.length === 0) return false;
+    // 모바일 유튜브에는 통계 함수(getStatsForNerds)가 없음 → 영상 요소가 데이터를 하나도 못 받은 상태(readyState 0)로 봄
+    if (!s.stats) return RC.mobile && !!s.v && s.v.readyState === 0;
+    return s.stats.buffer_health_seconds === '0.00 s' && s.stats.resolution === '0x0';
   }
   // 유튜브 내부의 '멈춤' 신호 (uBO의 i())
   function rcSignal(why) {
@@ -491,7 +499,7 @@
     if (document.readyState !== 'loading') nativeSetTimeout(rcCheck, 0);
   }
   function rcReload(p, vid, start, why) {
-    RC.reloads++;
+    RC.reloads++; RC.rvid = vid || '';
     log('warn', 'start', '"' + (RC.marker || '기본') + '" 방식으로 영상을 다시 불러옴 (' + why + ', ' + start + '초부터, ' + RC.reloads + '번째)');
     try { p.loadVideoById(vid, start); } catch (e) { log('error', 'start', '다시 불러오기 실패: ' + e.message); }
     var polling = RC.pollUntil > 0;
@@ -503,7 +511,14 @@
   function rcPoll() {
     if (!RC.pollUntil || now() > RC.pollUntil) { RC.pollUntil = 0; return; }
     var p = document.getElementById('movie_player');
-    try { if (p && p.getPlayerState && p.getPlayerState() === 1) { RC.pollUntil = 0; return; } } catch (e) { /* ignore */ }
+    try {
+      if (p && p.getPlayerState && p.getPlayerState() === 1) {
+        RC.pollUntil = 0;
+        // 모바일: 표시는 다시 부를 때만 필요 → 시작하면 뗌 (다른 요청의 userAgent 에 남지 않게. 다음 멈춤 때 다시 붙임)
+        if (RC.mobile && RC.marker) { log('info', 'start', '"' + RC.marker + '" 방식으로 다시 불러온 영상 재생 시작'); setMarker(''); }
+        return;
+      }
+    } catch (e) { /* ignore */ }
     try { rcCheck(); } catch (e) { /* ignore */ }
     nativeSetTimeout(rcPoll, 500);
   }
@@ -512,17 +527,20 @@
     if (!RC.ready || !rcActive()) return;
     var s = rcSnapshot(), p = s.p, href = location.href;
     if (!p || href.indexOf('/watch?') === -1) { RC.list = RC.base.slice(); return; }
+    // 모바일 영상 웹뷰는 늘 /watch 라 위 초기화가 안 일어남 → 다른 영상으로 넘어가면 방식 목록을 처음부터 (한 번 실패로 복구가 영영 꺼지지 않게)
+    if (RC.mobile && RC.rvid && RC.rvid !== (urlVideoId() || '')) { RC.list = RC.base.slice(); RC.rvid = ''; if (RC.marker) setMarker(''); }
     var resp = s.resp, prog = s.prog, stats = s.stats;
     var live = !!getPath(resp, ['videoDetails', 'isLive']);
     if (!((prog && prog.duration > 0 && (prog.loaded < prog.duration || prog.duration - prog.current > 1)) || live)) return;
-    if (!stats || String(stats.debug_info || '').indexOf('SSAP, AD') === 0) return; // 서버 삽입 광고 재생 중: 3층에서 처리
+    if (stats ? String(stats.debug_info || '').indexOf('SSAP, AD') === 0 : !RC.mobile) return; // 서버 삽입 광고 재생 중: 3층에서 처리 (모바일은 통계 없음)
     var vid = getPath(resp, ['videoDetails', 'videoId']);
     var start = getPath(resp, ['playerConfig', 'playbackStartConfig', 'startSeconds']) || parseInt(new URLSearchParams(location.search).get('t'), 10) || 0;
     var es = getPath(resp, ['playabilityStatus', 'errorScreen']);
     var runs = nativeStringify(getPath(es, ['playerErrorMessageRenderer', 'subreason', 'runs']) || getPath(es, ['playerInterstitialRenderer', 'content', 'interstitialViewModel', 'description', 'commandRuns'])) || '';
     var unplayable = getPath(resp, ['playabilityStatus', 'status']) === 'UNPLAYABLE' && !getPath(es, ['playerErrorMessageRenderer', 'playerCaptchaViewModel']) &&
       runs.indexOf('WEB_PAGE_TYPE_UNKNOWN') !== -1 && runs.indexOf('https://support.google.com/youtube/answer/3037019') !== -1;
-    if (unplayable) {
+    // 모바일: 우리가 표시를 붙여 다시 부른 그 영상의 재생 불가만 (원래 막힌 영상에서 다시 불러오기를 되풀이하지 않게)
+    if (unplayable && (!RC.mobile || (RC.marker && RC.rvid === vid))) {
       RC.list = RC.list.slice(1);
       setMarker(RC.list.length ? RC.list[0] : '');
       RC.flagged = false;

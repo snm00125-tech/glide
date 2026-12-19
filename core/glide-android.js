@@ -90,8 +90,9 @@
       '#player-container-id:fullscreen #movie_player video.html5-main-video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:contain!important}\n';
     // 유튜브는 영상을 위로 끄는 동안 플레이어(#movie_player)를 아래 가운데 기준으로 키움(scale). 손을 떼야 되돌리는데 위로 밀기 전체화면이
     //  그 손가락을 가져가면 1.05~1.25배로 남아 가로 전체화면 위쪽이 잘렸음 (2026-12-19 사용자 로그: 플레이어 -110,-86,1249,488 / 창 1029x402).
-    //  손동작은 유튜브에 취소를 보내고(ytTouchCancel), 앱 전체화면·작은 창에서는 이 확대를 아예 안 받음. 아이폰은 그대로
-    if (!WEB) css += 'html.glide-full #movie_player,html.glide-pip #movie_player{transform:none!important}\n';
+    //  손동작은 유튜브에 취소를 보내고(ytTouchCancel), 영상 화면 플레이어는 유튜브의 끌기 변형을 아예 안 받음(세로·전체화면·작은 창 모두). 아이폰은 그대로
+    //  전체화면 안에서 위로 밀어 '동영상 더보기'를 열고 닫아도 유튜브가 scale(.98) translateY(-10px)를 남겨 세로로 나온 뒤 영상 위가 잘렸음 (폴드2 실기, 2026-12-19)
+    if (!WEB) css += '#player-container-id #movie_player{transform:none!important}\n';
     // 반쯤 접기: 영상 칸을 접힌 선 위까지 (위 'flex' 명령)
     css += 'html.glide-flex:not([data-glide-music]):not(.glide-full) #player-container-id #player.player-size{padding-bottom:0!important;height:var(--glide-flex-top)!important;max-height:none!important}' +
       'html.glide-flex:not([data-glide-music]):not(.glide-full) ytm-watch .player-size.player-placeholder{padding-bottom:0!important;height:var(--glide-flex-bottom)!important}' +

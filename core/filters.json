@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026.12.19.3",
+  "version": "2026.12.19.4",
   "minCore": 4,
   "updateUrl": "https://raw.githubusercontent.com/snm00125-tech/glide/main/core/filters.json",
   "note": "topicPacks: 보기 싫은 주제 묶음 (words 는 제목·채널 이름에 들어 있으면 걸림, 앞에 ^ 를 붙이면 낱말 첫머리에서만(검정치마의 정치 X), except 가 들어 있으면 그 묶음은 안 걸림). 유튜브 구조가 바뀌면 이 파일만 고치고 version을 올리세요. 필드 설명은 CLAUDE.md '설정 파일 필드' 참고.",
@@ -242,16 +242,20 @@
     "secondsPerAd": 15
   },
   "recovery": {
-    "note": "재생 멈춤 복구. uBlock Origin quick-fixes(2026-11-17)의 유튜브 스크립트를 옮긴 것. 유튜브 내부 신호(재생 중단 알림 onSnackbarMessage, 길이 104/105 스트리밍 메시지)가 오고 버퍼 0.00 s·해상도 0x0으로 멈춘 게 확인될 때만, 다음 marker로 요청을 바꿔 다시 불러옴",
+    "note": "재생 멈춤 복구. uBlock Origin quick-fixes(2026-11-17)의 유튜브 스크립트를 옮긴 것. 유튜브 내부 신호(재생 중단 알림 onSnackbarMessage, 길이 104/105 스트리밍 메시지)가 오고 버퍼 0.00 s·해상도 0x0으로 멈춘 게 확인될 때만, 다음 marker로 요청을 바꿔 다시 불러옴 모바일(m.youtube.com, 앱)은 통계 함수가 없어 영상 요소 readyState 0으로 멈춤을 보고 mobileMarkers(eafg = params eAFgAQ, 광고 없는 응답)로 다시 불러옴 (2026-12-19 폴드2 실측: 안 하면 서버가 4.8~12초 기다리게 함, 하면 신호 뒤 약 1초)",
     "enabled": true,
     "hosts": [
-      "www.youtube.com"
+      "www.youtube.com",
+      "m.youtube.com"
     ],
     "markers": [
       "channel",
       "yahi",
       "inline",
       "oaeb"
+    ],
+    "mobileMarkers": [
+      "eafg"
     ],
     "markerPattern": "adunit|channel|inline|yahi|oaeb|eafg|yaf4",
     "edits": [
@@ -284,6 +288,13 @@
         "path": "",
         "merge": {
           "params": "oAEBogYBLg"
+        }
+      },
+      {
+        "marker": "eafg",
+        "path": "",
+        "merge": {
+          "params": "eAFgAQ"
         }
       }
     ],
