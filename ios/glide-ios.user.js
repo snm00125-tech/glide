@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Glide
 // @namespace    https://getglide.pages.dev
-// @version      1.1.7.20261219.1805
+// @version      1.1.7.20261219.2022
 // @description  유튜브 광고를 처음부터 걷어내는 개인용 광고 차단기 (아이폰 시험판)
 // @match        https://m.youtube.com/*
 // @match        https://www.youtube.com/*
@@ -11,7 +11,7 @@
 // @updateURL    https://getglide.pages.dev/ios/glide.meta.js
 // @downloadURL  https://getglide.pages.dev/ios/glide.user.js
 // ==/UserScript==
-if (location.protocol === 'https:') {
+if (location.protocol === 'https:' && (function(){var W=window,K=Symbol.for('glide.ios'),N=Symbol.for('glide.dup');if(W[K]||W.__glideHost||W[Symbol.for('glide.core')]){W[N]=(W[N]||0)+1;return false}try{Object.defineProperty(W,K,{value:1})}catch(e){W[K]=1}return true})()) {
 // 아이폰 사용 승인 (안드로이드 초대 코드·요청과 같은 서버, 2026-12-19)
 //  - 기기 번호: 이 Gear 의 유튜브 저장소(localStorage 'glide:ios:dev', 16자리 16진수). 설치 주소를 나눠도 승인은 기기마다
 //  - 승인(active)을 기억해 둔 기기만 Glide 를 켬(window[Symbol.for('glide.locked')] = false). 아니면 유튜브는 그대로 두고
@@ -644,6 +644,41 @@ if (!window[Symbol.for('glide.locked')]) {
     pev('transcript', d.mode + ' ' + n + '문단');
   }
 
+  // ---------- 영상 칸 첫 영상 소리 켜기 (아이폰·아이패드만) ----------
+  // 실기(아이패드 Gear 7.5.5, 2026-12-19): 새로 띄운 영상 칸의 첫 영상은 유튜브가 '자동 재생 음소거'로 시작하는데, 이 화면의 모바일 웹은
+  //  '탭하여 음소거 해제' 버튼을 숨긴 채(display none) 둬서 코어 autoUnmute(그 버튼을 대신 누름, 안드로이드)가 아무것도 못 함 → 소리 없이 재생됨.
+  //  Gear 는 터치 없이 소리를 켜도 영상을 멈추지 않음(실기) → 플레이어 unMute(). 사용자가 직접 켠 음소거(유튜브 yt-player-volume 의 muted)는 그대로.
+  //  혹시 기기가 막아 영상이 멈추면 다시 음소거로 이어 재생(소리 없이라도 끊기지 않게). 영상마다 한 번
+  if (SHEET) {
+    var setT = W.setTimeout.bind(W); // 코어가 타이머를 바꾸기 전 것
+    var umFor = '';
+    var ytUserMuted = function () {
+      try { var o = JSON.parse(localStorage.getItem('yt-player-volume') || 'null'); var v = o && JSON.parse(o.data || 'null'); return !!(v && v.muted); } catch (e) { return false; }
+    };
+    var unmuteNow = function () {
+      if (location.pathname !== '/watch' || stored().enabled === false) return;
+      var mp = document.getElementById('movie_player'), v = mp && mp.querySelector('video');
+      if (!v || typeof mp.isMuted !== 'function' || !mp.isMuted() || mp.classList.contains('ad-showing')) return;
+      var G = W[Symbol.for('glide.api')];
+      try { if (G && G.inAd && G.inAd()) return; } catch (e) { /* 코어 없음 */ }
+      var id = new URLSearchParams(location.search).get('v') || '';
+      if (!id || id === umFor || ytUserMuted()) return;
+      umFor = id;
+      try { mp.unMute(); } catch (e) { return; }
+      if (v.muted) v.muted = false;
+      pev('unmute', id);
+      setT(function () {
+        if (!v.paused || v.ended || location.search.indexOf(id) < 0) return;
+        pev('unmute', '기기가 막아 멈춤 → 음소거로 이어 재생');
+        try { mp.mute(); mp.playVideo(); } catch (e) { /* ignore */ }
+      }, 700);
+    };
+    document.addEventListener('playing', function (e) {
+      var mp = document.getElementById('movie_player');
+      if (mp && e.target && mp.contains(e.target)) { setT(unmuteNow, 150); setT(unmuteNow, 900); }
+    }, true);
+  }
+
   // ---------- 셸 (맨 위 페이지의 ios/shell.js) ----------
   function shell() { try { return W.top.__glideShell || null; } catch (e) { return null; } }
   var api = {
@@ -761,14 +796,27 @@ if (!window[Symbol.for('glide.locked')]) {
 
   // ---------------------------------------------------------------- 알림 문구 (안드로이드 Toast 자리)
   var toastEl = null, toastT = 0;
-  function toast(text) {
+  function toast(text, ms) {
     if (!D.documentElement) return;
     if (!toastEl) { toastEl = D.createElement('div'); toastEl.id = 'glide-shell-toast'; }
     toastEl.textContent = text;
     if (!toastEl.isConnected) D.documentElement.appendChild(toastEl);
     toastEl.classList.add('on');
     clearTimeout(toastT);
-    toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
+    toastT = setTimeout(function () { toastEl.classList.remove('on'); }, ms || 2200);
+  }
+  // Glide 가 두 벌 설치됨(Gear 는 설치 링크로 다시 설치하면 하나 더 만듦. 대시보드 '업데이트'는 덮어씀 — 실기 확인): 묶음 머리(tools/ios.mjs)가 뒤의 것을 멈추고 횟수를 남김,
+  //  예전 판(멈춤 장치 없음)이 뒤에 돌면 작은 플레이어가 둘 → 지우는 곳을 12시간에 한 번 알림
+  function dupCheck() {
+    var n = +W[Symbol.for('glide.dup')] || 0, minis = D.querySelectorAll('#glide-mini').length;
+    if (!n && minis < 2) return;
+    pev('dup', 'Glide 두 벌 설치 (멈춘 것 ' + n + ', 작은 플레이어 ' + minis + ')');
+    var at = 0;
+    try { at = +localStorage.getItem('glide:ios:dupAt') || 0; } catch (e) { at = 0; }
+    if (Date.now() - at < 12 * 3600e3) return;
+    try { localStorage.setItem('glide:ios:dupAt', String(Date.now())); } catch (e) { /* ignore */ }
+    // 실기(아이패드 Gear 7.5.5): 제거한 스크립트도 Gear 를 완전히 껐다 켜기 전까지는 새 탭에까지 계속 들어감
+    toast('Glide가 Gear에 두 개 설치돼 있어요. 주소창 옆 겹친 네모 → 대시보드에서 버전이 낮은 것을 제거하고 Gear를 껐다 켜 주세요', 10000);
   }
 
   // ---------------------------------------------------------------- 그리기 도구
@@ -788,7 +836,24 @@ if (!window[Symbol.for('glide.locked')]) {
   function overshoot(t) { t -= 1; return t * t * (2 * t + 1) + 1; } // OvershootInterpolator(1)
   function lerp(a, b, k) { return a + (b - a) * k; }
   function vw() { return D.documentElement.clientWidth || W.innerWidth; }
-  function vh() { return W.innerHeight || D.documentElement.clientHeight; }
+  function vh() { return (W.innerHeight || D.documentElement.clientHeight) - CUT; }
+  // Gear 는 웹 화면을 실제 보이는 것보다 길게 잡음 (실기 아이패드 Gear 7.5.5 가로, 2026-12-19): innerHeight·아래 고정 요소 기준은 673 인데
+  //  화면에 보이는 건 648(= documentElement.clientHeight, 화면 744 − Gear 위 막대 96) → 유튜브 아래 탭 줄 글자, 아래 창의 끝, 영상 칸 끝 25px 이 화면 밖.
+  //  Gear 일 때만 그 차이(CUT)만큼: 셸 높이 계산을 줄이고(작은 플레이어·가운데 영상), 영상 칸 iframe 을 그만큼 낮게(안쪽 영상 화면은 저절로 맞음),
+  //  맨 위 문서의 아래에 붙는 것(유튜브 탭 줄·아래 창, Glide 창·알림)을 그만큼 올림(css 의 html.glide-gearcut). 키보드가 뜬 동안(inner < client)은 그대로
+  var GEAR = /\bGear\//.test(navigator.userAgent), CUT = 0;
+  function cutCheck() {
+    var h = D.documentElement;
+    if (!GEAR || !h) return;
+    var c = Math.round((W.innerHeight || 0) - (h.clientHeight || 0));
+    if (c < 0) return;
+    var n = c > 0 && c <= 80 ? c : 0;
+    if (n === CUT && h.classList.contains('glide-gearcut') === !!n) return;
+    if (n !== CUT) pev('gearcut', '화면 아래 ' + n + 'px 가 Gear 막대에 가려 올림 (창 ' + W.innerHeight + ', 보임 ' + h.clientHeight + ')');
+    CUT = n;
+    if (n) { h.style.setProperty('--glide-cut', n + 'px'); h.classList.add('glide-gearcut'); } else { h.classList.remove('glide-gearcut'); h.style.removeProperty('--glide-cut'); }
+    if (typeof apply === 'function') apply();
+  }
   function svg(body) { return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' + body + '</svg>') + '")'; }
   var I_PLAY = svg('<path fill="white" d="M8 5.5v13l10.5-6.5z"/>');
   var I_PAUSE = svg('<path fill="white" d="M6.5 5h3.6v14H6.5zM13.9 5h3.6v14h-3.6z"/>');
@@ -823,6 +888,14 @@ if (!window[Symbol.for('glide.locked')]) {
     '#glide-cover .r3{display:flex;flex-wrap:wrap;gap:0 8px;height:32px;overflow:hidden;margin-bottom:16px}#glide-cover .r3 i{height:32px;border-radius:16px;flex:none}',
     '#glide-cover .r4{height:76px;border-radius:12px;margin-bottom:16px}#glide-cover .r5{aspect-ratio:16/9;border-radius:12px}',
     'html.glide-sheet-full body{visibility:hidden!important}',
+    // Gear 아래 잘림 (cutCheck): 영상 칸은 보이는 높이까지만, 유튜브 아래 탭 줄은 그만큼 위로, 문서 끝에 같은 만큼 여유(마지막 줄이 탭 줄에 안 가리게),
+    //  아래에서 올라오는 창·알림은 translate 로 올림(각자의 transform 움직임과 겹쳐도 됨). 목록 ⋮ 팝업(glide-lpop·cmpop)은 위치를 직접 정해서 뺌
+    'html.glide-gearcut #glide-sheet{height:calc(100% - var(--glide-cut))!important}',
+    'html.glide-gearcut ytm-pivot-bar-renderer{bottom:var(--glide-cut)!important}',
+    'html.glide-gearcut body::after{content:"";display:block;height:var(--glide-cut)}',
+    'html.glide-gearcut:not(.glide-lpop):not(.glide-cmpop) bottom-sheet-container .ytSpecBottomSheetLayoutHost,' +
+    'html.glide-gearcut #glide-set,html.glide-gearcut #glide-shell-toast,html.glide-gearcut .gm-sheet,html.glide-gearcut #glide-sgs,html.glide-gearcut #glide-bms,' +
+    'html.glide-gearcut #glide-bmn,html.glide-gearcut #glide-subsheet,html.glide-gearcut #glide-rec-menu,html.glide-gearcut #glide-rec-editor{translate:0 calc(var(--glide-cut) * -1)}',
     '#glide-shell-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translate(-50%,8px);width:max-content;max-width:min(calc(100% - 48px),480px);box-sizing:border-box;z-index:2147483646;',
     'background:rgba(40,40,46,.96);color:#fff;font:500 14px/1.35 -apple-system,system-ui,sans-serif;padding:10px 16px;border-radius:18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center;word-break:keep-all}',
     '#glide-shell-toast.on{opacity:1;transform:translate(-50%,0)}',
@@ -2196,6 +2269,7 @@ if (!window[Symbol.for('glide.locked')]) {
   function plSend() { if (!plPending || !hosts.browse) return; var code = plPending; plPending = ''; setTimeout(function () { cmdTo('browse', 'openMusic', { importPl: code }); pev('playlist', '받은 플레이리스트 열기'); }, 400); }
   function boot() {
     ensureStyle();
+    cutCheck();
     if (DUAL) ptrInit();
     // 공유 링크로 연 영상 (host-web.js 가 /watch 를 홈 + glide_open 으로 바꿈): 영상 칸에서 엶
     var go = null;
@@ -2205,12 +2279,13 @@ if (!window[Symbol.for('glide.locked')]) {
     plSend();
     if (go && /^\/(watch|live\/)/.test(go)) setTimeout(function () { openVideo(HOME.slice(0, -1) + go); }, 300);
     else warmSoon();
+    setTimeout(dupCheck, 4000);
     setInterval(keepAttached, 2000);
     setInterval(navGuard, 600);
     // 주소가 바뀐 순간 바로 판단 (안드로이드 doUpdateVisitedHistory 처럼, 설계서 3-3): 주소 글자만 0.15초마다 보고, 바뀌었거나 맨 위가 영상 화면이면 navGuard
     var nqLast = '';
     setInterval(function () { var fp = ''; try { fp = fr ? fr.contentWindow.location.pathname : ''; } catch (e) { /* 다른 출처 */ } if (fp !== nqLast || /^\/(watch|live\/)/.test(location.pathname)) { nqLast = fp; navGuard(); } }, 150);
-    setInterval(function () { syncMark(); topPathCheck(); }, 600); // 탭 첫 화면·쇼츠 이동은 geom 없이도 생김
+    setInterval(function () { syncMark(); topPathCheck(); cutCheck(); }, 600); // 탭 첫 화면·쇼츠 이동은 geom 없이도 생김
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
   // 보는 중 아이폰 화면 모드(밝게·어둡게)를 바꾸면 바로 반영 (안드로이드 themeLive, 설계서 3-36). 유튜브 모바일 웹은 기기 모드를 PREF f6 의
@@ -2238,7 +2313,7 @@ if (!window[Symbol.for('glide.locked')]) {
     themeFix = function (role, dark) { if (dark === mq.matches || Date.now() - (themeFixAt[role] || 0) < 30000) return false; themeFixAt[role] = Date.now(); return on(null, role); };
     if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on);
   })();
-  W.addEventListener('resize', function () { if (!anim) apply(); orient(); });
+  W.addEventListener('resize', function () { cutCheck(); if (!anim) apply(); orient(); });
   // 폰을 가로로 돌리면 전체화면, 세로로 돌아오면 풂 (안드로이드 앱 onConfigurationChanged 와 같음. 태블릿·음악·작은 플레이어 제외, 손으로 켠 전체화면은 그대로)
   var autoFull = false, lastLand = W.innerWidth > W.innerHeight, lfVid = '', lfPend = false; // 문서 시작엔 documentElement 가 없을 수 있어 창 크기로
   // 안드로이드 handleOrientation·landscapeFullOnReady (설계서 1-31·1-32): 켜짐 && 펼침 && 본 영상 && 세로 영상 아님 && 폰 && /watch && 전체화면 아님
@@ -6748,6 +6823,29 @@ if (!window[Symbol.for('glide.locked')]) {
       try { b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: W, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); } catch (e) { /* ignore */ }
     }
     G.setTimeout.call(W, function () { if (!DT.ctlTimer) document.documentElement.classList.remove('glide-dt-on'); }, 60);
+  }
+  // 아이폰(실기 아이패드 Gear 7.5.5 · iPadOS 26, 2026-12-19): WebKit 은 두 번 탭의 둘째 탭을 터치·포인터 이벤트 없이 click → dblclick 으로만 보냄
+  //  (기록: 첫 탭 pointerdown·touchstart·pointerup·touchend·click, 둘째 탭은 손가락 아래 요소에 click·dblclick 뿐)
+  //  → 아래 pointerdown 판단이 둘째 탭을 못 보고, 유튜브는 그 click 을 가운데 조작부(재생 버튼 칸) 누름으로 받아 두 번 탭 = 일시정지였음.
+  //  손을 뗀 뒤 click 이 이미 한 번 온 탭에 포인터 없이 click 이 또 오면(0.6초 안·가까운 자리) 둘째 탭으로 보고 Glide 가 이동,
+  //  그 click·dblclick 은 유튜브에 안 보냄. 셋째 탭부터는 다시 보통 이벤트로 와서 아래 연속 탭(series)이 이어 받음. 안드로이드는 이 블록 없음
+  if (WEB) {
+    var DTW = { up: 0, x: 0, clicks: 0, eat: 0 };
+    // 아래 DT 처리기(두 번째 탭부터 이벤트를 막음)보다 먼저 등록해 늘 봄. 손가락 탭만(아이패드 마우스·트랙패드 클릭은 따로)
+    W.addEventListener('pointerdown', function (e) { if (e.isPrimary && e.pointerType === 'touch') DTW.clicks = -1; }, { capture: true, passive: true });
+    W.addEventListener('pointerup', function (e) { if (e.isPrimary && e.pointerType === 'touch') { DTW.up = Date.now(); DTW.x = e.clientX; DTW.clicks = 0; } }, { capture: true, passive: true });
+    W.addEventListener('click', function (e) {
+      if (!e.isTrusted || DTW.clicks < 0) return;
+      if (DTW.clicks++ === 0) return; // 뗀 탭의 원래 click
+      var now = Date.now(), side = dtSide(e.clientX);
+      if (now - DTW.up > 600 || Math.abs(e.clientX - DTW.x) > 90 || !side || side !== dtSide(DTW.x) || !dtTarget({ target: e.target })) return; // click 의 pointerType(엔진마다 다름)은 안 봄
+      dtBlock(e);
+      DTW.eat = now;
+      DT.series = now;
+      holdEnd();
+      dtSeek(side);
+    }, true);
+    W.addEventListener('dblclick', function (e) { if (e.isTrusted && DTW.eat && Date.now() - DTW.eat < 500) dtBlock(e); }, true);
   }
   W.addEventListener('pointerdown', function (e) {
     DT.gesture = false;
@@ -16056,7 +16154,8 @@ if (!window[Symbol.for('glide.locked')]) {
       G.el('div', { 'class': 'trow' }, [MP.addb, G.el('div', { 'class': 'ti' }, [MP.title, MP.artist, MP.slt]), MP.like]),
       G.el('div', { 'class': 'pg' }, [MP.t1, MP.bar, MP.t2]),
       G.el('div', { 'class': 'ctls' }, [MP.eqb, mpCtl('sk', 'prev', '이전 곡', mpPrev), MP.play, mpCtl('sk', 'next', '다음 곡', mpNext), MP.mode]),
-      G.el('div', { 'class': 'bb', 'data-glide': 'music' }, [MP.qb, MP.lyb, MP.cmb, MP.moon, MP.shb])
+      // 아이폰(WEB)은 타이머가 이미 조작 줄 왼쪽(MP.eqb)에 있어 아래 줄에서 뺌 (실기 아이패드 Gear 2026-12-19: 달 버튼이 두 개였음)
+      G.el('div', { 'class': 'bb', 'data-glide': 'music' }, WEB ? [MP.qb, MP.lyb, MP.cmb, MP.shb] : [MP.qb, MP.lyb, MP.cmb, MP.moon, MP.shb])
     ]);
     // 진행 막대 끌기
     var seekAt = function (x) { var r = MP.bar.getBoundingClientRect(), v = mpVideo(); if (!v || !isFinite(v.duration)) return; var f = Math.max(0, Math.min(1, (x - r.left) / r.width)); MP.seekTo = f * v.duration; mpDraw(MP.seekTo, v.duration); };
