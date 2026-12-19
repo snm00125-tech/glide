@@ -19,6 +19,6 @@
 
 ## TV(안드로이드 TV·셋톱)에 Glide TV 넣기
 1. TV 앱 스토어(Play 스토어)에서 **Downloader** 설치
-2. Downloader 주소 칸에 아래 주소 입력 → 받기 → 설치
-   - `github.com/snm00125-tech/glide/raw/main/tv/GlideTV.apk` (늘 최신)
+2. Downloader 주소 칸에 숫자 **`2242132`** 입력 → 받기 → 설치 (늘 최신 Glide TV)
+   - 숫자 코드가 안 되면 주소 `github.com/snm00125-tech/glide/raw/main/tv/GlideTV.apk`
 3. 그다음부터는 TV 앱 안에서 업데이트 카드로 자동 업데이트
