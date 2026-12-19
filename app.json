@@ -1,12 +1,11 @@
 {
-  "versionCode": 30037,
-  "versionName": "1.1.6",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.1.6.apk",
-  "sha256": "bc27c4a8d981ec283e97a928046cc3cf6069291fcbe90b6478960326ab23f67d",
-  "size": 5035002,
+  "versionCode": 30038,
+  "versionName": "1.1.7",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.1.7.apk",
+  "sha256": "4ed6a846e7895867d542da5a5190f75e1eb1948741b4462d2a57e106b3d3b417",
+  "size": 5040962,
   "notes": [
-    "태블릿·펼친 폴드에서 전체화면으로 보다가 세로로 돌려도 전체화면이 그대로 유지돼요. 유튜브 앱과 같아요",
-    "노래 재생 화면을 가로로 두고 댓글을 열면 화면 위쪽부터 넓게 보여요. 연 채로 돌려도 그 방향에 맞게 자리를 잡아요"
+    "사용 권한을 다시 확인해야 할 때 첫 화면에 그 이유와 요청 방법이 보여요"
   ],
-  "date": "2026-12-18"
+  "date": "2026-12-19"
 }

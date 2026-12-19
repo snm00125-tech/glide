@@ -89,6 +89,8 @@
     var m = location.pathname.match(/^\/shorts\/([\w-]{6,})/);
     if (!m) return;
     log('info', '쇼츠를 일반 플레이어로 엶: ' + m[1]);
+    // 아이폰 둘러보기: 맨 위 문서를 바꾸면 페이지를 새로 불러와 보던 목록·자리를 잃음(설계서 3-4) → 영상 칸에서 열고 둘러보기는 이전 화면으로
+    if (S.host === 'web' && S.role === 'browse') { G.send('openVideo', { url: location.origin + '/watch?v=' + m[1] }); history.back(); return; }
     location.replace('/watch?v=' + m[1]);
   }
   ['pushState', 'replaceState'].forEach(function (name) {

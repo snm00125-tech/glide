@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  var CORE_VERSION = '1.1.6';
+  var CORE_VERSION = '1.1.7';
   var CORE_API = 4; // filters.json의 minCore와 비교
 
   var W = window;
@@ -217,7 +217,7 @@
     updateCosmetic();
     updateDetectStyle();
     if (!on('skip') && SK.inAd) exitAd(SK.player, SK.video, '설정 꺼짐');
-    if (prev.quality !== S.quality) {
+    if (prev.quality !== S.quality && !webQPref()) {
       var mp = mainPlayer();
       var mv = mp && videoOf(mp);
       // 재생 중인 영상(본편 재생 2.5초 넘음·위치 2초 넘음·듣기 모드 영상)의 화질은 바꾸지 않음: 다음 영상부터 새 설정
@@ -1557,6 +1557,19 @@
   // ---------------------------------------------------------------------------
   function lsGet(k) { try { return W.localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v === null) W.localStorage.removeItem(k); else W.localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+  // 아이폰(host web, 2026-12-19 측정): 플레이어에 화질을 걸면(setPlaybackQualityRange) 유튜브가 영상 원본을 비우고 다시 불러와 시작이 멈칫함
+  //  (걸린 시점과 상관없음, PC 흉내에선 17초 멈춤도). 사파리는 연결 종류를 몰라 늘 데이터 상한(720p)이라 영상마다 그랬음.
+  //  대신 유튜브 자체 화질 선호(localStorage 'yt-player-quality', 유튜브 화질 메뉴가 쓰는 값)를 미리 넣으면 유튜브가 처음부터 그 안에서 골라 다시 불러오지 않음.
+  //  보던 영상은 그대로, 다음 영상부터. 자동이면 우리가 넣은 선호만 지움. 안드로이드는 예전 그대로(false)
+  function webQPref() {
+    if (S.host !== 'web') return false;
+    var q = S.quality, h = q === 'highest' ? 4320 : parseInt(q, 10), n = Date.now();
+    if (!(h > 0)) { if (lsGet('glide:webq') !== null) { lsSet('yt-player-quality', null); lsSet('glide:webq', null); } return true; }
+    lsSet('yt-player-quality', JSON.stringify({ data: JSON.stringify({ quality: h, previousQuality: 360 }), expiration: n + 365 * 864e5, creation: n }));
+    lsSet('glide:webq', String(h));
+    return true;
+  }
+  webQPref();
   // 보관해 둔 원래 화질 선호로 되돌림. keep: 보관본을 남겨 둠 (유튜브가 나중에 다시 써도 한 번 더 되돌릴 수 있게)
   function restoreSaverPref(keep, why) {
     if (PLATFORM !== 'android') return;
@@ -1744,6 +1757,11 @@
     // 화질을 이미 정했고 본편이 재생 중인 영상: 설정(와이파이·데이터 화질)이 바뀌어도 그대로, 다음 영상부터 (재생 중 화질 변경 = 처음부터 다시 불러옴, 1.5.5)
     if (!music && inProgress(vid)) { decidedVid = vid; return; }
     var want = listen ? '144' : S.quality; // 듣기(화면 꺼짐·음악): 144p — 1.1.1 전에는 영상 240p
+    if (!listen && S.host === 'web') {
+      // 아이폰 영상: 화질은 유튜브 선호값으로(webQPref). 직전 음악·듣기의 144p 고정이 남았으면 시작 전에 한 번 풀고 선호값을 다시 씀
+      if (listenLocked && at < 1 && !inProgress(vid)) { listenLocked = false; try { if (p.setPlaybackQualityRange) p.setPlaybackQualityRange('auto', 'auto'); } catch (e) { /* ignore */ } webQPref(); log('info', 'quality', '듣기 고정을 풀고 화질 선호(' + S.quality + ')로 [' + vid + ']'); }
+      qualityVid = vid; decidedVid = vid; return;
+    }
     if (!want || want === 'auto') {
       // 직전 듣기 모드 영상의 240p 고정이 플레이어에 남아 있으면, 새 영상을 시작할 때(재생 전) 풀어 줌
       if (!listen && listenLocked && at < 1 && !inProgress(vid)) {
