@@ -83,6 +83,11 @@
     if (WEB) css += '#glide-bright-btn,#glide-bright-bar,#glide-rot-btn,#glide-frame-btn,.gw-bell,#glide-spk{display:none!important}\n';
     // 아이폰: 링크·그림을 길게 누르면 사파리 미리보기·메뉴(콜아웃)가 Glide 길게 누르기 메뉴(480ms)보다 먼저 뜸 → 링크·그림만 끔 (글 선택·복사는 그대로, 설계서 2-11·3-11)
     if (WEB) css += 'a[href],img,yt-lockup-view-model,ytm-video-with-context-renderer,ytm-compact-video-renderer,ytm-media-item{-webkit-touch-callout:none!important}\n';
+    // 유튜브 자체 전체화면(전체화면 버튼): 유튜브는 영상 칸을 창 크기 위장 값(outerWidth/Height, 코어 installBackground = screen 크기)으로 잡음.
+    //  웹뷰의 screen 이 지금 화면과 다르면(폴드 안쪽 화면 크기가 남는 등) 영상이 화면보다 커져 위아래가 잘렸음 (2026-12-19 사용자 캡처, 폴드5 바깥 가로)
+    //  → 앱 전체화면(fullCss)처럼 영상 칸을 화면에 맞춤. 반쯤 접기는 아래 규칙(더 구체적)이 이김. 아이폰은 그대로
+    if (!WEB) css += '#player-container-id:fullscreen #movie_player .html5-video-container{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}' +
+      '#player-container-id:fullscreen #movie_player video.html5-main-video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:contain!important}\n';
     // 반쯤 접기: 영상 칸을 접힌 선 위까지 (위 'flex' 명령)
     css += 'html.glide-flex:not([data-glide-music]):not(.glide-full) #player-container-id #player.player-size{padding-bottom:0!important;height:var(--glide-flex-top)!important;max-height:none!important}' +
       'html.glide-flex:not([data-glide-music]):not(.glide-full) ytm-watch .player-size.player-placeholder{padding-bottom:0!important;height:var(--glide-flex-bottom)!important}' +
@@ -1148,7 +1153,7 @@
   ['fullscreenchange', 'glide:fullstate', 'yt-navigate-finish'].forEach(function (n) { (n === 'fullscreenchange' ? document : W).addEventListener(n, function () { try { fsTitle(); } catch (e) { /* ignore */ } }); });
   (function fsLoop() { // 다음 영상으로 넘어가 제목이 바뀌거나 유튜브가 조작부를 다시 만든 경우
     var t = 2000;
-    try { fsTitle(); ytFsKeep(); if (inFull()) { t = 800; watchControls(); } } catch (e) { /* <html> 생기기 전(문서 시작)이면 다음에 */ }
+    try { fsTitle(); ytFsKeep(); if (inFull()) { t = 800; watchControls(); } if (!WEB) fszCheck(); } catch (e) { /* <html> 생기기 전(문서 시작)이면 다음에 */ }
     G.setTimeout.call(W, fsLoop, t);
   })();
   // 세로 영상 칸을 유튜브 앱처럼 (2026-12-02): 조작부 왼쪽 위 ⌄(누르면 작은 플레이어), 조작부가 숨어 있을 때 영상 맨 아래 얇은 진행 막대.
@@ -1354,6 +1359,22 @@
   function zmRefit() { if (!zmOn()) return; var g = zmGeom(); if (!g) return; if (ZM.s <= g.fill * 1.06) zmScale(g.fill); else { var t = zmClamp(g, ZM.s, ZM.x, ZM.y); zmScale(ZM.s, t.x, t.y); } }
   W.addEventListener('resize', zmRefit);
   document.addEventListener('loadedmetadata', zmRefit, true);
+  // 전체화면 영상 크기 점검 (안드로이드, fsLoop 0.8초마다): 전체화면마다 크기를 한 줄 남기고, 확대하지 않았는데 영상이 화면 밖으로 넘치면
+  //  경고 로그 (2026-12-19 사용자: 가로 전체화면이 가끔 원래 크기가 아님 — 폰 없이 고친 길 말고 다른 원인이면 이 줄로 찾음)
+  function fszCheck() {
+    if (!inFull()) { fszCheck.on = false; return; }
+    var p = mainPlayer(), v = p && p.querySelector('video');
+    if (!v || !v.videoWidth) return;
+    var r = v.getBoundingClientRect(), ar = v.videoWidth / v.videoHeight, w = Math.min(r.width, r.height * ar), h = w / ar;
+    var x = r.left + (r.width - w) / 2, y = r.top + (r.height - h) / 2, iw = W.innerWidth, ih = W.innerHeight, pr = p.getBoundingClientRect();
+    var geo = (fullscreenEl() ? '유튜브' : '앱') + ' 전체화면, 창 ' + iw + 'x' + ih + ', 화면 ' + W.screen.width + 'x' + W.screen.height + ', 바깥 ' + W.outerWidth + 'x' + W.outerHeight +
+      ', 플레이어 ' + Math.round(pr.left) + ',' + Math.round(pr.top) + ' ' + Math.round(pr.width) + 'x' + Math.round(pr.height) + ', 영상 ' + Math.round(x) + ',' + Math.round(y) + ' ' + Math.round(w) + 'x' + Math.round(h) + ', 확대 ' + (zmOn() ? ZM.s.toFixed(2) : '없음');
+    if (!fszCheck.on) { fszCheck.on = true; log('info', '전체화면 크기: ' + geo); }
+    // 확대 중(손가락으로 벌리는 중 포함)이면 넘치는 게 정상
+    if (zmOn() || ZM.s !== 1 || !(x < -2 || y < -2 || x + w > iw + 2 || y + h > ih + 2) || Date.now() - (fszCheck.t || 0) < 10000) return;
+    fszCheck.t = Date.now();
+    log('warn', '전체화면 영상이 화면 밖으로 넘침: ' + geo);
+  }
 
   // 누르는 동안 2배속: 원래 배속은 손을 떼면 그대로 돌려놓고, 코어·편의 기능이 이 변화를 사용자 배속으로 기억하지 않게 표시
   var hold = { timer: 0, active: false, prev: 1, video: null };
