@@ -88,6 +88,10 @@
     //  → 앱 전체화면(fullCss)처럼 영상 칸을 화면에 맞춤. 반쯤 접기는 아래 규칙(더 구체적)이 이김. 아이폰은 그대로
     if (!WEB) css += '#player-container-id:fullscreen #movie_player .html5-video-container{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}' +
       '#player-container-id:fullscreen #movie_player video.html5-main-video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:contain!important}\n';
+    // 유튜브는 영상을 위로 끄는 동안 플레이어(#movie_player)를 아래 가운데 기준으로 키움(scale). 손을 떼야 되돌리는데 위로 밀기 전체화면이
+    //  그 손가락을 가져가면 1.05~1.25배로 남아 가로 전체화면 위쪽이 잘렸음 (2026-12-19 사용자 로그: 플레이어 -110,-86,1249,488 / 창 1029x402).
+    //  손동작은 유튜브에 취소를 보내고(ytTouchCancel), 앱 전체화면·작은 창에서는 이 확대를 아예 안 받음. 아이폰은 그대로
+    if (!WEB) css += 'html.glide-full #movie_player,html.glide-pip #movie_player{transform:none!important}\n';
     // 반쯤 접기: 영상 칸을 접힌 선 위까지 (위 'flex' 명령)
     css += 'html.glide-flex:not([data-glide-music]):not(.glide-full) #player-container-id #player.player-size{padding-bottom:0!important;height:var(--glide-flex-top)!important;max-height:none!important}' +
       'html.glide-flex:not([data-glide-music]):not(.glide-full) ytm-watch .player-size.player-placeholder{padding-bottom:0!important;height:var(--glide-flex-bottom)!important}' +
@@ -1809,8 +1813,17 @@
     // 손을 뗄 때까지 기다리던 Glide는 약 0.3초 늦었음 — 2026-11-20 같은 폰 녹화)
     if (T.dir === 'up' && !T.fired && dy < -A.swipeMinPx && !inFull() && onWatch()) {
       T.fired = true;
+      // 이 뒤 움직임·손 뗌은 유튜브에 안 넘기므로, 유튜브가 끄는 동안 키운 플레이어를 되돌리게 여기서 취소로 끝냄 (안드로이드만, 위 CSS 설명)
+      if (!WEB) { e.stopPropagation(); ytTouchCancel(e); }
       goFull('손동작: 위로 밀기');
     }
+  }
+  var YTC = false; // 우리가 유튜브에 보내는 가짜 취소 중 (우리 손동작 상태는 그대로 둠)
+  function ytTouchCancel(e) {
+    try {
+      YTC = true;
+      e.target.dispatchEvent(new TouchEvent('touchcancel', { bubbles: true, cancelable: true, composed: true, touches: [], targetTouches: [], changedTouches: [e.touches[0]] }));
+    } catch (x) { /* ignore */ } finally { YTC = false; }
   }
 
   document.addEventListener('touchend', function (e) {
@@ -1870,7 +1883,7 @@
     // 웹뷰 2개(1.6+ 앱)에서는 앱이 손가락을 따라 직접 작게 만듦 (페이지는 관여하지 않음)
     else if (cur.dir === 'down' && dy > A.swipeMinPx && onWatch() && !S().role) { G.send('minimize', {}); log('info', '손동작: 아래로 밀기 → 작은 화면'); }
   }, { capture: true, passive: true });
-  document.addEventListener('touchcancel', function () { T = null; holdEnd(); }, { capture: true, passive: true });
+  document.addEventListener('touchcancel', function () { if (YTC) return; T = null; holdEnd(); }, { capture: true, passive: true });
 
   // ---------------------------------------------------------------------------
   // 전체화면 '동영상 더보기' 창을 손가락으로 끌기 — 유튜브 앱과 같은 움직임·속도 (폴드2에서 두 앱을 녹화해 프레임별로 비교, 2026-11-25)
