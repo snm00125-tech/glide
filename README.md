@@ -7,6 +7,7 @@
 - `core/`: 앱이 원격으로 받는 페이지 스크립트·필터 (PC 확장의 필터 자동 업데이트도 여기서)
 - `extension/`: PC 크롬·엣지 확장 프로그램
 - `ios/`: 아이폰 시험판 (Gear 브라우저용 유저스크립트 `glide-ios.user.js`)
+- `tv/`: TV 앱 Glide TV (`GlideTV.apk` = 늘 최신, `tv.json` = TV 앱이 확인하는 최신 버전 정보)
 
 ## PC 확장 프로그램 넣기
 1. 이 저장소를 **Code → Download ZIP**으로 받아 압축을 풉니다.
@@ -15,3 +16,9 @@
 4. 열려 있던 유튜브 탭은 새로고침
 
 새 버전이 나오면 같은 폴더에 덮어쓰고 확장 프로그램 카드의 새로고침(↻)을 누르면 됩니다.
+
+## TV(안드로이드 TV·셋톱)에 Glide TV 넣기
+1. TV 앱 스토어(Play 스토어)에서 **Downloader** 설치
+2. Downloader 주소 칸에 아래 주소 입력 → 받기 → 설치
+   - `github.com/snm00125-tech/glide/raw/main/tv/GlideTV.apk` (늘 최신)
+3. 그다음부터는 TV 앱 안에서 업데이트 카드로 자동 업데이트
