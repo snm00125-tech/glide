@@ -67,8 +67,15 @@
   //  둘러보기 = 영상을 펼쳐 뒤 화면이 완전히 가려진 동안(셸이 펼친 0.4초 뒤 html.glide-sheet-full 을 붙이고, 끌기·작게·닫기 순간 뗌)
   //  영상 칸 = 영상을 닫아 둔(셸 상태 hidden) 동안, 소리 나는 것이 없을 때만.
   //  두 문서가 한 줄(메인 스레드)을 같이 써서, 안 보이는 쪽의 반복 작업(약 20개, 0.25~0.7초마다)이 보이는 쪽의 터치·움직임을 막았음
+  //  앱이 뒤에 있을 때(2단계 A9, 2026-12-20): 화면 다듬기 반복은 두 문서 모두 쉼 (화면 꺼짐·다른 앱 — 셸이 'appvis' 로 진짜 가려짐을 알림).
+  //   노래 다음 곡·재생 불가 건너뛰기·비슷한 곡 붙이기(mpLoop)와 PIP 지킴(spkLoop)은 앱이 뒤에 있어도 돌아야 해서 idleSheet 만 봄
   var IDLE = { at: 0, v: false };
-  function idleDoc() {
+  function appBg() { return WEB && APPVIS === false; }
+  function idleDoc() { return idleSheet() || appBg(); }
+  // 음악 재생 화면이 영상 화면을 덮고 있음(아이폰만): 그 아래 추천 목록은 안 보이니 목록 훑기(정보 줄·관심 없음 숨김·낚시 제목)는 쉼 (2단계 A1-b, 2026-12-20)
+  //  '영상 보기'·음악을 떠나면 바로 다시 돎. 안드로이드는 그대로
+  function musicCover() { try { return WEB && role() === 'player' && !!(MP.on && MP.el && !MP.el.hidden && !MP.showVideo); } catch (e) { return false; } }
+  function idleSheet() {
     if (!WEB) return false;
     var now = Date.now(); if (now - IDLE.at < 200) return IDLE.v;
     var v = false;
@@ -184,6 +191,17 @@
     var AB_X = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E";
     css += '.glide-spk{display:block;width:24px;height:24px;background-color:currentColor;-webkit-mask:url("' + SPK_ICON + '") center/24px 24px no-repeat}\n';
     if (WEB) css += '.glide-spk.glide-pipi{-webkit-mask-image:url("' + PIP_ICON + '")}\n';
+    // 아이패드 ⚙ 팝업 '더보기' (유튜브 아이패드 앱과 같은 2단: 화질·속도·자막·더보기 / 더보기 = 연속 재생·앰비언트·안정적인 볼륨 + Glide 기능, 2026-12-20 실기 비교)
+    if (WEB) {
+      css += '.glide-spk.glide-morei{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%273%27/%3E%3C/svg%3E")}\n';
+      css += 'html.glide-gpop:not(.glide-gmore) player-settings-menu>:is(cinematic-setting-component,stable-volume-toggle,switch-list-item-view-model,[id^=glide-]:not(#glide-more-item)){display:none!important}\n';
+      css += 'html:not(.glide-gpop) #glide-more-item,html:not(.glide-gpop) #glide-gsleep-item,html.glide-gmore #glide-more-item,html.glide-gmore player-settings-menu>yt-list-item-view-model:not([id^=glide-]){display:none!important}\n';
+      css += 'html.glide-gmore player-settings-menu{display:flex!important;flex-direction:column!important;animation:ggpin .12s ease-out}\n' +
+        'bottom-sheet-container .ytSpecBottomSheetLayoutHost :is(yt-list-item-view-model,ytm-menu-item,ytm-menu-service-item-renderer){transition:background-color .16s ease-out}' +
+        'bottom-sheet-container .ytSpecBottomSheetLayoutHost .glide-prs{background-color:var(--glide-prs)!important;transition:none!important}' +
+        'html.glide-gpop bottom-sheet-container .ytSpecBottomSheetLayoutHost{overflow:hidden!important}\n' +
+        'html.glide-gmore player-settings-menu>switch-list-item-view-model{order:-3}html.glide-gmore player-settings-menu>cinematic-setting-component{order:-2}html.glide-gmore player-settings-menu>stable-volume-toggle,html.glide-gmore #glide-gsleep-item{order:-1}\n';
+    }
     // 스마트 듣기 아이콘 (소리 막대 + 빨리 감기)
     css += '.glide-spk.glide-ssi{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23000\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M3 10v4M7 7v10M11 9v6\'/%3E%3Cpath d=\'M15 7l5 5-5 5\'/%3E%3C/svg%3E")}\n';
     css += '.glide-spk.glide-nsi{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z%27/%3E%3C/svg%3E")}\n';
@@ -472,6 +490,8 @@
       '[data-glide-pr]{transition:background-color .25s cubic-bezier(.2,0,0,1)}[data-glide-pr=on]{background-color:rgba(0,0,0,.1)!important;transition:none}html.glide-rec-dark [data-glide-pr=on]{background-color:rgba(255,255,255,.1)!important}' +
       // Glide Music 늦은 누름: 나타날 때는 바로, 손을 떼면 0.2초에 걸쳐 사라짐 (모양은 음악 CSS 의 [data-gm-pr=on])
       '[data-gm-pr=on]{transition:none!important}[data-gm-pr=off]{transition:opacity .2s cubic-bezier(.2,0,0,1),background-color .2s cubic-bezier(.2,0,0,1)!important}' +
+      // 추천 탭·설정 창·북마크·구독 묶음 창 버튼: 바탕색은 그대로 두고 그 위에 회색 막 한 겹(칩 색·둥근 모서리 그대로)
+      ':is(#glide-rec,#glide-set,#glide-bms,#glide-sgs,#glide-fbtoast) :is(button,[role="button"])[data-gm-pr=on],:is(#glide-hist-row,#glide-bm-row)[data-gm-pr=on]{background-image:linear-gradient(rgba(128,128,128,.22),rgba(128,128,128,.22))!important}' +
       // 웹뷰 기본 탭 강조(파란 rgba(51,181,229,.4))가 댓글 칸 등에 떴음 → 유튜브 앱처럼 옅은 회색(누르는 순간 켜지고 떼면 엔진이 흐리게 지움)
       'html{-webkit-tap-highlight-color:rgba(0,0,0,.1)}html.glide-rec-dark{-webkit-tap-highlight-color:rgba(255,255,255,.1)}' +
       // 탭 강조색은 물려받는 속성이라 항목에만 줌 (예전 '항목 *' 규칙은 모든 요소를 검사해 화면 전환 때 스타일 계산이 무거웠음, 2026-12-01 폰 측정 — 안쪽 1078개 모두 투명 확인)
@@ -668,6 +688,17 @@
       'html.glide-lpop bottom-sheet-container .ytSpecBottomSheetLayoutContentWrapper,html.glide-cmpop bottom-sheet-container .ytSpecBottomSheetLayoutContentWrapper{max-height:calc(100vh - 24px)!important;overflow-y:auto!important}' +
       'html.glide-lpop bottom-sheet-container .ytSpecBottomSheetLayoutDragContainer,html.glide-lpop bottom-sheet-container .ytSpecBottomSheetLayoutDragLine{display:none!important}' +
       'html.glide-lpop bottom-sheet-container ytw-scrim,html.glide-lpop bottom-sheet-container .ytWebScrimHost{background:transparent!important}' +
+      // 아이패드 ⚙ 팝업 (glide-gpop, 아이폰 웹만 붙임): 유튜브 아이패드 앱 = ⚙ 바로 아래 폭 416 팝업(손잡이·어두운 막 없음, 2026-12-20 실기 측정),
+      //  화질·속도·자막 목록은 ⚙ 왼쪽에 ⚙ 를 가리키는 폭 325 팝업. 나타날 때 살짝 커지며(scale — transform 은 유튜브 몫이라 따로)
+      'html.glide-gpop bottom-sheet-container .ytSpecBottomSheetLayoutHost{position:fixed!important;bottom:auto!important;left:auto!important;margin:0!important;max-width:none!important;border-radius:12px!important;transform:none!important;box-shadow:0 6px 24px rgba(0,0,0,.4)!important;animation:ggpin .15s cubic-bezier(.2,0,0,1)!important;transform-origin:100% 0}' +
+      'html.glide-gpop bottom-sheet-container .ytSpecBottomSheetLayoutHost:has(player-settings-menu){top:var(--ggp-top)!important;right:var(--ggp-right)!important;width:min(416px,calc(100vw - 24px))!important}' +
+      'html.glide-gpop bottom-sheet-container .ytSpecBottomSheetLayoutHost:not(:has(player-settings-menu)){top:var(--ggp-stop)!important;right:var(--ggp-sright)!important;width:min(325px,calc(100vw - 24px))!important;transform-origin:100% var(--ggp-oy,24px)}' +
+      'html.glide-gpop bottom-sheet-container .ytSpecBottomSheetLayoutHeaderWrapper{display:none!important}' +
+      'html.glide-gpop bottom-sheet-container .ytSpecBottomSheetLayoutHost:has(player-settings-menu) .ytSpecBottomSheetLayoutContentWrapper{max-height:calc(100vh - var(--ggp-top) - 12px)!important;overflow-y:auto!important}' +
+      'html.glide-gpop bottom-sheet-container .ytSpecBottomSheetLayoutHost:not(:has(player-settings-menu)) .ytSpecBottomSheetLayoutContentWrapper{max-height:calc(100vh - var(--ggp-stop) - 12px)!important;overflow-y:auto!important}' +
+      'html.glide-gpop bottom-sheet-container ytw-scrim,html.glide-gpop bottom-sheet-container .ytWebScrimHost{background:transparent!important;animation:none!important}' +
+      '#glide-gparr{position:fixed;z-index:2147483647;width:0;height:0;border:10px solid transparent;border-right:0;pointer-events:none;display:none}' +
+      '@keyframes ggpin{from{opacity:0;scale:.94}}' +
       '.ytSpecBottomSheetLayoutHost:has(player-settings-menu){animation:gqup .13s cubic-bezier(.2,0,0,1)}bottom-sheet-container:has(player-settings-menu) ytw-scrim,bottom-sheet-layout:has(player-settings-menu)~ytw-scrim{animation:gqfade .13s ease-out}' +
       '#glide-qsheet .qg{width:36px;height:4px;margin:8px auto 0;border-radius:2px;background:rgba(128,128,128,.45)}' +
       '#glide-qsheet .qh{display:flex;flex-wrap:wrap;align-items:center;padding:8px 6px 6px 20px}#glide-qsheet .qh h3{flex:1;margin:0;font:700 18px/1.3 ' + QF + '}' +
@@ -1037,10 +1068,33 @@
     if (!document.body) return;
     if (on) document.body.setAttribute('faux-fullscreen', 'true');
     else if (!fullscreenEl()) document.body.removeAttribute('faux-fullscreen');
+    if (on && WEB) fsRowSoon();
   }
+  // 아래 줄에 Glide 버튼(댓글·⋯·질문하기)을 바로 넣음: 0.8초 주기만 기다리면 유튜브 버튼이 먼저 보였다가 옆으로 밀려,
+  //  그 사이 누르면 엉뚱한 버튼이 눌렸음 (2026-12-20 PC, 아이폰 흉내)
+  function fsRowSoon() { [60, 180, 400, 800].forEach(function (ms) { G.setTimeout.call(W, function () { try { fsRow(); } catch (e) { /* ignore */ } }, ms); }); }
   // 다음 영상으로 넘어가며 유튜브가 상태를 되돌렸으면 다시 (아래 '전체화면 제목 줄' 확인 때 함께 부름)
+  var fsRowFixAt = 0;
   function ytFsKeep() {
     if (!YTFS || !appFull() || fullscreenEl() || !document.body) return;
+    // 아이폰: 전체화면에서 ⋯ 메뉴를 열면 유튜브가 아래 줄(좋아요·댓글·저장·동영상 더보기)을 비우고 메뉴를 닫아도 다시 안 채움
+    //  (2026-12-20 PC, 아이폰 흉내. 가짜 전체화면을 다시 켜기만으로는 안 되고 껐다 켜야 다시 그림) → 메뉴·창이 없을 때 1.5초에 한 번
+    var fc = WEB && document.querySelector('player-fullscreen-controls');
+    if (fc && !fc.querySelector('button') && !openSheets().length && Date.now() - fsRowFixAt > 1500) {
+      fsRowFixAt = Date.now();
+      var pp = mainPlayer();
+      if (pp && typeof pp.setFauxFullscreen === 'function') {
+        try { pp.setFauxFullscreen(false); } catch (e) { /* ignore */ }
+        G.setTimeout.call(W, function () {
+          if (!YTFS || !appFull()) return;
+          try { pp.setFauxFullscreen(true); } catch (e) { /* ignore */ }
+          document.body.setAttribute('faux-fullscreen', 'true');
+          fsRowSoon();
+          log('info', '전체화면 아래 줄이 비어 다시 그림');
+        }, 50);
+        return;
+      }
+    }
     // 유튜브가 되돌렸을 때(속성이 사라짐)만 다시: 매번 setFauxFullscreen 을 부르면 조작부가 다시 계산될 수 있음 (검토 반영)
     if (document.body.getAttribute('faux-fullscreen') === 'true') return;
     document.body.setAttribute('faux-fullscreen', 'true');
@@ -1065,6 +1119,22 @@
     e.preventDefault(); e.stopImmediatePropagation();
     goFull('유튜브 전체화면 버튼(아이폰)');
   }, true);
+  // 아이폰(요소 전체화면 없음): Glide 앱 전체화면 동안 유튜브가 스스로 전체화면을 바꾸려 하면(toggleFullscreen) 기본 영상 플레이어로 넘어감
+  //  (로그인 안 한 채 전체화면 아래 줄 좋아요·싫어요·저장 → 유튜브가 로그인 창을 띄우려고 전체화면을 '끄려' 하는데, 문서 기준으로는 전체화면이 아니라서
+  //  영상 요소 전체화면을 요청함 — 2026-12-20 PC, 아이폰 흉내. 실제 아이폰이면 webkitEnterFullscreen = 기본 플레이어)
+  //  → 앱 전체화면이면 나가기로, 아니면 앱 전체화면으로 바꿈. 요소 전체화면이 되는 기기(fullscreenEnabled)는 유튜브 것 그대로
+  if (WEB) {
+    [[W.Element && W.Element.prototype, 'requestFullscreen'], [W.Element && W.Element.prototype, 'webkitRequestFullscreen'], [W.HTMLVideoElement && W.HTMLVideoElement.prototype, 'webkitEnterFullscreen']].forEach(function (pn) {
+      var P = pn[0], n = pn[1], orig = P && P[n];
+      if (typeof orig !== 'function') return;
+      P[n] = function () {
+        if (document.fullscreenEnabled || document.webkitFullscreenEnabled || !onWatch()) return orig.apply(this, arguments);
+        if (appFull()) leaveFull('유튜브가 전체화면을 바꾸려 함(' + n + ')');
+        else goFull('유튜브가 전체화면을 열려 함(' + n + ')');
+        return n === 'webkitEnterFullscreen' ? undefined : Promise.resolve();
+      };
+    });
+  }
   function setAppFull(on) {
     if (on === appFull()) return;
     if (on) fspHold();
@@ -1234,7 +1304,7 @@
     if (show) { var w = Math.min(100, v.currentTime / v.duration * 100).toFixed(2) + '%'; if (bar.firstChild.style.width !== w) bar.firstChild.style.width = w; }
   }
   (function vpLoop() {
-    try { if (!idleDoc()) vpDecor(); } catch (e) { /* 문서 시작이면 다음에 */ }
+    try { if (!idleDoc() && !musicCover()) vpDecor(); } catch (e) { /* 문서 시작이면 다음에 */ }
     G.setTimeout.call(W, vpLoop, 250);
   })();
   // 앱 → 페이지
@@ -1780,7 +1850,8 @@
   // 안드로이드 앱(유튜브 앱)처럼: 손가락이 닿고 90ms 동안 거의 안 움직이면 그 항목 위에 옅은 누름 표시, 움직이면(스크롤) 바로 지움, 아주 빠른 탭은 뗄 때 잠깐 보임.
   // 1.8.8에서 유튜브 웹의 누름 막(손 뗄 때·스크롤 뒤에도 깜빡임)을 숨긴 뒤로 누름 표시가 아예 없어 눌렀는지 모르는 둔한 느낌이었음.
   // 유튜브 요소에는 class·position 을 붙이지 않고(목록 항목은 position static → 배치가 흔들릴 수 있음) 문서 위 고정 칸 하나를 항목 자리에 띄움
-  var PRESS_SEL = 'yt-lockup-view-model, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-compact-playlist-renderer, ytm-playlist-renderer, ytm-compact-channel-renderer, .gr-card';
+  var PRESS_SEL = 'yt-lockup-view-model, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-compact-playlist-renderer, ytm-playlist-renderer, ytm-compact-channel-renderer, .gr-card, .gr-big, .gr-small';
+  // (2026-12-20) 추천 탭 영상 카드는 a.gr-big·a.gr-small 이라 '.gr-card'(안내 칸)만으로는 누름 표시가 없었음 — 모든 버튼 누르기 점검에서 찾음
   // 2026-12-13 유튜브 앱 녹화(같은 폰): 누르고 약 0.1초에 항목 바탕만 흰 10%(#0f0f0f→#272727), 썸네일 그림은 그대로, 떼면 약 0.25초 감속하며 사라짐, 빠른 탭은 안 보임.
   // 예전엔 항목 위에 막을 덮어 썸네일까지 밝아져 '영상 전체가 눌리는' 느낌 → 항목 바탕색만(속성 하나라 배치는 그대로)
   // Glide Music 화면(음악 탭·아래 막대·재생 화면·음악 창)도 같은 늦은 누름 (2026-12-20 사용자: "음악 목록을 손으로 스크롤하면 목록·버튼이 눌리는 느낌, 그냥 스크롤만 되게"
@@ -1788,7 +1859,8 @@
   //  예전엔 CSS :active 라 손가락이 닿자마자 줄 바탕이 바뀌고 카드·버튼이 줄어들었음 → data-gm-pr (on/off) 로 바꾸고 줄어드는 움직임은 없앰.
   //  음악은 빠른 탭도 뗄 때 잠깐(0.1초) 보여 줌(재생·좋아요처럼 화면이 안 바뀌는 버튼도 눌렸는지 알게), 굴러가던 목록을 손가락으로 세운 터치는 누름 아님.
   //  눌림 모양(바탕·흐림)은 음악 CSS 의 [data-gm-pr=on] 규칙. 동영상 목록(data-glide-pr)은 예전 그대로
-  var GM_PR_ROOT = '#glide-music, [data-glide="music"], #glide-qsheet.m';
+  var GM_PR_ROOT = '#glide-music, [data-glide="music"], #glide-qsheet.m, #glide-rec, #glide-set, #glide-bms, #glide-sgs, #glide-hist-row, #glide-bm-row, #glide-fbtoast';
+  // (2026-12-20 모든 버튼 누르기 점검) 추천 탭 칩·⋮·주제 낱말, 아이폰 Glide 설정 창 칩·줄, 북마크·구독 묶음 창 버튼에 누름 표시가 없었음 → 음악과 같은 늦은 누름 (모양은 아래 [data-gm-pr=on] 공용 규칙)
   var GM_PR_SEL = 'button, [role="button"]:not(#glide-np), .gm-row, .gm-mi, .gm-ckr, .gm-sg-row, .gm-acgo, .gh-tx, .pl-row, .pl-card, .gm-card, .gm-feat, .prow, .qr, .lyo';
   var PR = { item: null, timer: 0, x: 0, y: 0, attr: 'data-glide-pr', gm: false, scrolled: 0 };
   function prShow() { PR.timer = 0; if (PR.item && PR.item.isConnected) PR.item.setAttribute(PR.attr, 'on'); }
@@ -2937,8 +3009,8 @@
       reportTopbar();
       reportPull();
       reportGeom();
-      ensureSaveButton();
-      if (CS && onWatch() && role() === 'player') { csWatch(); csEnsure(); } // CS는 아래에서 만들어짐(첫 실행 때는 아직 없음)
+      if (!musicCover()) ensureSaveButton(); // 음악 재생 화면이 덮은 동안 그 아래 버튼 줄·채널 줄은 안 보임 (아이폰 A1-b)
+      if (CS && onWatch() && role() === 'player' && !musicCover()) { csWatch(); csEnsure(); } // CS는 아래에서 만들어짐(첫 실행 때는 아직 없음)
     } } catch (e) { /* 다음 회차에 다시 */ }
     G.setTimeout.call(W, topbarLoop, onWatch() ? 1500 : 1000);
   })();
@@ -3061,6 +3133,7 @@
       if (REC && el === REC.el) continue;
       if (GM && el === GM.el) continue;
       if (el.matches && el.matches('.mobile-topbar-header, ytm-search, .fullscreen-controls')) continue;
+      if (el.closest && el.closest('html.glide-gpop')) continue; // 아이패드 ⚙ 팝업은 밀어 닫지 않음 (유튜브 앱 팝업과 같음)
       // 넓은 가로 화면의 옆 댓글·설명 칸은 아래 창이 아님 (목록을 빠르게 쓸면 닫혔음). 머리 줄(제목·✕)에서 시작한 빠른 쓸기만 닫음 — 유튜브 앱과 같음 (2026-12-18 폴드5 가로 실기)
       if (sideCol(el) && !(target.closest && target.closest('.engagement-panel-section-list-header'))) continue;
       if (el.contains(target)) return el;
@@ -3124,6 +3197,157 @@
     }, 300);
   }, { capture: true, passive: true });
 
+  // ⚙·⋮ 아래 창을 손가락으로 끌어 내리기 (아이폰, 2026-12-20 사용자: "이 팝업 창도 내려가지지도 않는다" — 유튜브 앱처럼 창 어디를 잡아도 따라 내려감)
+  //  웹은 맨 위 손잡이 줄만 끌리고 목록 위 끌기는 아무 반응이 없었음(아이패드). 목록이 맨 위일 때 아래로 끌면 창이 손가락을 1:1로 따라가고
+  //  뒤 어두운 막도 같이 옅어짐. 놓을 때 4분의 1 넘게 또는 빠르게(0.5px/ms) 내렸으면 마저 내려가며 닫힘, 아니면 제자리로.
+  //  손잡이 줄은 유튜브 것 그대로. 안드로이드는 예전 그대로(빠른 밀기 FL)
+  //  아이폰 웹킷은 첫 touchmove 에서 막지 않으면 스크롤이 시작돼 뒤 화면이 굴렀음 → 아래쪽 첫 움직임부터 막아 둠 (탭은 그대로 click)
+  var SD = null;
+  function sdHost(t) {
+    if (!t || !t.closest) return null;
+    var h = t.closest('bottom-sheet-container .ytSpecBottomSheetLayoutHost');
+    if (!h || t.closest('.ytSpecBottomSheetLayoutHeaderWrapper, input, textarea, [role=slider]')) return null;
+    if (document.documentElement.matches('.glide-cmauto, .glide-cmpop, .glide-lpop, .glide-gpop')) return null; // 팝업은 끌지 않음
+    var r = h.getBoundingClientRect();
+    return r.height > 40 && r.top < innerHeight ? h : null;
+  }
+  function sdSet(d, y, ms) {
+    d.h.style.setProperty('transition', ms ? 'transform ' + ms + 'ms cubic-bezier(.2,.9,.25,1)' : 'none', 'important');
+    d.h.style.setProperty('transform', 'translateY(' + y + 'px)', 'important');
+    if (d.sc) {
+      d.sc.style.setProperty('transition', ms ? 'opacity ' + ms + 'ms linear' : 'none', 'important');
+      d.sc.style.setProperty('opacity', String(Math.max(0, 1 - y / d.hh)), 'important');
+    }
+  }
+  function sdClear(d) {
+    d.h.style.removeProperty('transition'); d.h.style.removeProperty('transform');
+    if (d.sc) { d.sc.style.removeProperty('transition'); d.sc.style.removeProperty('opacity'); }
+  }
+  if (WEB) {
+    document.addEventListener('touchstart', function (e) {
+      SD = null;
+      if (!S().enabled || e.touches.length !== 1 || SSO.busy) return;
+      var h = sdHost(e.target);
+      if (!h) return;
+      var t = e.touches[0];
+      SD = { h: h, x: t.clientX, y: t.clientY, on: false, pts: [], scrolled: flScrolled(e.target, h) };
+    }, { capture: true, passive: true });
+    document.addEventListener('touchmove', function (e) {
+      var d = SD, t = e.touches[0];
+      if (!d || !t) return;
+      var dx = t.clientX - d.x, dy = t.clientY - d.y;
+      if (!d.on) {
+        if (d.scrolled || flScrolled(e.target, d.h) || dy < -8 || Math.abs(dx) > 16) { SD = null; return; }
+        if (dy > 0 && dy >= Math.abs(dx) && e.cancelable) e.preventDefault(); // 아래쪽이면 스크롤 시작을 막아 둠
+        if (!(dy > 8 && dy > Math.abs(dx) * 1.2)) return;
+        var sc = d.h.closest('bottom-sheet-container');
+        d.on = true; d.y0 = t.clientY; d.hh = d.h.getBoundingClientRect().height; d.sc = sc && sc.querySelector('ytw-scrim, .ytWebScrimHost');
+        FL = null; // 빠른 밀기 닫기(FL)와 겹치지 않게
+      }
+      if (e.cancelable) e.preventDefault();
+      d.pts.push([t.clientY, Date.now()]); if (d.pts.length > 6) d.pts.shift();
+      sdSet(d, Math.max(0, t.clientY - d.y0), 0);
+    }, { capture: true, passive: false });
+    var sdEnd = function (e) {
+      var d = SD; SD = null;
+      if (!d || !d.on) return;
+      var t = e.changedTouches && e.changedTouches[0];
+      var y = t ? Math.max(0, t.clientY - d.y0) : 0;
+      var a = d.pts[0], b = d.pts[d.pts.length - 1];
+      var v = a && b && b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0;
+      if (e.type === 'touchend' && (y > d.hh * 0.25 || v > 0.5)) {
+        var ms = Math.round(Math.max(110, Math.min(240, (d.hh - y) / Math.max(v, 0.9))));
+        sdSet(d, d.hh, ms);
+        G.setTimeout.call(W, function () {
+          SSO.pass = true; try { flClose(d.h); } finally { SSO.pass = false; } // 막 누름 = 유튜브가 닫음 (내려가는 움직임은 이미 했음)
+          lastGeom = ''; G.setTimeout.call(W, function () { lastGeom = ''; reportGeom(); }, 450);
+          G.setTimeout.call(W, function () { sdClear(d); }, 400); // 유튜브는 닫은 창 요소를 다시 씀
+        }, ms);
+        log('info', '창 끌어 내림 → 닫음 (' + Math.round(y) + 'px, ' + v.toFixed(2) + 'px/ms)');
+      } else {
+        sdSet(d, 0, 200);
+        G.setTimeout.call(W, function () { sdClear(d); }, 230);
+      }
+    };
+    document.addEventListener('touchend', sdEnd, { capture: true, passive: true });
+    document.addEventListener('touchcancel', sdEnd, { capture: true, passive: true });
+  }
+
+  // 아이패드 ⚙ = 유튜브 아이패드 앱처럼 팝업 (2026-12-20 실기 비교: 앱은 ⚙ 바로 아래 팝업, 화질 등은 ⚙ 왼쪽 화살표 팝업, 뒤를 어둡게 하지 않음.
+  //  웹은 화면 아래에서 올라오는 넓은 창). 아이폰(좁은 기기)은 유튜브 앱도 아래 창이라 그대로. 위치·크기는 앱 캡처 측정값(CSS px)
+  var GPOP = { b: null, subAt: 0, seen: 0, run: false, arr: null };
+  function gpWide() { return WEB && Math.min(screen.width, screen.height) >= 600 && innerWidth >= 500; }
+  function gpPlace() {
+    var b = GPOP.b, h = document.documentElement;
+    if (!b || !b.isConnected) return false;
+    var r = b.getBoundingClientRect();
+    if (!r.width) return false;
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    h.style.setProperty('--ggp-top', Math.round(cy + 27) + 'px'); // 앱: ⚙ 가운데에서 27 아래
+    h.style.setProperty('--ggp-right', Math.round(Math.max(12, innerWidth - (cx - 21))) + 'px'); // 앱: 오른쪽 끝 = ⚙ 가운데 - 21
+    var stop = Math.max(8, Math.round(cy - 50)); // 앱: 목록 팝업 위 끝 = ⚙ 가운데 - 50 (화면 위 끝까지)
+    h.style.setProperty('--ggp-stop', stop + 'px');
+    h.style.setProperty('--ggp-sright', Math.round(Math.max(12, innerWidth - (cx - 23))) + 'px'); // 화살표 끝 = ⚙ 그림 왼쪽 바로 앞
+    h.style.setProperty('--ggp-oy', Math.round(Math.max(22, cy - stop)) + 'px');
+    GPOP.cx = cx; GPOP.cy = Math.max(stop + 22, cy);
+    return true;
+  }
+  function gpOff() {
+    document.documentElement.classList.remove('glide-gpop', 'glide-gmore');
+    if (GPOP.arr) GPOP.arr.style.display = 'none';
+    GPOP.run = false; GPOP.b = null;
+  }
+  function gpTick() {
+    var h = document.documentElement;
+    if (!h.classList.contains('glide-gpop')) { gpOff(); return; }
+    var hs = [].filter.call(document.querySelectorAll('bottom-sheet-container .ytSpecBottomSheetLayoutHost'), function (x) { return x.getBoundingClientRect().height > 20; });
+    var host = hs[hs.length - 1], now = Date.now();
+    var sub = host && !host.querySelector('player-settings-menu');
+    if (host) { GPOP.seen = now; GPOP.got = true; }
+    if (host && !sub) { try { gearMoreTick(); } catch (e) { /* ignore */ } }
+    // 더보기에서 고른 줄이 다음 창(수면 등)을 열거나 메뉴가 닫혔다 다시 열리면 첫 단계로
+    if (sub || !host) h.classList.remove('glide-gmore');
+    // 목록 팝업의 화살표 (팝업 오른쪽 가운데에서 ⚙ 를 가리킴)
+    if (sub) {
+      if (!GPOP.arr) { GPOP.arr = G.el('div', { id: 'glide-gparr' }); (document.body || h).appendChild(GPOP.arr); }
+      var hr = host.getBoundingClientRect(), a = GPOP.arr;
+      a.style.left = Math.round(hr.right - 1) + 'px';
+      a.style.top = Math.round(Math.min(hr.bottom - 30, GPOP.cy) - 10) + 'px';
+      a.style.borderLeftColor = getComputedStyle(host).backgroundColor;
+      a.style.display = 'block';
+    } else if (GPOP.arr) GPOP.arr.style.display = 'none';
+    // 다 닫혔으면 풂 (⚙ 줄을 누른 뒤 다음 목록이 뜨기까지의 빈틈은 기다림)
+    if (!host && now - GPOP.seen > (GPOP.got ? 700 : 1500) && now - GPOP.subAt > 1500) { gpOff(); return; }
+    G.setTimeout.call(W, gpTick, host ? 60 : 40);
+  }
+  if (WEB) {
+    // 손가락이 닿는 순간(pointerdown)에 자리를 잡아 둠 — 유튜브 조작부는 터치로 창을 열어 click 이 안 올 수 있고, 창의 첫 장면부터 팝업이어야 함
+    var gpArm = function (e) {
+      var t = e.target, h = document.documentElement;
+      if (!t || !t.closest) return;
+      if (h.classList.contains('glide-gpop')) {
+        // 팝업 안의 줄(화질·속도·자막…) → 다음 목록도 팝업 자리로
+        if (t.closest('bottom-sheet-container .ytSpecBottomSheetLayoutHost')) GPOP.subAt = Date.now();
+        return;
+      }
+      if (!S().enabled || !gpWide()) return;
+      var b = t.closest('button');
+      if (!b || !/^(재생\s?설정|Settings)$/.test(b.getAttribute('aria-label') || '')) return; // 유튜브는 띄어쓰기에 다른 공백 글자를 씀
+      GPOP.b = b;
+      if (!gpPlace()) { GPOP.b = null; return; }
+      h.classList.add('glide-gpop'); h.classList.remove('glide-gmore');
+      GPOP.seen = Date.now(); GPOP.subAt = 0; GPOP.got = false;
+      if (!GPOP.run) { GPOP.run = true; G.setTimeout.call(W, gpTick, 60); }
+    };
+    W.addEventListener('pointerdown', gpArm, true);
+    W.addEventListener('click', gpArm, true);
+    W.addEventListener('resize', function () {
+      if (!document.documentElement.classList.contains('glide-gpop')) return;
+      if (!gpWide()) { gpOff(); return; }
+      gpPlace();
+    });
+  }
+
   // 홈 탭으로 (유튜브 앱처럼 탭 첫 화면에서 뒤로 가기 = 홈 탭). 아래 메뉴의 홈 칸을 누름 (앱 안 이동, 보던 자리 기억 그대로)
   function goHomeTab() {
     if (location.pathname === '/') return true;
@@ -3143,7 +3367,9 @@
     if (!h || !h.animate) return false;
     SSO.busy = true;
     var anims = [];
-    try { anims.push(h.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }], { duration: 130, easing: 'cubic-bezier(.3,0,1,1)', fill: 'forwards' })); } catch (e) { /* ignore */ }
+    // 아이패드 ⚙ 팝업(glide-gpop)은 내려가지 않고 0.12초에 흐려지며 닫힘 (팝업은 transform 이 막혀 있음)
+    var gpop = document.documentElement.classList.contains('glide-gpop');
+    try { anims.push(h.animate(gpop ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }], { duration: gpop ? 120 : 130, easing: gpop ? 'ease-out' : 'cubic-bezier(.3,0,1,1)', fill: 'forwards' })); } catch (e) { /* ignore */ }
     var sc = h.closest('bottom-sheet-container'); sc = sc && sc.querySelector('ytw-scrim, .ytWebScrimHost');
     if (sc && sc.animate) { try { anims.push(sc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, fill: 'forwards' })); } catch (e) { /* ignore */ } }
     // 유튜브는 닫은 창 요소를 다시 씀 → 닫힌 뒤 움직임을 걷어 내야 다음 창이 보임 (독립 검토)
@@ -3448,6 +3674,7 @@
   function mcOn() {
     if (CAP) return false;
     var s = S(); if (!s || !s.enabled) return false;
+    if (WEB) return eqWebOn() && !!(G.musicNow && G.musicNow()); // 아이폰: 이퀄라이저를 켠 동안만 (저장된 곡에만 적용되므로, ios/host-web.js 노래 저장)
     var lim = s.musicCacheMB === undefined ? 2048 : +s.musicCacheMB;
     return lim > 0 && !!(G.musicNow && G.musicNow());
   }
@@ -3837,6 +4064,74 @@
     // 맨 아래에 (2026-12-02: 유튜브 앱 ⚙ 메뉴는 화질·재생 속도·자막이 먼저 → 예전엔 맨 위에 끼어 있었음)
     tpl.parentNode.appendChild(c);
   }
+  // 아이패드 ⚙ 팝업 '더보기' 줄: 자막 줄 바로 아래. 누르면 같은 팝업이 연속 재생·앰비언트·안정적인 볼륨·Glide 기능으로 바뀜 (유튜브 아이패드 앱).
+  //  팝업(glide-gpop)이 아닐 때(아이폰 아래 창)는 CSS 가 숨김 → 아이폰·안드로이드 메뉴는 그대로
+  // 복제한 줄의 '>' 그림 칸이 비어 있으면(유튜브가 화살표 svg 를 늦게 채움) 다른 줄의 그림을 복사
+  function gearChevFill(menu, item) {
+    var ch = item && item.querySelector('.ytListItemViewModelChevronIcon');
+    if (!ch || ch.querySelector('svg')) return;
+    var src = [].filter.call(menu.querySelectorAll('.ytListItemViewModelChevronIcon'), function (x) { return x !== ch && x.querySelector('svg'); })[0];
+    if (!src) return;
+    while (ch.firstChild) ch.removeChild(ch.firstChild);
+    [].forEach.call(src.childNodes, function (n) { ch.appendChild(n.cloneNode(true)); });
+  }
+  function gearSleepSub() {
+    var s = MP.sleep || {};
+    if (s.mode === 'end') return '영상 끝나면';
+    if (s.mode === 'minutes' && s.until > Date.now()) return Math.ceil((s.until - Date.now()) / 60000) + '분 남음';
+    return '사용 안함';
+  }
+  function gearMoreTick() {
+    if (!WEB || !document.documentElement.classList.contains('glide-gpop')) return;
+    var menu = document.querySelector('player-settings-menu');
+    if (!menu) return;
+    var mi = menu.querySelector('#glide-more-item'), si = menu.querySelector('#glide-gsleep-item');
+    if (mi) gearChevFill(menu, mi);
+    if (si) { gearChevFill(menu, si); var sb = si.querySelector('[data-glide-gs-sub]'); if (sb && sb.textContent !== gearSleepSub()) sb.textContent = gearSleepSub(); }
+    if (mi && !si && !G.musicNow()) {
+      // 유튜브 아이패드 앱 '더보기'의 취침 타이머 자리 = Glide 수면 타이머 (영상 ⋯ 메뉴와 같은 창)
+      var s2 = mi.cloneNode(true);
+      s2.id = 'glide-gsleep-item';
+      var lv = [].filter.call(s2.querySelectorAll('*'), function (x) { return !x.children.length && (x.textContent || '').trim(); });
+      if (lv[0]) lv[0].textContent = '수면 타이머';
+      var sub = s2.querySelector('span.ytAttributedStringHost:not(.ytListItemViewModelTitleWrapper *)');
+      if (sub) { sub.textContent = gearSleepSub(); sub.setAttribute('data-glide-gs-sub', ''); }
+      var ic2 = s2.querySelector('.glide-spk'); if (ic2) { ic2.className = 'glide-vmi sleep'; }
+      [].forEach.call(s2.querySelectorAll('[aria-label]'), function (x) { x.setAttribute('aria-label', '수면 타이머'); });
+      s2.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        try { quCloseMenu(); } catch (x) { /* ignore */ }
+        G.setTimeout.call(W, vmSleep, 160);
+      }, true);
+      menu.appendChild(s2);
+    }
+    if (mi) return;
+    var rows = [].filter.call(menu.children, function (x) { return x.tagName === 'YT-LIST-ITEM-VIEW-MODEL' && !x.id; });
+    var cc = null, tpl = null;
+    for (var i = 0; i < rows.length; i++) {
+      var tx = (rows[i].textContent || '').trim();
+      if (/^(자막|Captions)/.test(tx)) cc = rows[i];
+      if (/^(속도|Playback speed)/.test(tx)) tpl = rows[i];
+    }
+    tpl = tpl || cc;
+    if (!tpl) return;
+    var c = tpl.cloneNode(true);
+    c.id = 'glide-more-item';
+    var leaves = [].filter.call(c.querySelectorAll('*'), function (x) { return !x.children.length && (x.textContent || '').trim(); });
+    if (!leaves.length) return;
+    leaves[0].textContent = '더보기';
+    for (var j = 1; j < leaves.length; j++) leaves[j].textContent = '';
+    var ic = c.querySelector('c3-icon, yt-icon');
+    if (ic) { while (ic.firstChild) ic.removeChild(ic.firstChild); ic.appendChild(G.el('i', { 'class': 'glide-spk glide-morei' })); }
+    [].forEach.call(c.querySelectorAll('[aria-label]'), function (x) { x.setAttribute('aria-label', '더보기'); });
+    c.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      document.documentElement.classList.add('glide-gmore');
+      log('info', '⚙ 더보기');
+    }, true);
+    var at = cc || tpl;
+    at.parentNode.insertBefore(c, at.nextSibling);
+  }
   // ⚙ 메뉴의 개발자용 항목('디버그 정보 복사'·'전문 통계')은 유튜브 앱 ⚙ 메뉴에 없음 → 숨김 (2026-12-02 같은 폰 비교)
   function gearTidy() {
     var menu = document.querySelector('player-settings-menu');
@@ -3844,6 +4139,8 @@
     [].forEach.call(menu.querySelectorAll('yt-list-item-view-model'), function (x) {
       if (/^(디버그 정보 복사|전문 통계|Copy debug info|Stats for nerds)/.test((x.textContent || '').trim()) && x.style.display !== 'none') x.style.display = 'none';
     });
+    // 아이폰·아이패드: 메뉴가 뜨자마자 복제한 Glide 줄은 '>' 그림이 아직 빈 칸 → 유튜브 줄의 그림을 복사
+    if (WEB) [].forEach.call(menu.querySelectorAll('[id^=glide-]'), function (x) { gearChevFill(menu, x); });
   }
   // 아이폰: 노래는 화면 속 화면(영상 작은 창)으로 뜨지 않게 (2026-12-19 사용자: 글라이드 뮤직은 한 줄 막대만). 노래면 브라우저 PIP 를 막고, 떠 있으면 닫음
   function pipGuard() {
@@ -3881,7 +4178,58 @@
       PPG.from = PPG.t; PPG.until = Date.now() + 5000;
     }, true);
   }
-  (function spkLoop() { try { if (!idleDoc()) { spkTick(); pipMenuTick(); abMenuTick(); ssMenuTick(); bmMenuTick(); nsMenuTick(); gearTidy(); pipGuard(); } } catch (e) { /* ignore */ } G.setTimeout.call(W, spkLoop, 300); })();
+  // 아이폰·아이패드: 메뉴·창 줄 누름 표시 (2026-12-20 아이패드 유튜브 앱 실측: 누르는 동안 줄 전체가 #212121 → #626262(흰색 29%), 떼면 사라짐.
+  //  유튜브 웹 메뉴 줄은 누르는 동안 아무 표시가 없었음 — Glide 가 넣은 줄도 같음). 밝은 글자 줄이면 흰색 29%, 어두운 글자 줄이면 검정 12%
+  var PRS = { el: null, x: 0, y: 0, t: 0 };
+  function prsOff(now) {
+    var e = PRS.el; PRS.el = null;
+    if (!e) return;
+    if (now) { e.classList.remove('glide-prs'); return; }
+    G.setTimeout.call(W, function () { if (PRS.el !== e) e.classList.remove('glide-prs'); }, Math.max(0, 110 - (Date.now() - PRS.t))); // 빠른 탭도 잠깐은 보이게
+  }
+  if (WEB) {
+    document.addEventListener('pointerdown', function (e) {
+      prsOff(true);
+      var x = e.target;
+      if (!x || !x.closest || !x.closest('bottom-sheet-container .ytSpecBottomSheetLayoutHost')) return;
+      var row = x.closest('yt-list-item-view-model, ytm-menu-item, ytm-menu-service-item-renderer');
+      if (!row || row.getBoundingClientRect().height < 30) return;
+      var c = (getComputedStyle(row).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+      row.style.setProperty('--glide-prs', (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000 > 128 ? 'rgba(255,255,255,.29)' : 'rgba(0,0,0,.12)');
+      row.classList.add('glide-prs');
+      PRS.el = row; PRS.x = e.clientX; PRS.y = e.clientY; PRS.t = Date.now();
+    }, true);
+    document.addEventListener('pointermove', function (e) { if (PRS.el && Math.abs(e.clientX - PRS.x) + Math.abs(e.clientY - PRS.y) > 10) prsOff(true); }, true);
+    document.addEventListener('pointerup', function () { prsOff(false); }, true);
+    document.addEventListener('pointercancel', function () { prsOff(true); }, true);
+    document.addEventListener('scroll', function () { if (PRS.el) prsOff(true); }, true);
+  }
+  // 아이폰·아이패드: ⚙ 메뉴가 뜨는 순간 Glide 줄 넣기·개발자 줄 숨기기를 같은 화면 그리기에서 (2026-12-20 아이패드 실측: 300ms 주기만으로는
+  //  창이 뜬 뒤 줄이 끼어들어 창이 커지고 '디버그 정보 복사·전문 통계'가 잠깐 보였음). ⚙·메뉴 안을 누르거나 뒤로 갈 때 1.2초 동안,
+  //  문서가 바뀔 때마다(MutationObserver = 그리기 전) — 화면 그리기(rAF)마다로는 유튜브가 내 처리 뒤에 글자를 채워 한 프레임(약 40ms) 보였음
+  var GMB = { until: 0, mo: null };
+  function gmbRun() {
+    if (Date.now() > GMB.until) { if (GMB.mo) { GMB.mo.disconnect(); GMB.mo = null; } return; }
+    try { if (!idleSheet() && document.querySelector('player-settings-menu')) { spkTick(); pipMenuTick(); abMenuTick(); ssMenuTick(); bmMenuTick(); nsMenuTick(); gearTidy(); gearMoreTick(); } } catch (e) { /* ignore */ }
+  }
+  function gmbStart() {
+    GMB.until = Date.now() + 1200;
+    if (GMB.mo || !W.MutationObserver) return;
+    GMB.mo = new W.MutationObserver(gmbRun);
+    GMB.mo.observe(document.body || document.documentElement, { childList: true, subtree: true, characterData: true });
+    G.setTimeout.call(W, function () { GMB.until = 0; gmbRun(); }, 1300); // 끝나면 지켜보기 그만 (바뀜이 없어도)
+  }
+  if (WEB) {
+    ['pointerdown', 'click'].forEach(function (t) {
+      document.addEventListener(t, function (e) {
+        var x = e.target; if (!x || !x.closest || role() !== 'player') return;
+        var b = x.closest('button');
+        if ((b && /^(재생\s?설정|Settings)$/.test(b.getAttribute('aria-label') || '')) || x.closest('player-settings-menu, .ytSpecBottomSheetLayoutHost')) gmbStart();
+      }, true);
+    });
+    W.addEventListener('popstate', function () { if (document.querySelector('bottom-sheet-container .ytSpecBottomSheetLayoutHost')) gmbStart(); });
+  }
+  (function spkLoop() { try { if (!idleSheet()) { if (!appBg()) { spkTick(); pipMenuTick(); abMenuTick(); ssMenuTick(); bmMenuTick(); nsMenuTick(); gearTidy(); gearMoreTick(); } pipGuard(); } } catch (e) { /* ignore */ } G.setTimeout.call(W, spkLoop, 300); })();
 
   // ===========================================================================
   // 구간 반복 A–B (2026-11-27 사용자): 영상은 ⚙ 설정 메뉴 '구간 반복', 노래는 재생 화면 ⋮ 메뉴 '구간 반복'.
@@ -4476,7 +4824,7 @@
       if (wid && wh) { var wm = DA.mem[wid]; if (!wm || Date.now() - wm.at > DA_TTL) daNeed(wid); else daSetTitle(wh, wid, wm.t); }
     }
   }
-  (function daLoop() { try { if (!idleDoc()) daScan(); } catch (e) { /* ignore */ } G.setTimeout.call(W, daLoop, 700); })();
+  (function daLoop() { try { if (!idleDoc() && !musicCover()) daScan(); } catch (e) { /* ignore */ } G.setTimeout.call(W, daLoop, 700); })();
   W.addEventListener('scroll', function () { if (daOn()) daSoon(); }, { capture: true, passive: true });
 
   // ===========================================================================
@@ -4836,9 +5184,10 @@
     var u = ytUrl(href);
     if (!u) return;
     // 동영상 화면에서 첫 곡으로 넘어갈 때도(아직 음악 화면 아님) 곡으로 넘어가는 중 표시 (2026-12-13)
-    if (role() === 'player' && u.pathname === '/watch' && (MP.on || u.searchParams.get('glide_music') === '1')) { var nv = u.searchParams.get('v'); if (nv) { LM.want = null; if (LM.el) lmStop(); MQNAV.id = nv; MQNAV.at = Date.now(); G.send('musicNav', { vid: nv }); } }
+    if (role() === 'player' && u.pathname === '/watch' && (MP.on || u.searchParams.get('glide_music') === '1')) { var nv = u.searchParams.get('v'); if (nv) { LM.want = null; if (LM.el) lmStop(); MQNAV.id = nv; MQNAV.at = Date.now(); if (WEB) { try { lmWebTick(true); } catch (e) { /* ignore */ } } else G.send('musicNav', { vid: nv }); } }
     // 화면 없는 음악 재생(앱이 꺼진 채 위젯 ▶): 웹뷰가 화면을 그리지 않아 유튜브 앱 안 이동이 약 10초 걸림 → 새로 불러옴 (약 2초)
-    if ((S().headless || BG_BORN) && role() === 'player' && u.pathname === '/watch') { goDoc(u.pathname + u.search + u.hash); return; }
+    // 아이폰은 빼고: 뒤에서 문서를 새로 불러오면 '사용자가 손댄 문서'가 아니게 되어 다음 곡이 안 나옴(docs/research/ios-background.md 4.4) → 앱 안 이동 그대로 (2단계 A9)
+    if ((S().headless || (BG_BORN && !WEB)) && role() === 'player' && u.pathname === '/watch') { goDoc(u.pathname + u.search + u.hash); return; }
     // 이퀄라이저가 유튜브 영상 요소를 잡은 페이지에서 보통 영상을 열면 새로 불러옴 (동영상 소리는 Web Audio 를 거치지 않게)
     if (typeof EQ !== 'undefined' && EQ.yt && role() === 'player' && u.pathname === '/watch' && !/[?&]glide_(music|mv)=1/.test(u.search)) { log('info', '이퀄라이저 → 보통 영상은 새로 불러옴'); goDoc(u.pathname + u.search + u.hash); return; }
     var a = document.createElement('a');
@@ -5537,12 +5886,14 @@
   }
   function gvStart() {
     if (GV.obs || !document.body || typeof MutationObserver !== 'function') return;
-    GV.obs = new MutationObserver(function () { if (!GV.t) GV.t = G.setTimeout.call(W, function () { try { gvScan(); } catch (e) { GV.t = 0; } }, 150); });
+    GV.obs = new MutationObserver(function () { if (!GV.t) GV.t = G.setTimeout.call(W, function () { if (idleDoc() || musicCover()) { GV.t = 0; GV.dirty = true; return; } try { gvScan(); } catch (e) { GV.t = 0; } }, 150); });
     GV.obs.observe(document.body, { childList: true, subtree: true, characterData: true });
     try { gvScan(); } catch (e) { /* ignore */ }
   }
   // 아이폰(WEB)은 영상 화면이 iframe#glide-sheet 안이라 W.top !== W (다른 프레임은 맨 위에서 이미 돌아감) → 영상 아래 추천에도 정보 줄 (설계서 2-28)
   if (W.top === W || WEB) { if (document.body) gvStart(); else document.addEventListener('DOMContentLoaded', gvStart, { once: true }); }
+  // 쉬는 동안 바뀐 목록은 다시 보이면 한 번 훑음 (아이폰만 쉼)
+  if (WEB) (function gvWake() { try { if (GV.dirty && !idleDoc() && !musicCover()) { GV.dirty = false; gvScan(); } } catch (e) { /* ignore */ } G.setTimeout.call(W, gvWake, 700); })();
 
   // ===========================================================================
   // 다음에 재생 (1.8.6, 재생 대기열): 영상 ⋮ 메뉴 맨 위에 '다음에 재생' → 앱이 대기열에 넣음(아무것도 안 보고 있으면 바로 재생).
@@ -5689,7 +6040,7 @@
       if (!box.getAttribute('data-glide-fb')) fbHide(box, true);
     });
   }
-  (function fbLoop() { try { if (!idleDoc()) fbSweep(); } catch (e) { /* ignore */ } G.setTimeout.call(W, fbLoop, WEB ? 300 : 700); })();
+  (function fbLoop() { try { if (!idleDoc() && !musicCover()) fbSweep(); } catch (e) { /* ignore */ } G.setTimeout.call(W, fbLoop, WEB ? 300 : 700); })();
   // 아이폰: 낱말·주제를 바꾸면 그려진 목록을 다시 봄 (이 훑기로 숨긴 것은 풀고 다시 판단)
   if (WEB) G.onSettings(function () {
     FB.btGen = (FB.btGen || 0) + 1;
@@ -5957,7 +6308,7 @@
       if (on !== bs[i].hasAttribute('data-glide-subbed')) { if (on) bs[i].setAttribute('data-glide-subbed', ''); else bs[i].removeAttribute('data-glide-subbed'); }
     }
   }
-  (function subLoop() { try { if (onYT() && S().enabled && !idleDoc()) subLook(); } catch (e) { /* ignore */ } G.setTimeout.call(W, subLoop, 700); })();
+  (function subLoop() { try { if (onYT() && S().enabled && !idleDoc() && !musicCover()) subLook(); } catch (e) { /* ignore */ } G.setTimeout.call(W, subLoop, 700); })();
   W.addEventListener('click', function (e) {
     if (SUBS.pass || !S().enabled || !onYT()) return;
     var t = e.target, b = t && t.closest && t.closest('yt-subscribe-button-view-model button, .slim-subscribe-button button, ytm-subscribe-button-renderer button');
@@ -6613,6 +6964,7 @@
       // 트렌드 검색어
       '.gr-words{display:flex;gap:6px;padding:0 12px 12px;overflow-x:auto;scrollbar-width:none}.gr-words::-webkit-scrollbar{display:none}' +
       '.gr-word{all:unset;flex:none;white-space:nowrap;padding:5px 10px;border-radius:14px;background:rgba(255,78,69,.12);color:var(--gr-red);font:500 13px/1.3 ' + F + ';cursor:pointer}' +
+      '.gr-word.ld{background:var(--gr-red);color:#fff;animation:grwld .7s ease-in-out infinite alternate}@keyframes grwld{to{opacity:.55}}' +
       // 안내 카드·상태
       '.gr-tip{display:flex;align-items:center;gap:10px;margin:2px 12px 4px;padding:10px 10px 10px 14px;border-radius:12px;background:' + C + ';font:500 14px/1.4 ' + F + '}' +
       '.gr-tip i{flex:none;width:20px;height:20px;background-color:' + BLUE + ';-webkit-mask:url("' + SPARK_F + '") center/18px 18px no-repeat}.gr-tip span{flex:1;min-width:0}' +
@@ -6963,7 +7315,9 @@
       var words = G.el('div', { 'class': 'gr-words' });
       REC.trendWords.slice(0, 10).forEach(function (w) {
         var have = bySrc('trend').some(function (s) { return s.tag.label === w; });
-        words.appendChild(recBtn('gr-word', '# ' + w, function () { if (have) recGo('trend', w); else recSearchWord(w); }));
+        // 아직 안 찾은 낱말은 찾는 데 0.4~0.6초 → 누르는 순간 칩을 고른 모양으로 바꿔 눌렸음을 보임 (2026-12-20 모든 버튼 누르기 점검: 그동안 화면 변화가 없었음)
+        var wb = recBtn('gr-word', '# ' + w, function () { if (have) { recGo('trend', w); return; } if (wb.classList.contains('ld')) return; wb.classList.add('ld'); recSearchWord(w, wb); });
+        words.appendChild(wb);
       });
       sec.appendChild(words);
       var shelf = fresh(tr);
@@ -6986,9 +7340,13 @@
     REC.moreList = list;
   }
   // 트렌드 검색어 중 아직 영상을 받지 않은 것: 받아서 트렌드 보기로
-  function recSearchWord(w) {
+  function recSearchWord(w, b) {
     REC.more.textContent = '‘' + w + '’ 영상을 찾는 중…';
-    recSearch(w, SP_WEEK, { kind: 'trend', label: w }).then(function (s) { REC.srcs.push(s); recAddAll([s]); recGo('trend', w); });
+    // 못 받으면(recSearch 는 빈 목록으로 끝남) 칩을 되돌리고 알림 — 예전엔 빈 화면으로 넘어갔음
+    recSearch(w, SP_WEEK, { kind: 'trend', label: w }).then(function (s) {
+      if (!s || !s.items || !s.items.length) { if (b) b.classList.remove('ld'); REC.more.textContent = ''; fbToast('‘' + w + '’ 영상을 불러오지 못했어요', null); return; }
+      REC.srcs.push(s); recAddAll([s]); recGo('trend', w);
+    });
   }
 
   // ---- 설정 (아래에서 올라오는 창): 내 주제 · 골라 보기(묶음별) · 섞는 방법 ----
@@ -10988,7 +11346,7 @@
       '#glide-mp .eqp{display:flex;gap:6px;margin:10px -16px 4px;padding:0 16px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 24px),transparent)}#glide-mp .eqp::-webkit-scrollbar{display:none}' +
       '#glide-mp .sl .eqp button{all:unset;flex:none;width:auto;padding:8px 13px;border-radius:17px;background:rgba(255,255,255,.08);font:600 13px/1 ' + F + ';white-space:nowrap;cursor:pointer}' +
       '#glide-mp .sl .eqp button[aria-pressed=true]{background:#DDF46A;color:#111}#glide-mp .sl .eqp button[aria-disabled=true]{opacity:.45}#glide-mp .sl .eqp button[aria-disabled=true][aria-pressed=true]{opacity:1}' +
-      '#glide-mp .eqlb{margin:14px 2px 8px;font:700 12px/1 ' + F + ';color:rgba(255,255,255,.55)}' +
+      '#glide-mp .eqlb{margin:14px 2px 8px;font:700 12px/1 ' + F + ';color:rgba(255,255,255,.55)}#glide-mp .eqnote{margin:16px 2px 0;font:500 12px/1.5 ' + F + ';color:rgba(255,255,255,.55);word-break:keep-all}#glide-mp .eqnote .eqn2{margin-top:2px;color:rgba(255,255,255,.8)}#glide-mp .eqst{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}#glide-mp .eqclr{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:16px;background:rgba(255,255,255,.1);color:#fff;font:600 12px/1 ' + F + ';white-space:nowrap;cursor:pointer}#glide-mp .eqclr[hidden],#glide-mp .eqn2[hidden]{display:none}' +
       '#glide-mp .eqm{display:flex;gap:8px;margin:0 -16px;padding:0 16px 2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 24px),transparent)}#glide-mp .eqm::-webkit-scrollbar{display:none}' +
       '#glide-mp .sl .eqm button{all:unset;flex:none;box-sizing:border-box;width:136px;min-height:68px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s,transform .15s}#glide-mp .sl .eqm button[data-gm-pr=on]{background:rgba(255,255,255,.14)}' +
       '#glide-mp .eqm b{display:block;font:700 14px/1.25 ' + F + '}#glide-mp .eqm span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;white-space:normal;font:500 11.5px/1.35 ' + F + ';color:rgba(255,255,255,.55)}' +
@@ -11144,7 +11502,7 @@
     // 조작 줄 (2026-12-13 사용자: 재생 버튼은 작게·이전/다음은 크게, 셔플·반복은 한 자리에서 눌러 바꾸고, 셔플 자리엔 이퀄라이저)
     // 아이폰(WEB)은 이퀄라이저를 못 씀(MSE 영상의 소리가 Web Audio 로 안 넘어와 켜면 무음, WebKit bug 266922) → 그 자리는 수면 타이머
     MP.eqb = WEB ? mpCtl('sm', 'moon', '수면 타이머', mpSleepSheet) : mpCtl('sm', 'eq', '이퀄라이저', mpEqSheet);
-    MP.play = mpCtl('big', 'pause', '재생/일시정지', function () { var v = mpVideo(); if (v) { if (v.paused) v.play(); else v.pause(); } });
+    MP.play = mpCtl('big', 'pause', '재생/일시정지', function () { var v = mpVideo(); if (v) { if (v.paused) v.play(); else { MP.userPause = Date.now(); v.pause(); } } });
     MP.mode = mpCtl('sm', 'repeat', '재생 방식', mpModeNext);
     MP.el = G.el('div', { id: 'glide-mp', 'class': 'big tt', 'data-glide': 'music', hidden: '' }, [
       MP.bg, head, MP.art,
@@ -11694,7 +12052,7 @@
     // 재생 방식은 창을 닫지 않고 그 자리에서 바꿈 (조작 줄 오른쪽 버튼과 같은 순서)
     row(modeIc(md), '재생 방식', function (b, em) { mpModeNext(); var m = mpModeOf(mpSession()); em.textContent = MP_MODE_NAME[m]; b.firstChild.style.webkitMaskImage = 'url("' + gmIcon(modeIc(m)) + '")'; }, MP_MODE_NAME[md], true);
     var eqo = eqGet();
-    if (!WEB) row('eq', '이퀄라이저', mpEqSheet, eqo.on ? eqName(eqo) : '끔');
+    if (!WEB || eqWebOk()) row('eq', '이퀄라이저', mpEqSheet, eqo.on ? eqName(eqo) : '끔');
     row('moon', '수면 타이머', mpSleepSheet, mpSleepLabel() || '끔');
     row('abrep', abOn() ? '구간 반복 끝내기' : '구간 반복', abStep);
     var md = gmLsGet(GM_DATA), mb = (md && md.m === gmMonth() ? md.b || 0 : 0) + MCD.b, ln = md && md.m === gmMonth() ? md.local || 0 : 0;
@@ -12203,11 +12561,21 @@
     gmToastPlayer('재생할 수 없는 곡이라 다음 곡으로 넘겼어요');
     mpNext();
   }
+  // 아이폰·아이패드: LP판이 곡 시작 때 '돌다 멈췄다 다시 돎' (2026-12-20 아이패드 실측, 0.05초 기록: 재생 신호(아직 데이터 없음)에 돌기 시작 →
+  //  0.6초 멈춤 → 소리가 나며 다시 돎). → 데이터가 있을 때(readyState 3 이상)만 돌기 시작하고, 1초 안의 잠깐 멈춤·버퍼링은 그대로 돎.
+  //  재생 버튼으로 멈추면 바로 멈춤. 회전 자체는 화면 합성기에서 돌아 페이지가 바빠도 끊기지 않음(페이지를 3초 막아도 60fps, 아이패드 측정)
+  function mpSpinWant(v, want) {
+    var now = Date.now();
+    if (want && v && v.readyState >= 3) { MP.spinAt = now; return true; }
+    if (now - (MP.userPause || 0) < 1500 || SHEETMODE === 'mini' || SHEETMODE === 'hidden') return false;
+    return MP.vin.classList.contains('on') && now - (MP.spinAt || 0) < 1000;
+  }
   function mpTick() {
     try { lmSync(); } catch (e) { /* ignore */ }
     // 저장된 곡을 곡 정보보다 먼저 틀면(위젯 ▶ 로 새로 불러온 화면, 세션이 24시간 지난 곡) 제목이 'YouTube'로 알려졌음 (2026-12-12 폰) → 플레이어가 곡 정보를 알면 다시 알림
     try { if (LM.el && LM.repVid === LM.vid && (!LM.repTitle || LM.repTitle === 'YouTube') && (LM.repTry = (LM.repTry || 0) + 1) < 60) lmReport(); else if (!LM.el) LM.repTry = 0; } catch (e) { /* ignore */ }
     var on = mpIsMusic();
+    if (WEB) { try { lmWebTick(on); } catch (e) { /* ignore */ } } // 아이폰 이퀄라이저: 저장된 곡이면 그 파일로
     try { mpgTick(on); } catch (e) { /* ignore */ }
     try { mpBadTick(on); } catch (e) { /* ignore */ }
     try { mpRadioTick(on); } catch (e) { /* ignore */ }
@@ -12231,6 +12599,14 @@
     // 들은 순서 기록 (이전 곡)
     var pl0 = cur0 ? mpPlayedId(cur0) : '';
     if (on && pl0) { var sp = mpSession(); if (sp) { sp.played = sp.played || []; if (sp.played[sp.played.length - 1] !== pl0) { sp.played.push(pl0); sp.played = sp.played.slice(-200); gmLsSet(GM_KEY, sp); } } }
+    // 앱이 뒤에 있으면(아이폰 화면 꺼짐·다른 앱) 화면 그리기(크기 재기·버튼·가사·작은 플레이어 칸 알림)는 쉼 — 곡 기록과 저장된 곡 다루기만 (2단계 A9)
+    //  앞으로 오면 다음 회차에 곡이 바뀐 것까지 한 번에 그림
+    if (appBg()) {
+      var vb = mpVid();
+      if (on && vb && vb !== MP.bgVid) { var ib = mpInfo(vb); if (ib.title) { MP.bgVid = vb; gmRecentAdd(ib); } }
+      if (LM.el) { lmQuiet(); LM.el.loop = rep0 === 'one'; }
+      return;
+    }
     var pip = h.classList.contains('glide-pip');
     var show = on && !MP.showVideo && !inFull() && !pip;
     if (!show) { if (MP.el && !MP.el.hidden) { MP.el.hidden = true; reportGeom(); } if (on && MP.showVideo && !inFull() && !pip) mpVideoBack(); else if (MP.back) { MP.back.remove(); MP.back = null; } return; }
@@ -12290,7 +12666,8 @@
     if (vv && !MP.drag) mpDraw(vv.currentTime, vv.duration);
     MP.play.firstChild.style.webkitMaskImage = 'url("' + gmIcon(playing ? 'pause' : 'play') + '")';
     MP.play.setAttribute('aria-label', playing ? '일시정지' : '재생');
-    MP.vin.classList.toggle('on', playing && SHEETMODE !== 'mini' && SHEETMODE !== 'hidden');
+    var spin = playing && SHEETMODE !== 'mini' && SHEETMODE !== 'hidden';
+    MP.vin.classList.toggle('on', WEB ? mpSpinWant(vv, spin) : spin);
     // 위 줄 가운데: 남은 곡 수 (누르면 대기열)
     // 위 줄 가운데: 어디서 재생 중인지 (세션의 src: 차트·플레이리스트·검색…). 모르면(예전 세션·위젯) 남은 곡 수
     var src = s && s.src, eb = src ? src.k : '지금 재생 중';
@@ -12523,6 +12900,10 @@
     var md = eqMode(o); if (md) return md.g.join() === o.g.join() ? md.n : md.n + ' · 직접 맞춤';
     return EQ_PRE.some(function (x) { return x[0] === o.p && x[1].join() === o.g.join(); }) ? o.p : '직접 맞춤';
   }
+  // 아이폰 이퀄라이저(2026-12-20): 영상 칸 문서 · 소리 세션(navigator.audioSession — 뒤에서도 웹 오디오가 끊기지 않게) · 노래 저장(host-web)이 있을 때만
+  function eqWebOk() { try { return WEB && role() === 'player' && !!navigator.audioSession && !!(W.AudioContext || W.webkitAudioContext) && !!W[Symbol.for('glide.local')]; } catch (e) { return false; } }
+  var EQW = { t: 0, v: false };
+  function eqWebOn() { if (!WEB) return false; var n = Date.now(); if (n - EQW.t < 1000) return EQW.v; EQW.t = n; var o = eqGet(); return (EQW.v = eqWebOk() && !!o.on && !eqFlat(o)); }
   function eqFlat(o) { var md = eqMode(o); return !o.g.some(function (x) { return x; }) && !(md && (md.c || md.s || md.r || md.v)); }
   // 공연장 울림: 1.8초 동안 줄어드는 잡음 (좌우 따로)
   function eqImpulse(ctx) {
@@ -12531,10 +12912,41 @@
     return b;
   }
   function eqWake() { try { if (EQ.ctx && EQ.ctx.state !== 'running') EQ.ctx.resume(); } catch (e) { /* ignore */ } }
+  function eqBuild(night) {
+    var AC = W.AudioContext || W.webkitAudioContext; if (!AC) return false;
+    // 아이폰: 소리 세션을 '재생'으로 (안 하면 화면을 끄거나 다른 앱으로 가면 웹 오디오가 끊김, docs/research/ios-background.md)
+    if (WEB) { try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) { /* ignore */ } }
+    // 동영상(밤 소리)이 먼저 만들면 지연이 적은 'interactive': 소리 줄을 거친 소리는 늦게 나는 만큼 화면보다 뒤처짐(입 모양). 음악은 화면이 없어 'playback'(배터리)
+    // 밤 소리를 켜 둔 사람은 음악이 먼저 만들어도 'interactive' (나중에 같은 소리 줄에 영상이 붙음 — 검토 반영)
+    EQ.ctx = new AC({ latencyHint: (night || nsOn()) ? 'interactive' : 'playback' });
+    EQ.srcs = new WeakMap();
+    var cx = EQ.ctx;
+    EQ.pre = cx.createGain();
+    EQ.pre.channelCount = 2; EQ.pre.channelCountMode = 'explicit'; EQ.pre.channelInterpretation = 'speakers'; // 한 채널 곡도 좌우 둘로 (좌우 섞기에서 한쪽만 나지 않게)
+    // 좌우 섞기: 왼→왼·왼→오른·오른→왼·오른→오른 (보통 1·0·0·1)
+    var sp = cx.createChannelSplitter(2), mg = cx.createChannelMerger(2);
+    EQ.pre.connect(sp);
+    EQ.mx = [0, 1, 2, 3].map(function (i) { var g = cx.createGain(); g.gain.value = i === 0 || i === 3 ? 1 : 0; sp.connect(g, i < 2 ? 0 : 1); g.connect(mg, 0, i % 2); return g; });
+    var prev = mg;
+    EQ.f = EQ_HZ.map(function (hz, i) { var f = cx.createBiquadFilter(); f.type = 'peaking'; f.frequency.value = hz; f.Q.value = eqQ(i, 0, cx.sampleRate); f.gain.value = 0; prev.connect(f); prev = f; return f; });
+    // 노래 연습: 가운데를 빼면 저음(가운데에 있음)도 빠짐 → 140Hz 아래만 원래 소리에서 다시 더함 (평소 0)
+    EQ.lp = cx.createBiquadFilter(); EQ.lp.type = 'lowpass'; EQ.lp.frequency.value = 140; EQ.kb = cx.createGain(); EQ.kb.gain.value = 0;
+    EQ.pre.connect(EQ.lp); EQ.lp.connect(EQ.kb); EQ.kb.connect(EQ.f[0]);
+    // 큰 소리 누르기: 평소 기준 0dB·비율 1 = 그대로 (크롬이 줄인 만큼 저절로 키워 줌)
+    EQ.comp = cx.createDynamicsCompressor(); EQ.comp.threshold.value = 0; EQ.comp.ratio.value = 1; EQ.comp.knee.value = 0; EQ.comp.attack.value = 0.01; EQ.comp.release.value = 0.25;
+    EQ.post = cx.createGain();
+    prev.connect(EQ.comp); EQ.comp.connect(EQ.post); EQ.post.connect(cx.destination);
+    // 울림 (공연장): 그림(impulse)은 처음 쓸 때 만듦, 평소 0
+    EQ.rv = cx.createConvolver(); EQ.wet = cx.createGain(); EQ.wet.gain.value = 0;
+    EQ.post.connect(EQ.rv); EQ.rv.connect(EQ.wet); EQ.wet.connect(cx.destination);
+    log('info', '이퀄라이저 준비 (' + EQ.ctx.state + ', ' + EQ.ctx.sampleRate + 'Hz, ' + (night ? '밤 소리' : '음악') + ', 지연 ' + Math.round(((EQ.ctx.baseLatency || 0) + (EQ.ctx.outputLatency || 0)) * 1000) + 'ms)');
+    return true;
+  }
   function eqTick(on) {
-    if (WEB) return; // 아이폰: 소리 줄을 만들면 무음이 될 수 있음 (위 조작 줄 주석)
+    // 아이폰: 유튜브 스트리밍 소리(MSE·ManagedMediaSource)를 이으면 무음(WebKit 266922) → 저장된 곡(소리 요소 LM)만 (아래 lmWebTick)
+    if (WEB && !eqWebOk()) return;
     // night: 동영상 '밤 소리 고르게' (음악이 아닐 때만). 음악 이퀄라이저와 같은 소리 줄을 씀(영상 요소 하나에 소리 줄은 하나만 붙일 수 있음)
-    var o = eqGet(), el = mpVideo(), night = !on && nsWant(), want = (on && o.on && !eqFlat(o)) || night;
+    var o = eqGet(), el = mpVideo(), night = !WEB && !on && nsWant(), want = (on && o.on && !eqFlat(o) && (!WEB || (!!el && el === LM.el))) || night;
     if (EQ.yt && !on && role() === 'player' && location.pathname === '/watch') {
       if (!EQ.offAt) EQ.offAt = Date.now();
       else if (Date.now() - EQ.offAt > 3000 && !EQ.reloaded) {
@@ -12545,31 +12957,7 @@
     } else EQ.offAt = 0;
     if (!EQ.ctx) {
       if (!want || !el) return;
-      var AC = W.AudioContext || W.webkitAudioContext; if (!AC) return;
-      // 동영상(밤 소리)이 먼저 만들면 지연이 적은 'interactive': 소리 줄을 거친 소리는 늦게 나는 만큼 화면보다 뒤처짐(입 모양). 음악은 화면이 없어 'playback'(배터리)
-      // 밤 소리를 켜 둔 사람은 음악이 먼저 만들어도 'interactive' (나중에 같은 소리 줄에 영상이 붙음 — 검토 반영)
-      EQ.ctx = new AC({ latencyHint: (night || nsOn()) ? 'interactive' : 'playback' });
-      EQ.srcs = new WeakMap();
-      var cx = EQ.ctx;
-      EQ.pre = cx.createGain();
-      EQ.pre.channelCount = 2; EQ.pre.channelCountMode = 'explicit'; EQ.pre.channelInterpretation = 'speakers'; // 한 채널 곡도 좌우 둘로 (좌우 섞기에서 한쪽만 나지 않게)
-      // 좌우 섞기: 왼→왼·왼→오른·오른→왼·오른→오른 (보통 1·0·0·1)
-      var sp = cx.createChannelSplitter(2), mg = cx.createChannelMerger(2);
-      EQ.pre.connect(sp);
-      EQ.mx = [0, 1, 2, 3].map(function (i) { var g = cx.createGain(); g.gain.value = i === 0 || i === 3 ? 1 : 0; sp.connect(g, i < 2 ? 0 : 1); g.connect(mg, 0, i % 2); return g; });
-      var prev = mg;
-      EQ.f = EQ_HZ.map(function (hz, i) { var f = cx.createBiquadFilter(); f.type = 'peaking'; f.frequency.value = hz; f.Q.value = eqQ(i, 0, cx.sampleRate); f.gain.value = 0; prev.connect(f); prev = f; return f; });
-      // 노래 연습: 가운데를 빼면 저음(가운데에 있음)도 빠짐 → 140Hz 아래만 원래 소리에서 다시 더함 (평소 0)
-      EQ.lp = cx.createBiquadFilter(); EQ.lp.type = 'lowpass'; EQ.lp.frequency.value = 140; EQ.kb = cx.createGain(); EQ.kb.gain.value = 0;
-      EQ.pre.connect(EQ.lp); EQ.lp.connect(EQ.kb); EQ.kb.connect(EQ.f[0]);
-      // 큰 소리 누르기: 평소 기준 0dB·비율 1 = 그대로 (크롬이 줄인 만큼 저절로 키워 줌)
-      EQ.comp = cx.createDynamicsCompressor(); EQ.comp.threshold.value = 0; EQ.comp.ratio.value = 1; EQ.comp.knee.value = 0; EQ.comp.attack.value = 0.01; EQ.comp.release.value = 0.25;
-      EQ.post = cx.createGain();
-      prev.connect(EQ.comp); EQ.comp.connect(EQ.post); EQ.post.connect(cx.destination);
-      // 울림 (공연장): 그림(impulse)은 처음 쓸 때 만듦, 평소 0
-      EQ.rv = cx.createConvolver(); EQ.wet = cx.createGain(); EQ.wet.gain.value = 0;
-      EQ.post.connect(EQ.rv); EQ.rv.connect(EQ.wet); EQ.wet.connect(cx.destination);
-      log('info', '이퀄라이저 준비 (' + EQ.ctx.state + ', ' + EQ.ctx.sampleRate + 'Hz, ' + (night ? '밤 소리' : '음악') + ', 지연 ' + Math.round(((EQ.ctx.baseLatency || 0) + (EQ.ctx.outputLatency || 0)) * 1000) + 'ms)');
+      if (!eqBuild(night)) return;
     }
     var ctx = EQ.ctx, playing = el && !el.paused && !el.ended;
     // 쉼: 멈췄거나, 재생 중이어도 소리 줄에 안 붙었고 붙일 일도 없으면(밤 소리를 끈 영상 등 — 소리 없이 깨어 있으면 배터리만 씀, 검토 반영)
@@ -12607,7 +12995,32 @@
     if (md && md.r && !EQ.rv.buffer) EQ.rv.buffer = eqImpulse(ctx);
     EQ.wet.gain.setTargetAtTime(md && md.r ? 0.25 : 0, t, T);
   }
-  function eqSave(o) { gmLsSet(EQ_KEY, o); try { eqTick(MP.on); } catch (e) { /* ignore */ } }
+  function eqSave(o) {
+    gmLsSet(EQ_KEY, o); EQW.t = 0;
+    if (WEB) { try { eqWebGesture(); } catch (e) { /* ignore */ } }
+    try { eqTick(MP.on); } catch (e) { /* ignore */ }
+    if (WEB) { try { lmWebTick(MP.on); } catch (e) { /* ignore */ } } // 끄면 이 손동작 안에서 유튜브로 이어 재생(손동작 밖에서는 재생이 막힐 수 있음)
+  }
+  // 아이폰 이퀄라이저 창 아래: 저장된 곡에만 적용된다는 것 · 지금 곡 상태 · 저장된 곡 수·크기 · 모두 지우기(두 번 눌러)
+  function eqWebNote() {
+    var L = W[Symbol.for('glide.local')];
+    var st = G.el('span'), clr = G.el('button', { type: 'button', 'class': 'eqclr', text: '모두 지우기' }), cur = G.el('div', { 'class': 'eqn2' });
+    var nt = G.el('div', { 'class': 'eqnote' }, [G.el('div', { text: '저장된 곡에만 적용 · 켠 채 끝까지 들은 곡이 이 기기에 저장돼요(최대 1GB)' }), cur, G.el('div', { 'class': 'eqst' }, [st, clr])]);
+    var draw = function () {
+      var v = mpVid();
+      cur.textContent = !v || !eqWebOn() ? '' : LM.el && LM.vid === v ? '지금 곡: 저장된 곡 · 적용 중' : '지금 곡: 아직 저장 안 됨 · 끝까지 들으면 다음부터 적용';
+      cur.hidden = !cur.textContent;
+      if (L) L.stats().then(function (r) { st.textContent = '저장된 곡 ' + r.n + '곡 · ' + gmMb(r.bytes); clr.hidden = !r.n; });
+    };
+    var arm = 0;
+    clr.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (!arm) { arm = 1; clr.textContent = '한 번 더 누르면 지워요'; G.setTimeout.call(W, function () { arm = 0; clr.textContent = '모두 지우기'; }, 3000); return; }
+      arm = 0; clr.textContent = '모두 지우기'; if (L) L.clear().then(draw, draw);
+    }, true);
+    nt.__draw = draw; draw();
+    return nt;
+  }
   function mpEqSheet() {
     if (MP.sl) { mpSleepClose(); return; }
     var o = eqGet();
@@ -12615,6 +13028,7 @@
     var head = G.el('div', { 'class': 'eqh' }, [G.el('h3', { text: '이퀄라이저' }), sw]);
     var pre = G.el('div', { 'class': 'eqp' }), bands = G.el('div', { 'class': 'eqb' }), modes = G.el('div', { 'class': 'eqm' });
     var box = G.el('div', { 'class': 'sl eq', 'data-glide': 'music' }, [G.el('div', { 'class': 'slg' }), head, G.el('div', { 'class': 'eqlb', text: '상황별 추천' }), modes, G.el('div', { 'class': 'eqlb', text: '소리 모양' }), pre, bands]);
+    var wn = WEB ? eqWebNote() : null; if (wn) box.appendChild(wn); // 아이폰: 저장된 곡에만 적용됨·저장 현황
     var sl = [];
     var draw = function () {
       sw.setAttribute('aria-checked', String(!!o.on)); box.classList.toggle('off', !o.on);
@@ -12623,7 +13037,7 @@
       Array.prototype.forEach.call(modes.children, function (b) { b.setAttribute('aria-pressed', String(!!o.on && o.m === b.getAttribute('data-m'))); });
       sl.forEach(function (x, i) { var v = o.g[i]; x.k.style.bottom = ((v + EQ_MAX) / (EQ_MAX * 2) * 100) + '%'; x.fill.style.cssText = v >= 0 ? 'bottom:50%;height:' + (v / EQ_MAX * 50) + '%' : 'top:50%;height:' + (-v / EQ_MAX * 50) + '%'; x.v.textContent = (v > 0 ? '+' : '') + v; x.el.setAttribute('aria-valuenow', String(v)); });
     };
-    var save = function () { eqSave(o); draw(); };
+    var save = function () { eqSave(o); draw(); if (wn) { wn.__draw(); G.setTimeout.call(W, wn.__draw, 800); } };
     sw.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); o.on = !o.on; save(); }, true);
     EQ_PRE.concat([['직접 맞춤', null]]).forEach(function (x) {
       var b = G.el('button', { type: 'button', text: x[0] });
@@ -12702,53 +13116,143 @@
     var a = LM.el, n = QU.items[0];
     if (!a || !n || !isFinite(a.duration) || a.duration - a.currentTime > 20 || (LM.pre && LM.pre.vid === n.id) || LM.preTry === n.id) return;
     LM.preTry = n.id;
-    fetch('/glide-local/' + n.id + '.m4a').then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
+    lmFetch(n.id).catch(function () { return null; }).then(function (b) {
       if (!b) return;
       if (LM.pre && LM.pre.url) URL.revokeObjectURL(LM.pre.url);
       LM.pre = { vid: n.id, url: URL.createObjectURL(b) };
     }).catch(function () {});
   }
+  // 저장된 곡 파일: 안드로이드는 앱이 가로채 주는 주소, 아이폰은 이 기기 저장소(ios/host-web.js 노래 저장)
+  function lmFetch(vid) {
+    var L = WEB && W[Symbol.for('glide.local')];
+    if (L) return L.get(vid).then(function (b) { if (!b) throw new Error('저장된 곡 없음'); return b; });
+    return fetch('/glide-local/' + vid + '.m4a').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); });
+  }
   function lmStart(vid) {
     // 유튜브로 이미 듣던 중에 저장된 곡으로 넘어가면 그 자리부터 (위치 지키기가 옮겨 줌)
     try { var yv = mainPlayer() && mainPlayer().querySelector('video'); if (yv && yv.currentTime > 3 && mpVid() === vid) { MPG.from = yv.currentTime; MPG.until = Date.now() + 15000; } } catch (e) { /* ignore */ }
-    var a = document.createElement('audio');
-    a.setAttribute('data-glide', 'music'); a.preload = 'auto'; a.style.display = 'none';
+    // 아이폰은 소리 요소 하나를 계속 씀(lmWebEl — 누를 때 재생 허락을 받은 요소라야 뒤에서도 재생되고, 소리 줄 연결은 한 번만 됨)
+    var a = WEB ? lmWebEl() : document.createElement('audio');
+    if (!WEB) { a.setAttribute('data-glide', 'music'); a.preload = 'auto'; a.style.display = 'none'; }
     // 웹뷰의 소리 요소는 앱이 가로채 주는 주소를 직접 받지 못함(폰 확인: 계속 불러오는 중) → fetch 로 받아 페이지 안 주소(blob)로 재생
     var pre = LM.pre && LM.pre.vid === vid ? LM.pre : null; LM.pre = null;
-    (pre ? Promise.resolve(null) : fetch('/glide-local/' + vid + '.m4a').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })).then(function (b) {
-      if (LM.el !== a) { if (pre) URL.revokeObjectURL(pre.url); return; }
+    (pre ? Promise.resolve(null) : lmFetch(vid)).then(function (b) {
+      if (LM.el !== a || LM.vid !== vid) { if (pre) URL.revokeObjectURL(pre.url); return; }
       LM.url = pre ? pre.url : URL.createObjectURL(b);
       a.volume = lmGain(vid); // 유튜브와 같은 음량 맞춤 (큰 곡은 줄임)
       a.src = LM.url;
+      if (WEB) { eqWake(); try { eqTick(true); } catch (e) { /* ignore */ } } // 아이폰: 재생 전에 소리 줄에 이음 (이퀄라이저 없이 잠깐 나는 것 줄이기)
       var pl = a.play(); if (pl && pl.catch) pl.catch(function () {});
-    }).catch(function (e) { if (LM.el === a) a.dispatchEvent(new Event('error')); log('warn', '저장된 곡 파일 읽기 실패: ' + e.message); });
+    }).catch(function (e) { if (LM.el === a && LM.vid === vid) a.dispatchEvent(new Event('error')); log('warn', '저장된 곡 파일 읽기 실패: ' + e.message); });
     LM.el = a; LM.vid = vid; LM.at = Date.now();
-    (document.body || document.documentElement).appendChild(a);
+    if (WEB) LW.started = '';
+    if (!a.isConnected) (document.body || document.documentElement).appendChild(a);
     document.documentElement.setAttribute('data-glide-local', '');
-    ['playing', 'pause', 'loadedmetadata', 'seeked', 'durationchange', 'ratechange'].forEach(function (t) { a.addEventListener(t, function () { lmReport(); }); });
-    a.addEventListener('ended', lmEnded);
-    a.addEventListener('error', function () {
-      log('warn', '저장된 곡 재생 실패 [' + vid + '] → 유튜브로 재생');
-      var at0 = Math.floor(a.currentTime || 0);
-      G.send('musicLocalEnd', { vid: vid }); LM.want = null; lmStop();
-      try { var p = mainPlayer(); if (p && p.loadVideoById) p.loadVideoById(vid, at0 > 3 ? at0 : 0); } catch (e) { /* ignore */ } // 듣던 자리부터 (예전엔 처음부터)
-    });
+    if (!a.__glideLm) { // 아이폰은 같은 요소를 다시 쓰므로 한 번만 붙임
+      a.__glideLm = 1;
+      ['playing', 'pause', 'loadedmetadata', 'seeked', 'durationchange', 'ratechange'].forEach(function (t) { a.addEventListener(t, function () { lmReport(); }); });
+      a.addEventListener('ended', lmEnded);
+      a.addEventListener('error', function () {
+        if (WEB && LM.el !== a) return;
+        var ev = WEB ? LM.vid : vid;
+        log('warn', '저장된 곡 재생 실패 [' + ev + '] → 유튜브로 재생');
+        var at0 = Math.floor(a.currentTime || 0);
+        if (WEB) { LW.skip = ev; var Lx = W[Symbol.for('glide.local')]; if (Lx) Lx.drop(ev); } // 아이폰: 망가진 파일은 지움(안드로이드는 앱이 musicLocalEnd 로)
+        G.send('musicLocalEnd', { vid: ev }); LM.want = null; lmStop();
+        try { var p = mainPlayer(); if (p && p.loadVideoById) p.loadVideoById(ev, at0 > 3 ? at0 : 0); } catch (e) { /* ignore */ } // 듣던 자리부터 (예전엔 처음부터)
+      });
+    }
     G.setLocalMedia(lmCmd);
     lmQuiet();
     a.loop = mpRepeatMode() === 'one';
     log('info', '저장된 곡으로 재생 (데이터 없이) [' + vid + ']');
     // 실제로 재생이 시작돼야 '데이터 없이 들은 곡'으로 셈
-    a.addEventListener('playing', function once() { a.removeEventListener('playing', once); var sv = gmLsGet('glide:gmData') || {}, m = gmMonth(); if (sv.m !== m) sv = { m: m, b: 0 }; sv.local = (sv.local || 0) + 1; gmLsSet('glide:gmData', sv); });
+    if (!a.__glideCnt) a.__glideCnt = 1, a.addEventListener('playing', function once() { a.removeEventListener('playing', once); a.__glideCnt = 0; var sv = gmLsGet('glide:gmData') || {}, m = gmMonth(); if (sv.m !== m) sv = { m: m, b: 0 }; sv.local = (sv.local || 0) + 1; gmLsSet('glide:gmData', sv); });
   }
   function lmStop() {
     var a = LM.el; if (!a) return;
     LM.el = null; LM.vid = null;
-    try { var sn = typeof EQ !== 'undefined' && EQ.srcs && EQ.srcs.get(a); if (sn) { sn.disconnect(); EQ.srcs.delete(a); } } catch (e) { /* ignore */ }
-    try { a.pause(); a.removeAttribute('src'); a.load(); a.remove(); } catch (e) { /* ignore */ }
+    var keep = WEB && a === LW.el; // 아이폰: 소리 요소와 소리 줄 연결은 다음 곡에 그대로 씀 (연결을 떼면 그 요소는 소리가 안 남)
+    if (!keep) { try { var sn = typeof EQ !== 'undefined' && EQ.srcs && EQ.srcs.get(a); if (sn) { sn.disconnect(); EQ.srcs.delete(a); } } catch (e) { /* ignore */ } }
+    try { a.pause(); a.removeAttribute('src'); a.load(); if (!keep) a.remove(); } catch (e) { /* ignore */ }
     if (LM.url) { try { URL.revokeObjectURL(LM.url); } catch (e) { /* ignore */ } LM.url = null; }
     document.documentElement.removeAttribute('data-glide-local');
     G.setLocalMedia(null);
     var v = mainPlayer() && mainPlayer().querySelector('video'); if (v && v.muted && LM.mutedYt) { v.muted = false; LM.mutedYt = false; }
+  }
+  // ---- 아이폰 이퀄라이저 (2026-12-20): 이 기기에 저장된 곡(ios/host-web.js 노래 저장)이면 유튜브 대신 그 파일을 소리 요소로 재생하며 이퀄라이저를 씀.
+  //  안드로이드는 앱이 localState 로 정해 주지만 아이폰은 여기서 정함 (이퀄라이저를 켰을 때만 — 끄면 지금과 똑같음)
+  //  시작이 안 되거나(3.5초) 재생 중 소리 줄이 멈추면(2.5초 — 뒤에서 끊김) 유튜브로 그 자리부터 이어 들음:
+  //  그 곡은 다시 안 씀, 앱이 뒤에 있을 때 난 일이면 앞으로 올 때까지 안 씀, 앞에서 세 번이면 이 화면에서는 그만 씀
+  var LW = { el: null, cur: '', has: {}, asking: '', skip: '', bg: false, fails: 0, off: false, started: '', ctxBad: 0 };
+  function lmWebEl() {
+    if (LW.el && LW.el.isConnected) return LW.el;
+    var a = document.createElement('audio');
+    a.setAttribute('data-glide', 'music'); a.setAttribute('playsinline', ''); a.preload = 'auto'; a.style.display = 'none';
+    a.addEventListener('playing', function () { if (LM.el === a) { LW.started = LM.vid; LW.ctxBad = 0; } });
+    (document.body || document.documentElement).appendChild(a);
+    return (LW.el = a);
+  }
+  // 누르는 손동작 안: 소리 줄을 만들고(만든 소리 줄은 손동작 밖에서도 다시 깨울 수 있음), 쉬는 소리 요소에 재생 허락을 받아 둠
+  function eqWebGesture() {
+    if (!eqWebOn()) return;
+    if (!EQ.ctx) eqBuild(false); else if (LM.el && LM.el === LW.el) eqWake();
+    var a = lmWebEl();
+    if (LM.el !== a && !a.__glideOk) { a.__glideOk = 1; try { var pl = a.play(); if (pl && pl.catch) pl.catch(function () {}); a.pause(); } catch (e) { /* ignore */ } }
+  }
+  function lmWebTick(on) {
+    if (!WEB || role() !== 'player') return;
+    var cur = mpVid(), h = document.documentElement;
+    if (cur !== LW.cur) { LW.cur = cur; LW.has = {}; LW.skip = ''; }
+    if (LW.bg && !appBg()) LW.bg = false;
+    var mv = !!(h && cur && (h.getAttribute('data-glide-mv') === cur || AUD.mv === cur)); // 뮤직비디오 보기는 영상 그대로
+    var want = !!(on && cur && eqWebOn() && !mv && !LW.off && !LW.bg && LW.skip !== cur && onWatch());
+    if (!want) {
+      if (LM.el && LM.want === cur && LM.vid === cur) lmWebBack('이퀄라이저 끔', false);
+      else if (LM.want) { LM.want = null; lmSync(); }
+      return;
+    }
+    if (LM.want === cur) { lmWebWatch(); return; }
+    var L = W[Symbol.for('glide.local')];
+    if (!L || LW.has[cur] === false || LW.asking === cur) return;
+    LW.asking = cur;
+    L.has(cur).then(function (ok) {
+      if (LW.asking === cur) LW.asking = '';
+      if (LW.cur === cur) LW.has[cur] = ok;
+      if (!ok || mpVid() !== cur || LM.want === cur || !eqWebOn()) return;
+      LM.want = cur; lmSync();
+    });
+  }
+  function lmWebWatch() {
+    var a = LM.el; if (!a || a !== LW.el) return;
+    var now = Date.now();
+    if (LW.started !== LM.vid) { if (now - LM.at > 3500) lmWebFail('시작 안 됨'); return; }
+    var bad = !a.paused && EQ.ctx && EQ.srcs && EQ.srcs.has(a) && EQ.ctx.state !== 'running';
+    if (!bad) { LW.ctxBad = 0; return; }
+    if (!LW.ctxBad) LW.ctxBad = now; else if (now - LW.ctxBad > 2500) lmWebFail('소리 줄 멈춤 ' + EQ.ctx.state);
+  }
+  function lmWebFail(why) {
+    LW.skip = LM.vid; LW.fails++;
+    if (appBg()) LW.bg = true; else if (LW.fails >= 3) LW.off = true;
+    var drop = /소리 줄/.test(why) && LW.el;
+    lmWebBack(why, true);
+    if (drop) { try { LW.el.remove(); } catch (e) { /* ignore */ } LW.el = null; } // 멈춘 소리 줄에 묶인 요소는 버림 (다음엔 새 요소)
+  }
+  // 저장된 곡 → 같은 곡 유튜브로, 듣던 자리부터 (듣던 중이었으면 재생)
+  function lmWebBack(why, fail) {
+    var a = LM.el, vid = LM.vid, at = a ? (a.currentTime || 0) : 0, play = !!(a && (!a.paused || LW.started !== vid));
+    log(fail ? 'warn' : 'info', (fail ? '저장된 곡 재생 안 됨 (' + why + ')' : why) + ' → 유튜브로 이어 들음 [' + vid + ']');
+    LM.want = null; lmStop();
+    try {
+      var p = mainPlayer();
+      if (p && at > 3 && p.seekTo) { p.seekTo(at, true); MPG.from = at; MPG.until = Date.now() + 15000; }
+      if (p && play && p.playVideo) p.playVideo();
+    } catch (e) { /* ignore */ }
+  }
+  if (WEB) {
+    // 누를 때마다(재생 화면·잠금화면 말고 앱 안 아무 곳): 이퀄라이저를 켠 채인데 소리 줄·소리 요소가 아직 허락을 못 받았으면 지금
+    var eqTap = function () { try { if (eqWebOn() && (!EQ.ctx || !(LW.el && LW.el.__glideOk) || (LM.el && EQ.ctx.state !== 'running'))) eqWebGesture(); } catch (e) { /* ignore */ } };
+    document.addEventListener('touchend', eqTap, true); document.addEventListener('click', eqTap, true);
   }
   // 막아 둔 유튜브 영상이 소리를 내거나 상태를 알리지 않게
   function lmQuiet() {
@@ -12827,7 +13331,7 @@
   function lyArm() {
     if (LYT) { G.clearTimeout.call(W, LYT); LYT = 0; }
     var d = MP.lpData, lines = (d && (d.lines || (d.lines = lyParse(d.synced)))) || (LY.vid === mpVid() && LY.lines), v = mpVideo();
-    if (!lines || !v || v.paused || v.readyState < 3 || document.hidden || !MP.on) return; // 버퍼링 중엔 시각이 멈춰 있음 → 다시 움직이면 timeupdate 가 다시 맞춤
+    if (!lines || !v || v.paused || v.readyState < 3 || document.hidden || appBg() || !MP.on) return; // 버퍼링 중엔 시각이 멈춰 있음 → 다시 움직이면 timeupdate 가 다시 맞춤
     var t = lyNowT(v), k = lyIdx(lines, t), nt = lines[k + 1] && lines[k + 1].t;
     if (nt == null) return;
     var ms = (nt - t) / (v.playbackRate || 1) * 1000 + 12;
@@ -12986,12 +13490,12 @@
   }, true);
   ['timeupdate', 'play', 'pause', 'playing', 'durationchange'].forEach(function (t) {
     document.addEventListener(t, function () {
-      if (MP.on) { try { if (mpVid() && MP.likeVid !== mpVid()) mpLikeLoad(mpVid()); mpLog(); mpFade(); xfTick(); lyTick(false); lmPrefetch(); lmLoudSave(); if (MP.lpData) lpDraw(); lyArm(); } catch (e) { /* ignore */ } } // 화면이 꺼져 있어도(잠금화면·PIP) 기록·소리 줄이기
+      if (MP.on) { try { var bgn = appBg(); if (!bgn && mpVid() && MP.likeVid !== mpVid()) mpLikeLoad(mpVid()); mpLog(); mpFade(); xfTick(); lmPrefetch(); lmLoudSave(); if (!bgn) { lyTick(false); if (MP.lpData) lpDraw(); lyArm(); } } catch (e) { /* ignore */ } } // 화면이 꺼져 있어도(잠금화면·PIP) 기록·소리 줄이기 (가사·좋아요 표시는 앞에 있을 때만 — 아이폰 A9)
       // 아이폰: timeupdate(초당 약 4번)마다 재생 화면 전체(mpTick: 크기 재기·버튼·대기열)를 다시 돌렸음 → 진행 막대만, 나머지는 0.5초 루프·재생/멈춤 이벤트가 함 (2026-12-20 점검)
-      if (MP.on && MP.el && !MP.el.hidden) { try { if (WEB && t === 'timeupdate') { var tv = mpVideo(); if (tv && !MP.drag) mpDraw(tv.currentTime, tv.duration); } else mpTick(); } catch (e) { /* ignore */ } }
+      if (MP.on && MP.el && !MP.el.hidden && !appBg()) { try { if (WEB && t === 'timeupdate') { var tv = mpVideo(); if (tv && !MP.drag) mpDraw(tv.currentTime, tv.duration); } else mpTick(); } catch (e) { /* ignore */ } }
     }, true);
   });
-  (function mpLoop() { try { if (role() === 'player' && !idleDoc()) mpTick(); } catch (e) { /* ignore */ } G.setTimeout.call(W, mpLoop, 500); })();
+  (function mpLoop() { try { if (role() === 'player' && !idleSheet()) mpTick(); } catch (e) { /* ignore */ } G.setTimeout.call(W, mpLoop, 500); })();
   // ---------------------------------------------------------------- 탭마다 보던 자리 기억 (2026-11-20 사용자: "홈에서 내렸다가 다른 탭에 갔다 다시 홈을 누르면 맨 위로 감 →
   // 보던 화면으로. 홈을 한 번 더 누르면 맨 위로. 나머지 탭도 마찬가지" — 유튜브 앱과 같음)
   // 모바일 유튜브 웹은 탭을 옮겼다 돌아오면 그 화면을 새로 그려 맨 위부터 몇 개만 보여 줌(같은 목록, 폰 CDP 확인), 같은 탭을 다시 누르면 목록을 새로 받으며 맨 위로.
@@ -13399,7 +13903,7 @@
     if (SCN.bub && !SCN.bub.hidden && (!show || SCN.bub.parentNode !== (fullscreenEl() || document.body) || h.classList.contains('glide-mini') || h.classList.contains('glide-pip'))) scnBubHide();
   }
   (function scnLoop() {
-    try { if (!idleDoc()) scnTick(); } catch (e) { /* 문서 시작이면 다음에 */ }
+    try { if (!idleDoc() && !musicCover()) scnTick(); } catch (e) { /* 문서 시작이면 다음에 */ }
     G.setTimeout.call(W, scnLoop, 300);
   })();
   // 점 근처(좌우 18px) 탭 → 그 장면으로 + 말풍선. 조작부가 숨어 있을 때의 탭은 유튜브 몫(조작부 띄우기)

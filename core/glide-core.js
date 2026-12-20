@@ -72,7 +72,9 @@
       prune: {
         urlPatterns: arr(p.urlPatterns), roots: p.roots ? arr(p.roots) : [''], keys: arr(p.keys),
         globals: arr(p.globals), removeItems: arr(p.removeItems),
-        suspectKeyPattern: p.suspectKeyPattern || '', ignoreSuspect: arr(p.ignoreSuspect)
+        suspectKeyPattern: p.suspectKeyPattern || '', ignoreSuspect: arr(p.ignoreSuspect),
+        // 여러 응답을 배열로 이어 보내는 주소 (영상 열기 get_watch): 끝까지 기다리지 않고 덩어리마다 손봐서 흘려보냄. filters 로 끌 수 있게 ([])
+        streamUrls: p.streamUrls ? arr(p.streamUrls) : ['/youtubei/v1/get_watch']
       },
       player: {
         selector: pl.selector || '.html5-video-player',
@@ -895,6 +897,7 @@
       if (!urlMatches(url) || (!on('prune') && !transformersActive())) return p;
       return p.then(function (res) {
         if (!res || res.type === 'opaque' || res.bodyUsed) return res;
+        if (streamable(url, res)) { try { return streamPrune(res, url, init); } catch (e) { log('warn', 'data', '흘려보내기 실패, 끝까지 받아 처리: ' + e.message); } }
         return res.clone().text().then(function (text) {
           // Glide 가 직접 부른 요청(init.glideOwn)은 표시를 붙임 → 홈에서 노래 빼기 등이 음악 탭·추천 탭 목록은 건드리지 않음
           var out = pruneText(text, 'fetch ' + shortUrl(url) + (init && init.glideOwn ? ' #glide' : ''));
@@ -911,6 +914,71 @@
       });
     }, nativeFetch);
     try { W.fetch = hookedFetch; } catch (e) { /* ignore */ }
+  }
+  // ---- 영상 열기 응답 흘려보내기 (2026-12-20 아이폰 점검: 영상을 열 때마다 약 0.2~0.6초 늦음) ----
+  // get_watch 는 [영상 정보, 화면 정보] 배열을 이어 보내고, 유튜브는 앞의 영상 정보가 오자마자 재생을 시작함(맨 유튜브 실측: 응답이 끝나기 0.45초 전에 재생 시작).
+  // 예전 Glide 는 응답을 끝까지 받아 한 번에 손봐서 그만큼 늦었음 → 배열의 원소가 하나 끝날 때마다 그 원소만 손봐(pruneText) 바로 넘김.
+  // 손볼 것이 없거나 손보다 실패하면 원래 글자 그대로. 배열이 아니면 끝까지 모아 예전처럼 한 번에
+  // uBO(json-prune-fetch-response)는 응답을 끝까지 받은 뒤 손봄 — 지우는 내용은 같고 넘기는 때만 다름(아이폰·안드로이드 = m.youtube.com 만, 2026-12-21 사용자 결정 '둘 다').
+  // 실측: 재생 시작 PC 약 0.9~1.05 → 0.76~0.8초, 실제 아이패드 사파리 약 0.95 → 0.8초. 아이폰 검사 47개·안드로이드 페이지 92 통과
+  function streamable(url, res) {
+    if (!RC.mobile) return false; // 흘려 받기는 모바일 유튜브(앱·아이폰)만: PC 확장은 검사 못 해서 그대로
+    if (typeof ReadableStream !== 'function' || typeof TextDecoder !== 'function' || typeof TextEncoder !== 'function') return false;
+    if (!res.body || typeof res.body.getReader !== 'function') return false;
+    var L = F.prune.streamUrls || [];
+    for (var i = 0; i < L.length; i++) if (L[i] && url.indexOf(L[i]) !== -1) return true;
+    return false;
+  }
+  function streamPrune(res, url, init) {
+    var src = 'fetch ' + shortUrl(url) + (init && init.glideOwn ? ' #glide' : '');
+    var reader = res.body.getReader(), dec = new TextDecoder(), enc = new TextEncoder();
+    var pend = '', i = 0, depth = 0, inStr = false, esc = false, el = -1, mode = 0, whole = ''; // mode 0 시작 전, 1 배열, 2 배열 아님(모아서 한 번에)
+    var fix = function (t) { var o = null; try { o = pruneText(t, src); } catch (e) { o = null; } return o === null ? t : o; };
+    var feed = function (t) {
+      if (mode === 2) { whole += t; return ''; }
+      pend += t;
+      if (mode === 0) {
+        var k = 0;
+        if (pend.slice(0, 4) === ")]}'") { k = pend.indexOf('\n'); if (k === -1) return ''; k++; }
+        while (k < pend.length && /\s/.test(pend.charAt(k))) k++;
+        if (k >= pend.length) return '';
+        if (pend.charAt(k) !== '[') { mode = 2; whole = pend; pend = ''; return ''; }
+        mode = 1; depth = 1; i = k + 1;
+      }
+      var out = '';
+      for (; i < pend.length; i++) {
+        var c = pend.charCodeAt(i);
+        if (inStr) { if (esc) esc = false; else if (c === 92) esc = true; else if (c === 34) inStr = false; continue; }
+        if (c === 34) { inStr = true; continue; }
+        if (c === 123 || c === 91) { if (depth === 1) el = i; depth++; continue; }
+        if (c === 125 || c === 93) {
+          depth--;
+          if (depth === 1 && el !== -1) { out += pend.slice(0, el) + fix(pend.slice(el, i + 1)); pend = pend.slice(i + 1); i = -1; el = -1; }
+        }
+      }
+      return out;
+    };
+    var finish = function () {
+      var t = dec.decode();
+      if (mode === 2 || mode === 0) { var all = (mode === 2 ? whole : pend) + t, o = null; try { o = pruneText(all, src); } catch (e) { o = null; } return o === null ? all : o; }
+      return feed(t) + pend;
+    };
+    var body = new ReadableStream({
+      pull: function (ctl) {
+        var step = function () {
+          return reader.read().then(function (r) {
+            if (r.done) { var tail = finish(); if (tail) ctl.enqueue(enc.encode(tail)); ctl.close(); return; }
+            var s = feed(dec.decode(r.value, { stream: true }));
+            if (s) ctl.enqueue(enc.encode(s)); else return step();
+          });
+        };
+        return step();
+      },
+      cancel: function (why) { try { return reader.cancel(why); } catch (e) { /* ignore */ } }
+    });
+    var nr = new NativeResponse(body, { status: res.status, statusText: res.statusText, headers: res.headers });
+    try { Object.defineProperties(nr, { url: { value: res.url }, type: { value: res.type }, redirected: { value: res.redirected } }); } catch (e) { /* ignore */ }
+    return nr;
   }
 
   // --- XMLHttpRequest ---
