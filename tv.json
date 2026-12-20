@@ -1,12 +1,11 @@
 {
-  "versionCode": 4,
-  "versionName": "1.0.3",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/tv/glide-tv-1.0.3.apk",
-  "sha256": "0d41800ec7c7f69d0312f0f5703308f98be154a1db1869b2dd2b921ac1061e87",
-  "size": 1256715,
+  "versionCode": 5,
+  "versionName": "1.0.4",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/tv/glide-tv-1.0.4.apk",
+  "sha256": "aa948964d38cc078e45b4ee6fe5ea444adbd0ea25d3161e1604db227f9b0bb0f",
+  "size": 1260735,
   "notes": [
-    "리모컨 나가기 버튼으로 Glide TV 를 바로 닫을 수 있어요",
-    "리모컨 쇼핑 버튼으로 어느 화면에서든 Glide TV 를 열 수 있어요 (설정 → 접근성에서 켜기)"
+    "영상 조작 줄에 '화면 끄기' 버튼이 생겼어요 — 화면만 검게 하고 소리는 그대로 나와요 (뒤로 버튼으로 다시 켜기)"
   ],
-  "date": "2026-12-19"
+  "date": "2026-12-20"
 }
