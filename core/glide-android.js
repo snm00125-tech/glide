@@ -498,6 +498,21 @@
       ':is(ytm-rich-item-renderer,ytm-video-with-context-renderer,ytm-compact-video-renderer,yt-lockup-view-model,ytm-media-item){-webkit-tap-highlight-color:transparent!important}' +
       // Glide Music 은 엔진 탭 강조도 끔: 누름 표시는 늦은 누름(data-gm-pr) 하나만 (스크롤하다 회색 칸이 번쩍이지 않게)
       '#glide-music,[data-glide="music"],#glide-qsheet.m{-webkit-tap-highlight-color:transparent}\n';
+    // 아이폰·아이패드: 유튜브 조작부가 서서히 나타나고 서서히 사라짐 (2026-12-21 같은 아이패드 유튜브 앱 0.05~0.1초 간격 실측:
+    //  손 뗀 뒤 0.2초에 걸쳐 나타남(0.05초 60% · 0.1초 83%), 손 뗀 뒤 2.05초부터 0.65초에 걸쳐 거의 고르게 사라짐. 웹은 같은 때 둘 다 한 번에 바뀜)
+    //  사라지는 동안은 보이기만 하고 손가락은 받지 않음 → 그 사이 누르면 유튜브가 조작부를 다시 띄움(숨은 때와 같음). 안드로이드는 그대로
+    if (WEB) css += '#player-control-overlay .player-controls-content,#player-control-overlay .player-controls-background{opacity:0!important;transition:opacity .65s linear,visibility 0s linear .65s!important}' +
+      '#player-control-overlay.fadein .player-controls-content,#player-control-overlay.fadein .player-controls-background{opacity:1!important;transition:opacity .2s cubic-bezier(0,0,.2,1),visibility 0s!important}' +
+      '#player-control-overlay:not(.fadein) .player-controls-content,#player-control-overlay:not(.fadein) .player-controls-content *{pointer-events:none!important}' +
+      // 두 번 탭으로 감춰 둔 조작부를 닫을 때는 바로 (서서히 사라지는 동안 감춤이 풀리면 조작부가 잠깐 비침)
+      'html.glide-dt-on #player-control-overlay .player-controls-content,html.glide-dt-on #player-control-overlay .player-controls-background{transition:none!important}\n';
+    // 아이폰·아이패드 목록 ⋮ 팝업: 유튜브 앱처럼 살짝 커지며 서서히 나타남 (2026-12-21 같은 아이패드 유튜브 앱 0.03초 간격 실측: 손 뗀 뒤 0.09초 25%·0.12초 62%·0.15초 74%·0.3초 95%,
+    //  닫힐 때는 바로 사라짐 — 웹 팝업은 바로 뜸). 아이패드는 폭 305 를 버튼 옆에(아래 클릭 처리), 로그아웃 웹의 가운데 메뉴도 같은 자리. 안드로이드는 그대로
+    if (WEB) css += 'html.glide-lpop body bottom-sheet-container .ytSpecBottomSheetLayoutHost,html.glide-lpop.glide-lpop-w body .menu-container .menu-content{animation:ggpin .25s cubic-bezier(0,0,.2,1) both!important;transform-origin:var(--glp-ox,100%) var(--glp-oy,0)}' +
+      'html.glide-lpop.glide-lpop-w bottom-sheet-container .ytSpecBottomSheetLayoutHost{left:var(--glp-left)!important;right:auto!important;width:var(--glp-w)!important;box-sizing:border-box!important}' +
+      'html.glide-lpop.glide-lpop-w .menu-container .menu-content{position:fixed!important;top:var(--glp-top)!important;left:var(--glp-left)!important;right:auto!important;bottom:auto!important;width:var(--glp-w)!important;box-sizing:border-box!important;max-width:none!important;margin:0!important;max-height:calc(100vh - 24px)!important;overflow-y:auto!important;border-radius:12px!important;box-shadow:0 4px 18px rgba(0,0,0,.45)!important}' +
+      // 팝업에는 웹의 '취소' 줄이 없음(유튜브 앱도 없음, 바깥을 누르면 닫힘)
+      'html.glide-lpop.glide-lpop-w .menu-container .menu-content>ytm-menu-item{display:none!important}\n';
     // 세로 영상 칸 조작부를 유튜브 앱처럼 (2026-12-02 같은 폰·같은 영상 캡처 비교, 영상 칸 높이 180 기준):
     //  앱 = 고르게 어두운 막(웹은 위에서 아래로 옅어지는 그라데이션), 이전·재생·다음·전체화면·시간·'동영상 정보'에 둥근 바탕 없음,
     //  시간 줄은 아래에서 29, 진행 막대는 영상 맨 아래 가장자리에 폭 전체(웹은 양옆 30 들이고 23 위), 위 버튼들은 오른쪽 끝까지(웹은 24 들임).
@@ -1107,7 +1122,7 @@
     try { btn = t && t.closest ? t.closest(A.fullscreenButtons.join(',')) : null; } catch (err) { btn = null; }
     if (!btn) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    leaveFull('유튜브 전체 화면 종료 버튼');
+    leaveFull('유튜브 전체 화면 종료 버튼', true);
   }, true);
   // 아이폰(요소 전체화면 없음): 유튜브 전체화면 버튼은 기본 영상 플레이어(webkitEnterFullscreen)로 넘어가 Glide 조작·제목 줄·손동작을 벗어남
   //  → 앱 전체화면으로 (안드로이드는 유튜브 전체화면 = 유튜브 조작부 전체화면, 설계서 1-36). 아이패드처럼 요소 전체화면이 되면 유튜브 것 그대로
@@ -1117,7 +1132,7 @@
     try { btn = t && t.closest ? t.closest(A.fullscreenButtons.join(',')) : null; } catch (err) { btn = null; }
     if (!btn) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    goFull('유튜브 전체화면 버튼(아이폰)');
+    goFull('유튜브 전체화면 버튼(아이폰)', true);
   }, true);
   // 아이폰(요소 전체화면 없음): Glide 앱 전체화면 동안 유튜브가 스스로 전체화면을 바꾸려 하면(toggleFullscreen) 기본 영상 플레이어로 넘어감
   //  (로그인 안 한 채 전체화면 아래 줄 좋아요·싫어요·저장 → 유튜브가 로그인 창을 띄우려고 전체화면을 '끄려' 하는데, 문서 기준으로는 전체화면이 아니라서
@@ -1135,8 +1150,35 @@
       };
     });
   }
-  function setAppFull(on) {
+  // 앱 전체화면을 버튼·⌄·위로 밀기로 오갈 때 영상이 미끄러짐 (아이폰·아이패드만, 2026-12-21 유튜브 아이패드 앱을 0.03초 간격으로 찍어 비교:
+  //  들어가기 = 나머지는 바로 검게, 영상만 위 → 가운데 약 0.21초 / 나가기 = 나머지는 바로 제자리, 영상이 가운데 → 위 약 0.24초, 양끝 느리고 가운데 빠름.
+  //  Glide 는 0.01초에 바뀌었음). 들어갈 때는 화면을 덮은 #player 를, 나갈 때는 영상 칸(#player-container-id)을 옮김(칸 밖은 잘려서).
+  //  회전처럼 화면 크기가 바뀌거나 확대 중·앱이 움직이는 경우(가운데 영상·아래로 끌기)는 그대로 바로 바뀜
+  function fsPic() {
+    var v = document.querySelector('#movie_player video');
+    if (!v || document.documentElement.classList.contains('glide-zoom')) return null;
+    try { if (W.matchMedia('(prefers-reduced-motion: reduce)').matches) return null; } catch (e) { /* ignore */ }
+    var r = v.getBoundingClientRect();
+    if (r.width < 60 || r.height < 40) return null;
+    var ar = v.videoWidth > 0 && v.videoHeight > 0 ? v.videoWidth / v.videoHeight : r.width / r.height;
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: Math.min(r.width, r.height * ar), vw: innerWidth, vh: innerHeight };
+  }
+  var FSA = null; // 지금 도는 미끄러짐 (빨리 두 번 누르면 앞 것을 멈추고 지금 보이는 자리에서 이어 감)
+  function fsSlide(a, on) {
+    if (FSA) { try { FSA.cancel(); } catch (e) { /* ignore */ } FSA = null; }
+    var b = fsPic(), el = document.getElementById(on ? 'player' : 'player-container-id');
+    if (!b || !el || typeof el.animate !== 'function' || a.vw !== b.vw || a.vh !== b.vh) return;
+    var s = a.w / b.w, dx = a.x - b.x, dy = a.y - b.y;
+    if (!(s > 0.3 && s < 3) || (Math.abs(dx) < 3 && Math.abs(dy) < 3 && Math.abs(s - 1) < 0.02)) return;
+    var r = el.getBoundingClientRect(), o = Math.round(b.x - r.left) + 'px ' + Math.round(b.y - r.top) + 'px';
+    try {
+      FSA = el.animate([{ transform: 'translate(' + Math.round(dx) + 'px,' + Math.round(dy) + 'px) scale(' + s.toFixed(4) + ')', transformOrigin: o }, { transform: 'none', transformOrigin: o }],
+        { duration: on ? 220 : 240, easing: 'cubic-bezier(.4,0,.2,1)' });
+    } catch (e) { /* ignore */ }
+  }
+  function setAppFull(on, slide) {
     if (on === appFull()) return;
+    var sl = slide && WEB && !CENTER ? fsPic() : null;
     if (on) fspHold();
     document.documentElement.classList.toggle('glide-full', on);
     if (!on) { (document.documentElement.classList.remove('glide-zoom'), zmScale(1)); CENTER = false; } // 페이지가 스스로 끈 경우에도 (다음 위로 밀기 전체화면이 곧바로 풀렸음 — 전수조사 반영)
@@ -1145,23 +1187,24 @@
     // 플레이어가 새 크기에 맞춰 영상·자막 크기를 다시 계산하게
     resized();
     G.setTimeout.call(W, resized, 350);
+    if (sl) fsSlide(sl, on);
   }
   // 전체화면으로: 유튜브 전체화면 버튼(사용자 손동작 안에서 눌러야 브라우저가 허용) → 열리지 않으면 앱 대체 전체화면
   // 손동작 전체화면은 앱이 직접 (html.glide-full + 앱의 시스템 바 숨김·방향 처리).
   // 1.5.2~1.5.4는 유튜브 전체화면 버튼을 대신 누르려고 영상을 먼저 눌렀는데, 상황에 따라 재생/일시정지가 토글되고
   // (손동작 때 영상이 멈춤) 버튼 클릭도 자주 실패했음 (폴드5 실기). 유튜브 전체화면 버튼을 사용자가 직접 누르면 그대로 유튜브 것을 씀
-  function goFull(why) {
+  function goFull(why, slide) {
     if (inFull() || !onWatch()) return;
     if (!A.appFullscreen) { log('warn', why + ' → 앱 전체화면이 꺼져 있음'); return; }
-    setAppFull(true);
+    setAppFull(true, slide);
     log('info', why + ' → 앱 전체화면');
   }
   // 앱 '가운데 영상'의 세로 전체화면 배치(1.8.9, 앱이 full {on, center}로 켬)면 앱이 화면을 움직여 나가게 맡김 (⌄·유튜브 종료 버튼)
   var CENTER = false;
-  function leaveFull(why) {
+  function leaveFull(why, slide) {
     if (!inFull()) return;
     if (CENTER && appFull()) { G.send('centerExit', { why: why }); log('info', why + ' → 가운데 영상 나가기 (앱이 움직임)'); return; }
-    if (appFull()) setAppFull(false);
+    if (appFull()) setAppFull(false, slide);
     else if (fullscreenEl()) { var p = document.exitFullscreen ? document.exitFullscreen() : null; if (p && p.catch) p.catch(function () {}); }
     else if (fauxFull()) { var b = ytFullButton(); if (b) b.click(); else document.body.removeAttribute('faux-fullscreen'); }
     log('info', why + ' → 전체화면 해제');
@@ -1255,7 +1298,7 @@
     if (!row || row.parentNode !== slot) {
       if (row) row.remove();
       var down = G.el('button', { type: 'button', 'class': 'gf-down', 'aria-label': '전체화면 나가기' });
-      down.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); leaveFull('전체화면 제목 줄 ⌄'); });
+      down.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); leaveFull('전체화면 제목 줄 ⌄', true); });
       row = G.el('div', { id: 'glide-fstitle' }, [down, G.el('div', { 'class': 'gf-t' }, [G.el('b'), G.el('span')])]);
       slot.appendChild(row);
     }
@@ -1987,7 +2030,7 @@
       T.fired = true;
       // 이 뒤 움직임·손 뗌은 유튜브에 안 넘기므로, 유튜브가 끄는 동안 키운 플레이어를 되돌리게 여기서 취소로 끝냄 (안드로이드만, 위 CSS 설명)
       if (!WEB) { e.stopPropagation(); ytTouchCancel(e); }
-      goFull('손동작: 위로 밀기');
+      goFull('손동작: 위로 밀기', true);
     }
   }
   var YTC = false; // 우리가 유튜브에 보내는 가짜 취소 중 (우리 손동작 상태는 그대로 둠)
@@ -2047,7 +2090,7 @@
     if (!t || Date.now() - cur.t > 900) return;
     var dy = t.clientY - cur.y;
     // 손동작이 인식되면 짧은 진동으로 알림 (앱 느낌)
-    if (cur.dir === 'up' && dy < -A.swipeMinPx && !inFull()) { goFull('손동작: 위로 밀기'); }
+    if (cur.dir === 'up' && dy < -A.swipeMinPx && !inFull()) { goFull('손동작: 위로 밀기', true); }
     // 동영상 더보기 창 → 창만 닫음, 다른 창(설정 등) → 그 창이 알아서 (전체화면은 그대로)
     // 유튜브는 창 위(영상 쪽)에서 민 것은 스스로 닫음 → 같이 누르면 다시 열렸음(실제 사이트). 0.3초 뒤에도 열려 있을 때만(창 안에서 민 경우) 닫음
     else if (cur.dir === 'down' && dy > A.swipeMinPx && inFull() && cur.panel) { G.setTimeout.call(W, function () { if (fsPanel()) fsPanelClose(); else { lastGeom = ''; reportGeom(); } }, 300); log('info', '손동작: 아래로 밀기 → 동영상 더보기 창 닫음'); }
@@ -5547,21 +5590,32 @@
     if (!b || b.closest('ytm-engagement-panel')) return;
     var r = b.getBoundingClientRect(), h = document.documentElement;
     h.style.setProperty('--glp-top', (r.bottom + 2) + 'px');
+    // 아이패드(아이폰 웹·폭 600 이상): 유튜브 아이패드 앱처럼 폭 305 팝업을 버튼 옆에 — 오른쪽 버튼이면 버튼 왼쪽으로, 왼쪽 버튼이면 오른쪽으로
+    //  (2026-12-21 같은 아이패드 유튜브 앱 실측: 폭 305, 버튼 가운데에서 16 떨어진 곳이 팝업 끝, 아래가 모자라면 버튼 위). 로그아웃 웹의 가운데 메뉴(.menu-container)도 같은 자리로
+    var wide = WEB && innerWidth >= 600;
+    if (wide) {
+      var mw = 305, cx = r.left + r.width / 2, right = cx > innerWidth / 2, lx = right ? cx - 16 - mw : cx + 16;
+      h.style.setProperty('--glp-left', Math.max(16, Math.min(innerWidth - 16 - mw, lx)) + 'px');
+      h.style.setProperty('--glp-w', mw + 'px'); h.style.setProperty('--glp-ox', right ? '100%' : '0'); h.style.setProperty('--glp-oy', '0');
+    }
+    h.classList.toggle('glide-lpop-w', wide);
     h.classList.add('glide-lpop');
     var n = 0;
     (function fit() { // 화면 아래로 넘치면 버튼 위로 올림
-      var hs = [].filter.call(document.querySelectorAll('bottom-sheet-container .ytSpecBottomSheetLayoutHost'), function (x) { return x.getBoundingClientRect().height > 20; });
+      var hs = [].filter.call(document.querySelectorAll(lpHostSel()), function (x) { return x.getBoundingClientRect().height > 20; });
       var host = hs[hs.length - 1];
       // 아래 메뉴 막대(약 56) 위까지만 쓰고, 넘치면 버튼 위로. 항목이 늦게 채워지므로 0.6초 동안 계속 맞춤
       var bottomLimit = innerHeight - 64;
-      if (host) { var hh = host.getBoundingClientRect().height; var top = r.bottom + 2 > bottomLimit - hh ? Math.max(8, Math.min(r.top - hh - 2, bottomLimit - hh)) : r.bottom + 2; h.style.setProperty('--glp-top', top + 'px'); }
+      if (host) { var hh = host.getBoundingClientRect().height; var top = r.bottom + 2 > bottomLimit - hh ? Math.max(8, Math.min(r.top - hh - 2, bottomLimit - hh)) : r.bottom + 2; h.style.setProperty('--glp-top', top + 'px'); h.style.setProperty('--glp-oy', top < r.top ? '100%' : '0'); }
       if (n++ < 20) G.setTimeout.call(W, fit, 30); else if (host) lpOff(); else h.classList.remove('glide-lpop');
     })();
   }, true);
+  // 팝업으로 바꾸는 창: 아래 창, 아이패드면 로그아웃 웹의 가운데 메뉴도
+  function lpHostSel() { return 'bottom-sheet-container .ytSpecBottomSheetLayoutHost' + (document.documentElement.classList.contains('glide-lpop-w') ? ', .menu-container .menu-content' : ''); }
   function lpOff() {
     var h = document.documentElement, n = 0;
     (function off() {
-      var open = [].some.call(document.querySelectorAll('bottom-sheet-container .ytSpecBottomSheetLayoutHost'), function (x) { return x.getBoundingClientRect().height > 20; });
+      var open = [].some.call(document.querySelectorAll(lpHostSel()), function (x) { return x.getBoundingClientRect().height > 20; });
       if (open || n++ < 3) { G.setTimeout.call(W, off, 150); return; }
       h.classList.remove('glide-lpop');
     })();
@@ -5577,7 +5631,7 @@
     var h = document.documentElement;
     if (!h.classList.contains('glide-lpop')) return;
     var t = e.target;
-    if (t && t.closest && t.closest('bottom-sheet-container .ytSpecBottomSheetLayoutHost')) G.setTimeout.call(W, function () { h.classList.remove('glide-lpop'); }, 0);
+    if (t && t.closest && t.closest(lpHostSel())) G.setTimeout.call(W, function () { h.classList.remove('glide-lpop'); }, 0);
   }, true);
   // 메뉴를 보이지 않게 열고 그 이름의 항목을 대신 누름 (위 댓글 아이콘과 같은 방식). 다음 창(예: 저장 위치)은 보이게 0.15초 뒤 숨김을 풂
   function menuPick(openBtn, label) {
