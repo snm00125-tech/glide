@@ -1,11 +1,13 @@
 {
-  "versionCode": 5,
-  "versionName": "1.0.4",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/tv/glide-tv-1.0.4.apk",
-  "sha256": "aa948964d38cc078e45b4ee6fe5ea444adbd0ea25d3161e1604db227f9b0bb0f",
-  "size": 1260735,
+  "versionCode": 6,
+  "versionName": "1.0.5",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/tv/glide-tv-1.0.5.apk",
+  "sha256": "3860999c69d3851b464debb1edd2033e9c0396697f8992d044b9b6bd4f2331a2",
+  "size": 1264931,
   "notes": [
-    "영상 조작 줄에 '화면 끄기' 버튼이 생겼어요 — 화면만 검게 하고 소리는 그대로 나와요 (뒤로 버튼으로 다시 켜기)"
+    "'리모컨으로 로그인'에서 아이디를 넣으면 비밀번호 화면으로 넘어가요",
+    "로그인 화면에서 뒤로 버튼을 세 번 빠르게 누르면 유튜브 첫 화면으로 돌아가요",
+    "음악에서 노래를 틀어도 '화면 끄기' 버튼이 나와요"
   ],
-  "date": "2026-12-20"
+  "date": "2026-12-21"
 }
