@@ -505,7 +505,10 @@
       '#player-control-overlay.fadein .player-controls-content,#player-control-overlay.fadein .player-controls-background{opacity:1!important;transition:opacity .2s cubic-bezier(0,0,.2,1),visibility 0s!important}' +
       '#player-control-overlay:not(.fadein) .player-controls-content,#player-control-overlay:not(.fadein) .player-controls-content *{pointer-events:none!important}' +
       // 두 번 탭으로 감춰 둔 조작부를 닫을 때는 바로 (서서히 사라지는 동안 감춤이 풀리면 조작부가 잠깐 비침)
-      'html.glide-dt-on #player-control-overlay .player-controls-content,html.glide-dt-on #player-control-overlay .player-controls-background{transition:none!important}\n';
+      'html.glide-dt-on #player-control-overlay .player-controls-content,html.glide-dt-on #player-control-overlay .player-controls-background{transition:none!important}' +
+      // 길게 눌러 2배속의 '2배 ▶▶' 알약(유튜브 웹 .ytwSpeedmasterTooltip)도 조작부 칸 안이라 위 0.2초 서서히가 걸렸음(PC 실제 사이트: 0.53초에 뜨기 시작해 0.70초에 다 보임).
+      //  같은 아이패드 유튜브 앱은 누른 뒤 약 0.6초에 한 번에 뜨고, 손을 떼는 순간 바로 사라짐(2026-12-21 0.025초 간격 실측) → 2배속 동안은 서서히 없음
+      'html[data-glide-hold] #player-control-overlay .player-controls-content,html[data-glide-hold] #player-control-overlay .player-controls-background{transition:none!important}\n';
     // 아이폰·아이패드 목록 ⋮ 팝업: 유튜브 앱처럼 살짝 커지며 서서히 나타남 (2026-12-21 같은 아이패드 유튜브 앱 0.03초 간격 실측: 손 뗀 뒤 0.09초 25%·0.12초 62%·0.15초 74%·0.3초 95%,
     //  닫힐 때는 바로 사라짐 — 웹 팝업은 바로 뜸). 아이패드는 폭 305 를 버튼 옆에(아래 클릭 처리), 로그아웃 웹의 가운데 메뉴도 같은 자리. 안드로이드는 그대로
     if (WEB) css += 'html.glide-lpop body bottom-sheet-container .ytSpecBottomSheetLayoutHost,html.glide-lpop.glide-lpop-w body .menu-container .menu-content{animation:ggpin .25s cubic-bezier(0,0,.2,1) both!important;transform-origin:var(--glp-ox,100%) var(--glp-oy,0)}' +
@@ -1680,7 +1683,34 @@
     DT.el.lastChild.textContent = (side < 0 ? '-' : '+') + secs;
     DT.el.hidden = false;
     if (DT.hideTimer) G.clearTimeout.call(W, DT.hideTimer);
-    DT.hideTimer = G.setTimeout.call(W, function () { DT.el.hidden = true; DT.total = 0; }, 650);
+    var web = WEB && dtAnimWeb(side, r);
+    // 쌓인 초(DT.total)는 예전처럼 0.65초에 비움. 아이폰·아이패드는 그 뒤 흐려지는 움직임이 끝나는 0.82초에 숨김
+    DT.hideTimer = G.setTimeout.call(W, function () {
+      DT.total = 0;
+      if (!web) { DT.el.hidden = true; return; }
+      DT.hideTimer = G.setTimeout.call(W, function () { DT.el.hidden = true; }, 170);
+    }, 650);
+  }
+  // 아이폰·아이패드: 같은 아이패드 미니 6 유튜브 앱 실측(2026-12-21, 손 뗀 뒤 0.02초 간격)에 맞춤. 안드로이드는 위 CSS 그대로
+  //  자리: 가장자리에서 min(영상 폭/2, 232)인 칸 안 — 숫자는 칸 가운데(아이패드 116pt, 폰은 폭/4 = 예전 75%), ›‹ 는 칸 바깥쪽 19%(아이패드 44pt, 폰은 예전 91% 근처)
+  //   (예전 75%·91% 는 폰에서 잰 값이라 아이패드에서는 숫자가 70pt 안쪽에 있었음)
+  //  움직임: 둘째 탭에 숫자가 바로 뜸, 화살표는 0.04초부터 바깥쪽으로 8px 미끄러지며 나타나 0.26초에 멈춤,
+  //   숫자는 0.53초·화살표는 0.59초부터 0.2초에 걸쳐 흐려짐 (웹은 둘 다 바로 떴다가 0.65초에 한 번에 사라졌음)
+  function dtAnimWeb(side, r) {
+    var b = DT.el.lastChild, i = DT.el.firstChild, w = r.width, cw = Math.min(w / 2, 232);
+    b.style.left = (side < 0 ? cw / 2 : w - cw / 2) + 'px';
+    i.style.left = (side < 0 ? cw * 0.19 : w - cw * 0.19) + 'px';
+    [b, i].forEach(function (n) { if (n.getAnimations) n.getAnimations().forEach(function (a) { a.cancel(); }); });
+    if (typeof b.animate !== 'function') return false;
+    var c = 'translate(-50%,-50%)', still = false;
+    try { still = W.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* ignore */ }
+    var from = still ? c : c + ' translateX(' + (side * -8) + 'px)';
+    try {
+      b.animate([{ opacity: 1 }, { opacity: 1, offset: 530 / 730, easing: 'ease-out' }, { opacity: 0 }], { duration: 730, fill: 'forwards' });
+      i.animate([{ opacity: 0 }, { opacity: 0, offset: 40 / 790 }, { opacity: 1, offset: 100 / 790 }, { opacity: 1, offset: 590 / 790, easing: 'ease-out' }, { opacity: 0 }], { duration: 790, fill: 'forwards' });
+      i.animate([{ transform: from }, { transform: from, offset: 40 / 260, easing: 'cubic-bezier(0,0,.2,1)' }, { transform: c }], { duration: 260 });
+    } catch (e) { return false; }
+    return true;
   }
   function dtSeek(side) {
     var p = mainPlayer(), v = p && p.querySelector('video');
@@ -5524,7 +5554,14 @@
   }, true);
   // 댓글·설명·질문하기 창이 열릴 때 아래에서 올라옴 (2026-12-02 폰 녹화 비교: 유튜브 앱은 약 0.1초 동안 아래에서 올라오는데 웹은 제자리에 바로 나타났음).
   // 누른 뒤 0.8초 동안 매 프레임 살펴 새로 보이게 된 창 칸을 한 번 올림 (창 칸의 transform 은 웹이 끌기에 쓰므로 Web Animations 로 잠깐만)
-  var EPA = { seen: typeof WeakSet === 'function' ? new WeakSet() : null, until: 0, run: false };
+  var EPA = { seen: typeof WeakSet === 'function' ? new WeakSet() : null, done: typeof WeakSet === 'function' ? new WeakSet() : null, mine: typeof WeakSet === 'function' ? new WeakSet() : null, until: 0, run: false, t0: 0 };
+  // 창 칸 올리기. el = 이미 지난 ms (웹이 칸을 새로 만들면 남은 만큼 이어서)
+  function epaAnim(p, c, el) {
+    var o = { duration: 110, easing: 'cubic-bezier(.2,0,0,1)', fill: 'backwards', delay: -el };
+    if (c && c.animate && !EPA.done.has(c)) { try { c.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], o); EPA.done.add(c); } catch (e) { /* ignore */ } }
+    var bg = p.querySelector('.engagement-panel-section-list-background');
+    if (bg && bg.animate && !EPA.done.has(bg)) { try { bg.animate([{ backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: getComputedStyle(bg).backgroundColor }], { duration: 110, easing: 'ease-out', fill: 'backwards', delay: -el }); EPA.done.add(bg); } catch (e) { /* ignore */ } }
+  }
   function epaVisible(p) { var r = p.getBoundingClientRect(); return r.height > 100 && getComputedStyle(p).visibility !== 'hidden'; }
   function epaTick() {
     epaCheck();
@@ -5535,20 +5572,23 @@
     for (var i = 0; i < ps.length; i++) {
       var p = ps[i], vis = !p.hasAttribute('data-glide-clone') && epaVisible(p);
       if (!vis) { if (EPA.seen) EPA.seen.delete(p); continue; }
-      if (EPA.seen.has(p)) continue;
-      var c = p.querySelector('.engagement-panel-container');
+      var c = p.querySelector('.engagement-panel-container'), el = EPA.t0 ? performance.now() - EPA.t0 : 1e9;
+      // 웹이 열자마자 창 안쪽(칸·바탕)을 한 번 새로 만듦 (2026-12-21 실제 사이트: 움직임을 붙인 칸이 약 0.04초 뒤 새 칸으로 바뀌어
+      //  설명 창이 아래에서 올라오지 않고 제자리에 바로 떴음) → 같은 창의 새 칸에 남은 만큼 이어서 올림
+      if (EPA.seen.has(p)) { if (EPA.mine.has(p) && el < 110) epaAnim(p, c, el); continue; }
       if (!c && Date.now() <= EPA.until) continue; // 창 칸이 아직 없으면 다음에
       EPA.seen.add(p);
       if (Date.now() > EPA.until) continue; // 누르지 않았는데 보이는 창(화면 처음 그릴 때 등)은 그대로
-      if (c && c.animate) { try { c.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 110, easing: 'cubic-bezier(.2,0,0,1)', fill: 'backwards' }); } catch (e) { /* ignore */ } }
+      if (el >= 110) { EPA.t0 = performance.now(); el = 0; } // 창 겉 상자까지 새로 만들었으면 이어서
+      EPA.mine.add(p);
+      epaAnim(p, c, el);
       // 질문하기 창은 웹이 입력칸에 바로 커서를 둬 키보드가 올라왔음 (유튜브 앱은 안 올라옴) → 열린 직후 저절로 잡힌 커서는 풂
       (function (pp) { [60, 250, 600].forEach(function (ms) { G.setTimeout.call(W, function () { var ae = document.activeElement; if (ae && pp.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && Date.now() - (EPA.typedAt || 0) > 1000) ae.blur(); }, ms); }); })(p);
-      var bg = p.querySelector('.engagement-panel-section-list-background');
-      if (bg && bg.animate) { try { bg.animate([{ backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: getComputedStyle(bg).backgroundColor }], { duration: 110, easing: 'ease-out', fill: 'backwards' }); } catch (e) { /* ignore */ } }
     }
   }
   function epaWatch() {
     if (!EPA.seen || role() !== 'player' || !onWatch()) return;
+    EPA.t0 = 0;
     if (!EPA.run) { // 지금 보이는 창은 '이미 본 것'으로 (누르기 전부터 열린 창을 다시 올리지 않게)
       [].forEach.call(document.querySelectorAll('ytm-engagement-panel'), function (p) { if (epaVisible(p)) EPA.seen.add(p); else EPA.seen.delete(p); });
     }
