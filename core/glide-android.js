@@ -1538,7 +1538,7 @@
   }
 
   // 누르는 동안 2배속: 원래 배속은 손을 떼면 그대로 돌려놓고, 코어·편의 기능이 이 변화를 사용자 배속으로 기억하지 않게 표시
-  var hold = { timer: 0, active: false, prev: 1, video: null };
+  var hold = { timer: 0, active: false, prev: 1, video: null, yt: false };
   // 스마트 듣기가 말 없는 틈에 잠깐 올린 배속이면 원래 배속 (길게 눌러 2배속·밀어서 탐색이 그 값을 사용자 배속으로 보지 않게)
   function ssReal(v) { var h = document.documentElement, r = h.getAttribute('data-glide-ss'); return r && +r === v.playbackRate ? (+h.getAttribute('data-glide-ssb') || 1) : v.playbackRate; }
   function holdStart(v) {
@@ -1553,6 +1553,7 @@
   }
   function holdEnd() {
     if (hold.timer) { G.clearTimeout.call(W, hold.timer); hold.timer = 0; }
+    if (hold.yt) { hold.yt = false; G.setTimeout.call(W, function () { if (!hold.active && !hold.yt) delete document.documentElement.dataset.glideHold; }, 300); }
     if (!hold.active) return;
     hold.active = false;
     var v = hold.video, prev = hold.prev;
@@ -1563,6 +1564,12 @@
     G.setTimeout.call(W, function () { delete document.documentElement.dataset.glideHold; }, 300);
     hideHint();
   }
+  // 영상 맨 아래 띠처럼 Glide 가 안 받는 자리를 길게 누르면 유튜브가 스스로 2배속을 켬 → 이것도 사용자 배속으로 기억하지 않게 표시
+  //  (누른 채 다음 영상으로 넘어가면 그 채널이 2배속으로 저장돼 켤 때마다 2배속이었음 — 2026-12-22 실제 사이트). 창 단계라 코어·편의 기능보다 먼저 봄
+  W.addEventListener('ratechange', function (e) {
+    if (!T || !T.body || hold.active || e.target.playbackRate !== A.holdRate) return;
+    hold.yt = true; document.documentElement.dataset.glideHold = '1';
+  }, true);
 
   var T = null; // 진행 중인 터치
   function onPlayer(target) {
@@ -1853,6 +1860,14 @@
     var edge = inFull() && (t.clientY < A.edgeTopPx || t.clientY > innerHeight - A.edgeBottomPx);
     var on = !edge && onPlayer(e.target) && !isControl(e.target) && (onWatch() || inFull());
     T = { x: t.clientX, y: t.clientY, t: Date.now(), onPlayer: on, moved: false, dir: null, multi: false, pinch: 0, pinchNow: 0 };
+    var tg = e.target;
+    T.body = onPlayer(tg) && !isButton(tg) && !(tg.closest && tg.closest('[role="slider"], player-settings-menu, bottom-sheet-container, .ytp-settings-menu')); // 배속 막대·메뉴는 사용자가 고르는 것
+    // 누르는 사이 손가락 밑 요소가 문서에서 빠지면(영상이 켜지며 사라지는 로딩 동그라미) 손 뗌이 문서까지 안 옴 → 요소에서 직접 받음.
+    //  안 하면 짧은 탭도 계속 누르는 것으로 보고 2배속을 켠 채 남겼음 (2026-12-22 사용자: 켜자마자 2배속, 실제 사이트 재현)
+    if (T.body) {
+      var lost = function () { tg.removeEventListener('touchend', lost); tg.removeEventListener('touchcancel', lost); if (!tg.isConnected) { T = null; holdEnd(); } };
+      tg.addEventListener('touchend', lost, { passive: true }); tg.addEventListener('touchcancel', lost, { passive: true });
+    }
     if (on && inFull() && zmPanning()) T.pan = { x: ZM.x, y: ZM.y };
     // 전체화면에 창(동영상 더보기·설정·화질·메뉴)이 떠 있으면 아래로 밀기는 그 창 몫: 유튜브 앱은 창만 내려가는데 Glide는 전체화면을 꺼 버렸음 (사용자 제보)
     if (inFull()) {
