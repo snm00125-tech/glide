@@ -348,13 +348,19 @@
   // ===========================================================================
   // 가장 많이 본 구간 (유튜브의 '가장 많이 다시 본 구간' 그래프 데이터)
   // ===========================================================================
-  var PK = {}; // videoId → [{s, d, v}]
+  var PK = G.heat || {}; // videoId → [{s, d, v}]
+  // 2026-12 유튜브 형식: 진행 막대 안 heatmapRenderer.heatMarkers (영상 ID 는 같은 응답의 currentVideoEndpoint). 예전 macroMarkersListEntity 도 읽음
   function collectHeatmap(root) {
-    var found = 0, stack = [root], visited = 0;
+    var found = 0, stack = [root], visited = 0, vid = '', hm = null;
     while (stack.length && visited < 200000) {
       var o = stack.pop();
       visited++;
       if (!o || typeof o !== 'object') continue;
+      if (o.currentVideoEndpoint && o.currentVideoEndpoint.watchEndpoint) vid = o.currentVideoEndpoint.watchEndpoint.videoId || vid;
+      if (o.heatmapRenderer && Array.isArray(o.heatmapRenderer.heatMarkers)) {
+        hm = o.heatmapRenderer.heatMarkers.map(function (x) { var m = x.heatMarkerRenderer || {}; return { s: +m.timeRangeStartMillis / 1000 || 0, d: +m.markerDurationMillis / 1000 || 0, v: +(m.heatMarkerIntensityScoreNormalized || 0) }; });
+        continue;
+      }
       if (o.macroMarkersListEntity && o.macroMarkersListEntity.markersList) {
         var e = o.macroMarkersListEntity, ml = e.markersList;
         if (ml.markerType === 'MARKER_TYPE_HEATMAP' && Array.isArray(ml.markers) && e.externalVideoId) {
@@ -368,6 +374,7 @@
       if (Array.isArray(o)) for (var i = 0; i < o.length; i++) stack.push(o[i]);
       else for (var k in o) { var v = o[k]; if (v && typeof v === 'object') stack.push(v); }
     }
+    if (hm && hm.length && vid) { PK[vid] = hm; found++; }
     return found;
   }
   G.addTransformer({

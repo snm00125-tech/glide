@@ -189,14 +189,22 @@
     var c = collect(body), i;
     for (i = 0; i < c.ids.length; i++) if (BL.ids[c.ids[i]]) return '채널 ' + c.ids[i];
     for (i = 0; i < c.handles.length; i++) if (BL.handles[c.handles[i]]) return '채널 ' + c.handles[i].slice(1);
-    for (i = 0; i < c.texts.length; i++) {
-      var t = c.texts[i].trim().toLowerCase();
-      if (BL.names[t]) return '채널 ' + c.texts[i].trim();
+    return textReason(c.texts, search);
+  }
+  // 글자들(제목·채널 이름 등)로 본 차단 이유: 채널 이름·키워드·주제(검색 결과는 주제 안 봄)
+  function textReason(texts, search) {
+    for (var i = 0; i < texts.length; i++) {
+      var t = String(texts[i] || '').trim().toLowerCase();
+      if (!t) continue;
+      if (BL.names[t]) return '채널 ' + String(texts[i]).trim();
       for (var j = 0; j < BL.keywords.length; j++) if (t.indexOf(BL.keywords[j]) !== -1) return '키워드 "' + BL.keywords[j] + '"';
       if (!search) for (var k = 0; k < BL.topics.length; k++) if (topicHit(t, BL.topics[k])) return '주제 ' + BL.topics[k].name;
     }
     return null;
   }
+  // 아이폰(웹)은 유튜브가 영상 아래 추천(/watch?pbj=1)을 받는 중에 조각으로 읽어 데이터 단계가 늦음
+  //  → glide-android.js 가 그려진 목록의 제목·채널 글자로 같은 기준을 씀 (G 는 얼려 있어 Symbol 로, glide.homeMusic 과 같은 방식)
+  try { Object.defineProperty(W, Symbol.for('glide.blockText'), { value: function (texts, search) { return S.enabled && BL.any ? textReason(texts || [], !!search) : null; } }); } catch (e) { /* ignore */ }
   // 직접 검색한 결과인지 (보기 싫은 주제는 검색에서는 빼지 않음): 검색 요청이거나 검색 화면의 첫 데이터
   function isSearchSrc(src) { return /\/search\b/.test(String(src || '')) || (/^yt|initial/i.test(String(src || '')) && location.pathname === '/results'); }
   G.addTransformer({
@@ -340,13 +348,19 @@
   // ===========================================================================
   // 가장 많이 본 구간 (유튜브의 '가장 많이 다시 본 구간' 그래프 데이터)
   // ===========================================================================
-  var PK = {}; // videoId → [{s, d, v}]
+  var PK = G.heat || {}; // videoId → [{s, d, v}]
+  // 2026-12 유튜브 형식: 진행 막대 안 heatmapRenderer.heatMarkers (영상 ID 는 같은 응답의 currentVideoEndpoint). 예전 macroMarkersListEntity 도 읽음
   function collectHeatmap(root) {
-    var found = 0, stack = [root], visited = 0;
+    var found = 0, stack = [root], visited = 0, vid = '', hm = null;
     while (stack.length && visited < 200000) {
       var o = stack.pop();
       visited++;
       if (!o || typeof o !== 'object') continue;
+      if (o.currentVideoEndpoint && o.currentVideoEndpoint.watchEndpoint) vid = o.currentVideoEndpoint.watchEndpoint.videoId || vid;
+      if (o.heatmapRenderer && Array.isArray(o.heatmapRenderer.heatMarkers)) {
+        hm = o.heatmapRenderer.heatMarkers.map(function (x) { var m = x.heatMarkerRenderer || {}; return { s: +m.timeRangeStartMillis / 1000 || 0, d: +m.markerDurationMillis / 1000 || 0, v: +(m.heatMarkerIntensityScoreNormalized || 0) }; });
+        continue;
+      }
       if (o.macroMarkersListEntity && o.macroMarkersListEntity.markersList) {
         var e = o.macroMarkersListEntity, ml = e.markersList;
         if (ml.markerType === 'MARKER_TYPE_HEATMAP' && Array.isArray(ml.markers) && e.externalVideoId) {
@@ -360,6 +374,7 @@
       if (Array.isArray(o)) for (var i = 0; i < o.length; i++) stack.push(o[i]);
       else for (var k in o) { var v = o[k]; if (v && typeof v === 'object') stack.push(v); }
     }
+    if (hm && hm.length && vid) { PK[vid] = hm; found++; }
     return found;
   }
   G.addTransformer({

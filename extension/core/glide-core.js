@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  var CORE_VERSION = '1.1.7';
+  var CORE_VERSION = '1.1.8';
   var CORE_API = 4; // filters.json의 minCore와 비교
 
   var W = window;
@@ -72,7 +72,9 @@
       prune: {
         urlPatterns: arr(p.urlPatterns), roots: p.roots ? arr(p.roots) : [''], keys: arr(p.keys),
         globals: arr(p.globals), removeItems: arr(p.removeItems),
-        suspectKeyPattern: p.suspectKeyPattern || '', ignoreSuspect: arr(p.ignoreSuspect)
+        suspectKeyPattern: p.suspectKeyPattern || '', ignoreSuspect: arr(p.ignoreSuspect),
+        // 여러 응답을 배열로 이어 보내는 주소 (영상 열기 get_watch): 끝까지 기다리지 않고 덩어리마다 손봐서 흘려보냄. filters 로 끌 수 있게 ([])
+        streamUrls: p.streamUrls ? arr(p.streamUrls) : ['/youtubei/v1/get_watch']
       },
       player: {
         selector: pl.selector || '.html5-video-player',
@@ -98,7 +100,8 @@
       timers: { boost: arr(tm.boost), recordMinMs: tm.recordMinMs || 2000 },
       frameGuard: { props: fg.props ? arr(fg.props) : ['fetch', 'Request'] },
       recovery: {
-        enabled: rc.enabled === true, hosts: arr(rc.hosts), markers: arr(rc.markers), edits: arr(rc.edits),
+        enabled: rc.enabled === true, hosts: arr(rc.hosts), markers: arr(rc.markers), mobileMarkers: arr(rc.mobileMarkers), edits: arr(rc.edits),
+        early: rc.early === undefined ? 'eAE' : String(rc.early || ''), // 처음부터 광고 없는 응답 부탁 (아이폰만, 아래 EARLY). filters 로 끌 수 있게 ('')
         markerPattern: rc.markerPattern || '', refererSuffix: rc.refererSuffix || '',
         snackbarKey: rc.snackbarKey || '', umpLengths: arr(rc.umpLengths)
       },
@@ -436,8 +439,11 @@
   //   marker는 ytcfg INNERTUBE_CONTEXT.client.userAgent에 붙이고, JSON.stringify 단계에서
   //   해당 marker의 요청 수정(edits)을 적용함. 안 되면 다음 marker로, 다 쓰면 원래대로.
   // ===========================================================================
-  var RC = { ready: false, base: [], list: [], flagged: false, origUA: null, marker: '', lastCheck: 0, reloads: 0, pollUntil: 0 };
-  function rcActive() { return S.enabled && S.prune && F.recovery.enabled && hostIn(F.recovery.hosts) && !isPremium(); }
+  // 모바일 유튜브(앱): 광고를 지운 다음 영상은 스트리밍 서버가 '4.8~12초 뒤에 다시 요청'(NEXT_REQUEST_POLICY backoff)과 멈춤 신호만 보내
+  //   다른 영상을 열 때 가끔 10초 넘게 걸렸음 (2026-12-19 폴드2 실측). PC 와 같은 신호를 받아, 플레이어 요청 params 에 "eAFgAQ"
+  //   (uBO 의 eafg 방식, 15번 항목이 광고 없는 응답을 줌)를 붙여 다시 불러오면 신호 뒤 약 1초에 시작. 음악(곡)은 따로 다루므로 뺌
+  var RC = { ready: false, base: [], list: [], flagged: false, origUA: null, marker: '', lastCheck: 0, reloads: 0, pollUntil: 0, mobile: location.hostname === 'm.youtube.com', rvid: '' };
+  function rcActive() { return S.enabled && S.prune && F.recovery.enabled && hostIn(F.recovery.hosts) && !isPremium() && !(RC.mobile && musicNow()); }
   function isPremium() {
     try {
       var d = W.ytInitialData;
@@ -447,14 +453,15 @@
     } catch (e) { return false; }
   }
   function innertubeClient() {
-    try { return W.ytcfg.data_.INNERTUBE_CONTEXT.client; } catch (e) { return null; }
+    try { return W.ytcfg.data_.INNERTUBE_CONTEXT.client; } catch (e) { /* 모바일 유튜브는 data_ 가 없고 get 만 있음 (같은 객체라 바꾸면 요청에 그대로 실림, 폴드2 확인) */ }
+    try { return W.ytcfg.get('INNERTUBE_CONTEXT').client; } catch (e) { return null; }
   }
   function rcInit() {
     if (RC.ready || !hostIn(F.recovery.hosts)) return;
     var c = innertubeClient();
     if (!c || typeof c.userAgent !== 'string') return; // ytcfg가 아직 없음: 신호·페이지 준비 때 다시 시도
     RC.origUA = c.userAgent;
-    RC.base = F.recovery.markers.slice();
+    RC.base = (RC.mobile && F.recovery.mobileMarkers.length ? F.recovery.mobileMarkers : F.recovery.markers).slice();
     RC.list = RC.base.slice();
     RC.ready = true;
   }
@@ -472,10 +479,14 @@
     try { s.stats = p.getStatsForNerds && p.getStatsForNerds(); } catch (e) { /* ignore */ }
     try { s.prog = p.getProgressState && p.getProgressState(); } catch (e) { /* ignore */ }
     try { var o = p.getPlayerStateObject && p.getPlayerStateObject(); s.buffering = !!(o && o.isBuffering); } catch (e) { /* ignore */ }
+    s.v = p.querySelector('video');
     return s;
   }
   function rcStuck(s) {
-    return !!s.buffering && !!s.stats && s.stats.buffer_health_seconds === '0.00 s' && s.stats.resolution === '0x0' && RC.list.length > 0;
+    if (!s.buffering || RC.list.length === 0) return false;
+    // 모바일 유튜브에는 통계 함수(getStatsForNerds)가 없음 → 영상 요소가 데이터를 하나도 못 받은 상태(readyState 0)로 봄
+    if (!s.stats) return RC.mobile && !!s.v && s.v.readyState === 0;
+    return s.stats.buffer_health_seconds === '0.00 s' && s.stats.resolution === '0x0';
   }
   // 유튜브 내부의 '멈춤' 신호 (uBO의 i())
   function rcSignal(why) {
@@ -491,7 +502,7 @@
     if (document.readyState !== 'loading') nativeSetTimeout(rcCheck, 0);
   }
   function rcReload(p, vid, start, why) {
-    RC.reloads++;
+    RC.reloads++; RC.rvid = vid || '';
     log('warn', 'start', '"' + (RC.marker || '기본') + '" 방식으로 영상을 다시 불러옴 (' + why + ', ' + start + '초부터, ' + RC.reloads + '번째)');
     try { p.loadVideoById(vid, start); } catch (e) { log('error', 'start', '다시 불러오기 실패: ' + e.message); }
     var polling = RC.pollUntil > 0;
@@ -503,7 +514,14 @@
   function rcPoll() {
     if (!RC.pollUntil || now() > RC.pollUntil) { RC.pollUntil = 0; return; }
     var p = document.getElementById('movie_player');
-    try { if (p && p.getPlayerState && p.getPlayerState() === 1) { RC.pollUntil = 0; return; } } catch (e) { /* ignore */ }
+    try {
+      if (p && p.getPlayerState && p.getPlayerState() === 1) {
+        RC.pollUntil = 0;
+        // 모바일: 표시는 다시 부를 때만 필요 → 시작하면 뗌 (다른 요청의 userAgent 에 남지 않게. 다음 멈춤 때 다시 붙임)
+        if (RC.mobile && RC.marker) { log('info', 'start', '"' + RC.marker + '" 방식으로 다시 불러온 영상 재생 시작'); setMarker(''); }
+        return;
+      }
+    } catch (e) { /* ignore */ }
     try { rcCheck(); } catch (e) { /* ignore */ }
     nativeSetTimeout(rcPoll, 500);
   }
@@ -512,17 +530,20 @@
     if (!RC.ready || !rcActive()) return;
     var s = rcSnapshot(), p = s.p, href = location.href;
     if (!p || href.indexOf('/watch?') === -1) { RC.list = RC.base.slice(); return; }
+    // 모바일 영상 웹뷰는 늘 /watch 라 위 초기화가 안 일어남 → 다른 영상으로 넘어가면 방식 목록을 처음부터 (한 번 실패로 복구가 영영 꺼지지 않게)
+    if (RC.mobile && RC.rvid && RC.rvid !== (urlVideoId() || '')) { RC.list = RC.base.slice(); RC.rvid = ''; if (RC.marker) setMarker(''); }
     var resp = s.resp, prog = s.prog, stats = s.stats;
     var live = !!getPath(resp, ['videoDetails', 'isLive']);
     if (!((prog && prog.duration > 0 && (prog.loaded < prog.duration || prog.duration - prog.current > 1)) || live)) return;
-    if (!stats || String(stats.debug_info || '').indexOf('SSAP, AD') === 0) return; // 서버 삽입 광고 재생 중: 3층에서 처리
+    if (stats ? String(stats.debug_info || '').indexOf('SSAP, AD') === 0 : !RC.mobile) return; // 서버 삽입 광고 재생 중: 3층에서 처리 (모바일은 통계 없음)
     var vid = getPath(resp, ['videoDetails', 'videoId']);
     var start = getPath(resp, ['playerConfig', 'playbackStartConfig', 'startSeconds']) || parseInt(new URLSearchParams(location.search).get('t'), 10) || 0;
     var es = getPath(resp, ['playabilityStatus', 'errorScreen']);
     var runs = nativeStringify(getPath(es, ['playerErrorMessageRenderer', 'subreason', 'runs']) || getPath(es, ['playerInterstitialRenderer', 'content', 'interstitialViewModel', 'description', 'commandRuns'])) || '';
     var unplayable = getPath(resp, ['playabilityStatus', 'status']) === 'UNPLAYABLE' && !getPath(es, ['playerErrorMessageRenderer', 'playerCaptchaViewModel']) &&
       runs.indexOf('WEB_PAGE_TYPE_UNKNOWN') !== -1 && runs.indexOf('https://support.google.com/youtube/answer/3037019') !== -1;
-    if (unplayable) {
+    // 모바일: 우리가 표시를 붙여 다시 부른 그 영상의 재생 불가만 (원래 막힌 영상에서 다시 불러오기를 되풀이하지 않게)
+    if (unplayable && (!RC.mobile || (RC.marker && RC.rvid === vid))) {
       RC.list = RC.list.slice(1);
       setMarker(RC.list.length ? RC.list[0] : '');
       RC.flagged = false;
@@ -592,7 +613,63 @@
     }
     return changed;
   }
+  // ---- 처음부터 '광고 없는 응답' 부탁 (2026-12-22, 아이폰·아이패드만 = 설정 host web) ----
+  // 영상 화면에서 다음 영상을 열 때(get_watch: 관련 영상·자동 다음·재생목록) 광고가 섞인 응답을 받아 지우면 스트리밍 서버가 '기다려'(105바이트)를 보내고
+  // 위 멈춤 복구가 영상마다 한 번 다시 불러와 0.3~0.5초가 더 걸렸음. 복구가 쓰는 표시(params 15번 항목 = 78 01)를 첫 요청에 붙이면 처음부터 광고 없는 응답이 와서
+  // 기다림·다시 불러오기가 없음 (PC 실제 사이트: 누름 → 재생 0.65~0.87초 → 0.24~0.28초, 맨 유튜브 0.31~0.41초).
+  //  - 이 응답에는 playerConfig.audioConfig.muteOnStart(소리 없이 시작)가 붙음 → 그 값만 false 로 (12-20 에 '음소거로 시작해서 못 씀'이라 했던 까닭)
+  //  - 81개 영상(라이브·아동용·뮤비·음원·쇼츠·영화·연령 제한·막힌 영상)에서 광고와 그 값 말고는 상태·화질 수·자막 수가 모두 같았음 (tests/.tmp/gwstat.mjs)
+  //  - 혹시 이 표시 때문에 재생 불가가 오면 그 영상을 표시 없이 한 번 다시 부르고, 그래서 재생되면 하루 동안 이 방식을 끔
+  var EARLY = { vid: '', used: false, tried: '', off: false };
+  try { EARLY.off = now() - (+W.localStorage.getItem('glide:earlyOff') || 0) < 864e5; } catch (e) { /* ignore */ }
+  function earlyOn() { return S.host === 'web' && RC.mobile && !!F.recovery.early && !EARLY.off && rcActive(); }
+  function earlyParams(p) {
+    try {
+      var bin = atob(decodeURIComponent(String(p || '')).replace(/-/g, '+').replace(/_/g, '/'));
+      return btoa(bin + atob(F.recovery.early)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { return null; } // 모르는 모양이면 그대로 보냄
+  }
+  function earlyText(text, src) {
+    if (!EARLY.used || typeof text !== 'string' || src.indexOf('/get_watch') === -1) return text;
+    var m = /"playabilityStatus"\s*:\s*\{\s*"status"\s*:\s*"(UNPLAYABLE|ERROR)"/.exec(text);
+    if (m && EARLY.vid && EARLY.tried !== EARLY.vid) { EARLY.tried = EARLY.vid; earlyRetry(EARLY.vid); }
+    return text.replace(/"muteOnStart"\s*:\s*true/g, '"muteOnStart":false');
+  }
+  function earlyRetry(vid) {
+    var cur = function () { var p = document.getElementById('movie_player'); return p && urlVideoId() === vid ? p : null; };
+    nativeSetTimeout(function () {
+      var p = cur();
+      if (!p || !p.loadVideoById) return;
+      log('warn', 'start', '광고 없는 응답 부탁에 재생 불가가 옴 → 표시 없이 한 번 다시 부름 [' + vid + ']');
+      try { p.loadVideoById(vid); } catch (e) { return; }
+      nativeSetTimeout(function () {
+        var q = cur(), st = 0;
+        try { st = q ? q.getPlayerState() : 0; } catch (e) { st = 0; }
+        if (st !== 1) return; // 원래 막힌 영상
+        EARLY.off = true;
+        try { W.localStorage.setItem('glide:earlyOff', String(now())); } catch (e) { /* ignore */ }
+        log('warn', 'start', '표시 없이는 재생됨 → 광고 없는 응답 부탁을 하루 동안 끔');
+      }, 3000);
+    }, 400);
+  }
   var hookedStringify = disguise(function stringify(value) {
+    if (value && typeof value === 'object' && value.playerRequest && value.watchNextRequest && value.context !== undefined && typeof value.playerRequest === 'object') {
+      EARLY.used = false;
+      if (earlyOn()) {
+        try {
+          var np = earlyParams(value.playerRequest.params);
+          if (np) {
+            var c2 = nativeParse(nativeStringify(value)); // 유튜브가 가진 원본 객체는 건드리지 않음
+            c2.playerRequest.params = np;
+            var a2 = Array.prototype.slice.call(arguments);
+            a2[0] = c2;
+            var out2 = nativeStringify.apply(this, a2);
+            EARLY.used = true; EARLY.vid = String(value.playerRequest.videoId || '');
+            return out2;
+          }
+        } catch (e) { EARLY.used = false; log('error', 'start', '광고 없는 응답 부탁 실패: ' + e.message); }
+      }
+    }
     if (RC.marker && value && typeof value === 'object' && value.context !== undefined && (value.attestationRequest !== undefined || value.createCommentParams !== undefined)) {
       try {
         var copy = nativeParse(nativeStringify(value)); // 유튜브가 가진 원본 객체는 건드리지 않음
@@ -872,14 +949,18 @@
   if (typeof nativeFetch === 'function') {
     var hookedFetch = disguise(function fetch(input, init) {
       var p = nativeFetch.apply(W, arguments);
+      if (init && init.glideRaw) return p; // Glide 가 앞부분만 읽고 끊는 요청 (구독 탭 새 영상 점)
       var url;
       try { url = typeof input === 'string' ? input : (input && input.url) || String(input); } catch (e) { url = ''; }
       if (!urlMatches(url) || (!on('prune') && !transformersActive())) return p;
       return p.then(function (res) {
         if (!res || res.type === 'opaque' || res.bodyUsed) return res;
+        if (streamable(url, res)) { try { return streamPrune(res, url, init); } catch (e) { log('warn', 'data', '흘려보내기 실패, 끝까지 받아 처리: ' + e.message); } }
         return res.clone().text().then(function (text) {
           // Glide 가 직접 부른 요청(init.glideOwn)은 표시를 붙임 → 홈에서 노래 빼기 등이 음악 탭·추천 탭 목록은 건드리지 않음
-          var out = pruneText(text, 'fetch ' + shortUrl(url) + (init && init.glideOwn ? ' #glide' : ''));
+          var eText = earlyText(text, url);
+          var out = pruneText(eText, 'fetch ' + shortUrl(url) + (init && init.glideOwn ? ' #glide' : ''));
+          if (out === null && eText !== text) out = eText;
           if (url.indexOf('/ad_break') !== -1) logAdBreak(out !== null ? out : text, out !== null);
           if (out === null) return res;
           var nr = new NativeResponse(out, { status: res.status, statusText: res.statusText, headers: res.headers });
@@ -893,6 +974,71 @@
       });
     }, nativeFetch);
     try { W.fetch = hookedFetch; } catch (e) { /* ignore */ }
+  }
+  // ---- 영상 열기 응답 흘려보내기 (2026-12-20 아이폰 점검: 영상을 열 때마다 약 0.2~0.6초 늦음) ----
+  // get_watch 는 [영상 정보, 화면 정보] 배열을 이어 보내고, 유튜브는 앞의 영상 정보가 오자마자 재생을 시작함(맨 유튜브 실측: 응답이 끝나기 0.45초 전에 재생 시작).
+  // 예전 Glide 는 응답을 끝까지 받아 한 번에 손봐서 그만큼 늦었음 → 배열의 원소가 하나 끝날 때마다 그 원소만 손봐(pruneText) 바로 넘김.
+  // 손볼 것이 없거나 손보다 실패하면 원래 글자 그대로. 배열이 아니면 끝까지 모아 예전처럼 한 번에
+  // uBO(json-prune-fetch-response)는 응답을 끝까지 받은 뒤 손봄 — 지우는 내용은 같고 넘기는 때만 다름(아이폰·안드로이드 = m.youtube.com 만, 2026-12-21 사용자 결정 '둘 다').
+  // 실측: 재생 시작 PC 약 0.9~1.05 → 0.76~0.8초, 실제 아이패드 사파리 약 0.95 → 0.8초. 아이폰 검사 47개·안드로이드 페이지 92 통과
+  function streamable(url, res) {
+    if (!RC.mobile) return false; // 흘려 받기는 모바일 유튜브(앱·아이폰)만: PC 확장은 검사 못 해서 그대로
+    if (typeof ReadableStream !== 'function' || typeof TextDecoder !== 'function' || typeof TextEncoder !== 'function') return false;
+    if (!res.body || typeof res.body.getReader !== 'function') return false;
+    var L = F.prune.streamUrls || [];
+    for (var i = 0; i < L.length; i++) if (L[i] && url.indexOf(L[i]) !== -1) return true;
+    return false;
+  }
+  function streamPrune(res, url, init) {
+    var src = 'fetch ' + shortUrl(url) + (init && init.glideOwn ? ' #glide' : '');
+    var reader = res.body.getReader(), dec = new TextDecoder(), enc = new TextEncoder();
+    var pend = '', i = 0, depth = 0, inStr = false, esc = false, el = -1, mode = 0, whole = ''; // mode 0 시작 전, 1 배열, 2 배열 아님(모아서 한 번에)
+    var fix = function (t) { var o = null; try { t = earlyText(t, src); o = pruneText(t, src); } catch (e) { o = null; } return o === null ? t : o; };
+    var feed = function (t) {
+      if (mode === 2) { whole += t; return ''; }
+      pend += t;
+      if (mode === 0) {
+        var k = 0;
+        if (pend.slice(0, 4) === ")]}'") { k = pend.indexOf('\n'); if (k === -1) return ''; k++; }
+        while (k < pend.length && /\s/.test(pend.charAt(k))) k++;
+        if (k >= pend.length) return '';
+        if (pend.charAt(k) !== '[') { mode = 2; whole = pend; pend = ''; return ''; }
+        mode = 1; depth = 1; i = k + 1;
+      }
+      var out = '';
+      for (; i < pend.length; i++) {
+        var c = pend.charCodeAt(i);
+        if (inStr) { if (esc) esc = false; else if (c === 92) esc = true; else if (c === 34) inStr = false; continue; }
+        if (c === 34) { inStr = true; continue; }
+        if (c === 123 || c === 91) { if (depth === 1) el = i; depth++; continue; }
+        if (c === 125 || c === 93) {
+          depth--;
+          if (depth === 1 && el !== -1) { out += pend.slice(0, el) + fix(pend.slice(el, i + 1)); pend = pend.slice(i + 1); i = -1; el = -1; }
+        }
+      }
+      return out;
+    };
+    var finish = function () {
+      var t = dec.decode();
+      if (mode === 2 || mode === 0) return fix((mode === 2 ? whole : pend) + t);
+      return feed(t) + pend;
+    };
+    var body = new ReadableStream({
+      pull: function (ctl) {
+        var step = function () {
+          return reader.read().then(function (r) {
+            if (r.done) { var tail = finish(); if (tail) ctl.enqueue(enc.encode(tail)); ctl.close(); return; }
+            var s = feed(dec.decode(r.value, { stream: true }));
+            if (s) ctl.enqueue(enc.encode(s)); else return step();
+          });
+        };
+        return step();
+      },
+      cancel: function (why) { try { return reader.cancel(why); } catch (e) { /* ignore */ } }
+    });
+    var nr = new NativeResponse(body, { status: res.status, statusText: res.statusText, headers: res.headers });
+    try { Object.defineProperties(nr, { url: { value: res.url }, type: { value: res.type }, redirected: { value: res.redirected } }); } catch (e) { /* ignore */ }
+    return nr;
   }
 
   // --- XMLHttpRequest ---
@@ -1288,8 +1434,9 @@
   function restore(player, v) {
     var rate = targetRate(player);
     SK.restoreRate = rate;
-    try { if (v.playbackRate !== rate) v.playbackRate = rate; } catch (e) { /* ignore */ }
+    // 플레이어 먼저, 영상 요소 나중: 플레이어는 2배까지만 받아 3배면 2배로 줄임 → 요소에 제 값을 (2.5·3배, 2026-12-22)
     try { if (player && typeof player.getPlaybackRate === 'function' && player.getPlaybackRate() !== rate) player.setPlaybackRate(rate); } catch (e) { /* ignore */ }
+    try { if (v.playbackRate !== rate) v.playbackRate = rate; } catch (e) { /* ignore */ }
     try { if (v.muted !== SK.contentMuted) v.muted = SK.contentMuted; } catch (e) { /* ignore */ }
     // 음량은 되돌리지 않음: 광고 처리는 음소거·배속만 바꾸고 음량은 건드리지 않음. 되돌리면 유튜브가 영상마다 맞추는 음량(평준화)을
     // 앞 영상·저장된 값으로 덮어 광고 뒤 본편 소리가 갑자기 커지거나 작아질 수 있었음 (1.9.0 전수조사 반영)
@@ -2047,6 +2194,7 @@
         onSettings: function (cb) { settingsListeners.push(cb); },
         onFilters: function (cb) { filtersListeners.push(cb); },
         onCommand: function (name, cb) { commandHandlers[name] = cb; },
+        heat: {}, // 많이 본 구간 {영상 ID: [{s, d, v}]} — 편의 기능이 채우고 앱 화면의 밀어 탐색 그래프가 읽음
         run: runCommand, // 페이지 안에서 앱 명령과 같은 길로 (영상 ⋯ 메뉴의 대본·많이 본 구간)
         addTransformer: function (t) { transformers.push(t); },
         send: send, sendBinary: sendBinary, capturing: capturing, log: log, stat: stat,

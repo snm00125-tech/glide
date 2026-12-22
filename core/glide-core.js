@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  var CORE_VERSION = '1.1.7';
+  var CORE_VERSION = '1.1.8';
   var CORE_API = 4; // filters.json의 minCore와 비교
 
   var W = window;
@@ -101,6 +101,7 @@
       frameGuard: { props: fg.props ? arr(fg.props) : ['fetch', 'Request'] },
       recovery: {
         enabled: rc.enabled === true, hosts: arr(rc.hosts), markers: arr(rc.markers), mobileMarkers: arr(rc.mobileMarkers), edits: arr(rc.edits),
+        early: rc.early === undefined ? 'eAE' : String(rc.early || ''), // 처음부터 광고 없는 응답 부탁 (아이폰만, 아래 EARLY). filters 로 끌 수 있게 ('')
         markerPattern: rc.markerPattern || '', refererSuffix: rc.refererSuffix || '',
         snackbarKey: rc.snackbarKey || '', umpLengths: arr(rc.umpLengths)
       },
@@ -612,7 +613,63 @@
     }
     return changed;
   }
+  // ---- 처음부터 '광고 없는 응답' 부탁 (2026-12-22, 아이폰·아이패드만 = 설정 host web) ----
+  // 영상 화면에서 다음 영상을 열 때(get_watch: 관련 영상·자동 다음·재생목록) 광고가 섞인 응답을 받아 지우면 스트리밍 서버가 '기다려'(105바이트)를 보내고
+  // 위 멈춤 복구가 영상마다 한 번 다시 불러와 0.3~0.5초가 더 걸렸음. 복구가 쓰는 표시(params 15번 항목 = 78 01)를 첫 요청에 붙이면 처음부터 광고 없는 응답이 와서
+  // 기다림·다시 불러오기가 없음 (PC 실제 사이트: 누름 → 재생 0.65~0.87초 → 0.24~0.28초, 맨 유튜브 0.31~0.41초).
+  //  - 이 응답에는 playerConfig.audioConfig.muteOnStart(소리 없이 시작)가 붙음 → 그 값만 false 로 (12-20 에 '음소거로 시작해서 못 씀'이라 했던 까닭)
+  //  - 81개 영상(라이브·아동용·뮤비·음원·쇼츠·영화·연령 제한·막힌 영상)에서 광고와 그 값 말고는 상태·화질 수·자막 수가 모두 같았음 (tests/.tmp/gwstat.mjs)
+  //  - 혹시 이 표시 때문에 재생 불가가 오면 그 영상을 표시 없이 한 번 다시 부르고, 그래서 재생되면 하루 동안 이 방식을 끔
+  var EARLY = { vid: '', used: false, tried: '', off: false };
+  try { EARLY.off = now() - (+W.localStorage.getItem('glide:earlyOff') || 0) < 864e5; } catch (e) { /* ignore */ }
+  function earlyOn() { return S.host === 'web' && RC.mobile && !!F.recovery.early && !EARLY.off && rcActive(); }
+  function earlyParams(p) {
+    try {
+      var bin = atob(decodeURIComponent(String(p || '')).replace(/-/g, '+').replace(/_/g, '/'));
+      return btoa(bin + atob(F.recovery.early)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { return null; } // 모르는 모양이면 그대로 보냄
+  }
+  function earlyText(text, src) {
+    if (!EARLY.used || typeof text !== 'string' || src.indexOf('/get_watch') === -1) return text;
+    var m = /"playabilityStatus"\s*:\s*\{\s*"status"\s*:\s*"(UNPLAYABLE|ERROR)"/.exec(text);
+    if (m && EARLY.vid && EARLY.tried !== EARLY.vid) { EARLY.tried = EARLY.vid; earlyRetry(EARLY.vid); }
+    return text.replace(/"muteOnStart"\s*:\s*true/g, '"muteOnStart":false');
+  }
+  function earlyRetry(vid) {
+    var cur = function () { var p = document.getElementById('movie_player'); return p && urlVideoId() === vid ? p : null; };
+    nativeSetTimeout(function () {
+      var p = cur();
+      if (!p || !p.loadVideoById) return;
+      log('warn', 'start', '광고 없는 응답 부탁에 재생 불가가 옴 → 표시 없이 한 번 다시 부름 [' + vid + ']');
+      try { p.loadVideoById(vid); } catch (e) { return; }
+      nativeSetTimeout(function () {
+        var q = cur(), st = 0;
+        try { st = q ? q.getPlayerState() : 0; } catch (e) { st = 0; }
+        if (st !== 1) return; // 원래 막힌 영상
+        EARLY.off = true;
+        try { W.localStorage.setItem('glide:earlyOff', String(now())); } catch (e) { /* ignore */ }
+        log('warn', 'start', '표시 없이는 재생됨 → 광고 없는 응답 부탁을 하루 동안 끔');
+      }, 3000);
+    }, 400);
+  }
   var hookedStringify = disguise(function stringify(value) {
+    if (value && typeof value === 'object' && value.playerRequest && value.watchNextRequest && value.context !== undefined && typeof value.playerRequest === 'object') {
+      EARLY.used = false;
+      if (earlyOn()) {
+        try {
+          var np = earlyParams(value.playerRequest.params);
+          if (np) {
+            var c2 = nativeParse(nativeStringify(value)); // 유튜브가 가진 원본 객체는 건드리지 않음
+            c2.playerRequest.params = np;
+            var a2 = Array.prototype.slice.call(arguments);
+            a2[0] = c2;
+            var out2 = nativeStringify.apply(this, a2);
+            EARLY.used = true; EARLY.vid = String(value.playerRequest.videoId || '');
+            return out2;
+          }
+        } catch (e) { EARLY.used = false; log('error', 'start', '광고 없는 응답 부탁 실패: ' + e.message); }
+      }
+    }
     if (RC.marker && value && typeof value === 'object' && value.context !== undefined && (value.attestationRequest !== undefined || value.createCommentParams !== undefined)) {
       try {
         var copy = nativeParse(nativeStringify(value)); // 유튜브가 가진 원본 객체는 건드리지 않음
@@ -892,6 +949,7 @@
   if (typeof nativeFetch === 'function') {
     var hookedFetch = disguise(function fetch(input, init) {
       var p = nativeFetch.apply(W, arguments);
+      if (init && init.glideRaw) return p; // Glide 가 앞부분만 읽고 끊는 요청 (구독 탭 새 영상 점)
       var url;
       try { url = typeof input === 'string' ? input : (input && input.url) || String(input); } catch (e) { url = ''; }
       if (!urlMatches(url) || (!on('prune') && !transformersActive())) return p;
@@ -900,7 +958,9 @@
         if (streamable(url, res)) { try { return streamPrune(res, url, init); } catch (e) { log('warn', 'data', '흘려보내기 실패, 끝까지 받아 처리: ' + e.message); } }
         return res.clone().text().then(function (text) {
           // Glide 가 직접 부른 요청(init.glideOwn)은 표시를 붙임 → 홈에서 노래 빼기 등이 음악 탭·추천 탭 목록은 건드리지 않음
-          var out = pruneText(text, 'fetch ' + shortUrl(url) + (init && init.glideOwn ? ' #glide' : ''));
+          var eText = earlyText(text, url);
+          var out = pruneText(eText, 'fetch ' + shortUrl(url) + (init && init.glideOwn ? ' #glide' : ''));
+          if (out === null && eText !== text) out = eText;
           if (url.indexOf('/ad_break') !== -1) logAdBreak(out !== null ? out : text, out !== null);
           if (out === null) return res;
           var nr = new NativeResponse(out, { status: res.status, statusText: res.statusText, headers: res.headers });
@@ -933,7 +993,7 @@
     var src = 'fetch ' + shortUrl(url) + (init && init.glideOwn ? ' #glide' : '');
     var reader = res.body.getReader(), dec = new TextDecoder(), enc = new TextEncoder();
     var pend = '', i = 0, depth = 0, inStr = false, esc = false, el = -1, mode = 0, whole = ''; // mode 0 시작 전, 1 배열, 2 배열 아님(모아서 한 번에)
-    var fix = function (t) { var o = null; try { o = pruneText(t, src); } catch (e) { o = null; } return o === null ? t : o; };
+    var fix = function (t) { var o = null; try { t = earlyText(t, src); o = pruneText(t, src); } catch (e) { o = null; } return o === null ? t : o; };
     var feed = function (t) {
       if (mode === 2) { whole += t; return ''; }
       pend += t;
@@ -960,7 +1020,7 @@
     };
     var finish = function () {
       var t = dec.decode();
-      if (mode === 2 || mode === 0) { var all = (mode === 2 ? whole : pend) + t, o = null; try { o = pruneText(all, src); } catch (e) { o = null; } return o === null ? all : o; }
+      if (mode === 2 || mode === 0) return fix((mode === 2 ? whole : pend) + t);
       return feed(t) + pend;
     };
     var body = new ReadableStream({
@@ -1374,8 +1434,9 @@
   function restore(player, v) {
     var rate = targetRate(player);
     SK.restoreRate = rate;
-    try { if (v.playbackRate !== rate) v.playbackRate = rate; } catch (e) { /* ignore */ }
+    // 플레이어 먼저, 영상 요소 나중: 플레이어는 2배까지만 받아 3배면 2배로 줄임 → 요소에 제 값을 (2.5·3배, 2026-12-22)
     try { if (player && typeof player.getPlaybackRate === 'function' && player.getPlaybackRate() !== rate) player.setPlaybackRate(rate); } catch (e) { /* ignore */ }
+    try { if (v.playbackRate !== rate) v.playbackRate = rate; } catch (e) { /* ignore */ }
     try { if (v.muted !== SK.contentMuted) v.muted = SK.contentMuted; } catch (e) { /* ignore */ }
     // 음량은 되돌리지 않음: 광고 처리는 음소거·배속만 바꾸고 음량은 건드리지 않음. 되돌리면 유튜브가 영상마다 맞추는 음량(평준화)을
     // 앞 영상·저장된 값으로 덮어 광고 뒤 본편 소리가 갑자기 커지거나 작아질 수 있었음 (1.9.0 전수조사 반영)
@@ -2133,6 +2194,7 @@
         onSettings: function (cb) { settingsListeners.push(cb); },
         onFilters: function (cb) { filtersListeners.push(cb); },
         onCommand: function (name, cb) { commandHandlers[name] = cb; },
+        heat: {}, // 많이 본 구간 {영상 ID: [{s, d, v}]} — 편의 기능이 채우고 앱 화면의 밀어 탐색 그래프가 읽음
         run: runCommand, // 페이지 안에서 앱 명령과 같은 길로 (영상 ⋯ 메뉴의 대본·많이 본 구간)
         addTransformer: function (t) { transformers.push(t); },
         send: send, sendBinary: sendBinary, capturing: capturing, log: log, stat: stat,
