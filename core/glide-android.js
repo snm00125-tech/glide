@@ -223,7 +223,7 @@
       // '자동 더빙'·'새 동영상' 배지가 든 줄: 기준선 맞춤이면 조회수(글자 0 칸 + ::after)가 배지 글자보다 7px 아래로 내려앉았음 (펼친 폴드2 2026-12-18) → 가운데 맞춤
       'ytm-badge-and-byline-renderer:has(>.ytmBadgeAndBylineRendererItemBadge){align-items:center}\n';
     css += '[data-gda]>*{display:none!important}[data-gda]::before{content:attr(data-gda);font-size:var(--gda-fs,inherit);font-weight:var(--gda-fw,inherit);line-height:var(--gda-lh,inherit)}' +
-      '[data-gdath]{position:relative}[data-gdath]::after{content:"";position:absolute;inset:0;background:var(--gda-th) center/cover no-repeat;border-radius:inherit;pointer-events:none;z-index:1}' +
+      '[data-gdath]{position:relative;isolation:isolate}[data-gdath]::after{content:"";position:absolute;inset:0;background:var(--gda-th) center/cover no-repeat;border-radius:inherit;pointer-events:none;z-index:1}' +
       '[data-gdath] ytm-thumbnail-overlay-time-status-renderer,[data-gdath] yt-thumbnail-overlay-badge-view-model,[data-gdath] yt-thumbnail-bottom-overlay-view-model,[data-gdath] .ytThumbnailOverlayBadgeViewModelHost{z-index:2}\n';
     // 구독 채널 묶음: 칩 줄(유튜브 홈 칩과 같은 크기·모양), 걸러진 항목, 만들기 창
     css += '#glide-sg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 12px 10px;-webkit-overflow-scrolling:touch}#glide-sg::-webkit-scrollbar{display:none}' +
@@ -5878,6 +5878,7 @@
         bar = G.el('div', { class: 'glide-wp' }, [G.el('i')]);
         var cs = getComputedStyle(th);
         if (cs.position === 'static') th.style.position = 'relative';
+        th.style.isolation = 'isolate'; // 막대 z 2 가 칸 밖으로 새면 고정된 영상 플레이어(z 2) 위에 그려졌음 (2026-12-22 관련 영상 스크롤)
         bar.style.borderRadius = '0 0 ' + cs.borderBottomRightRadius + ' ' + cs.borderBottomLeftRadius;
         th.appendChild(bar);
       }
