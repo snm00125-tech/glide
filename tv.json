@@ -1,13 +1,13 @@
 {
-  "versionCode": 6,
-  "versionName": "1.0.5",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/tv/glide-tv-1.0.5.apk",
-  "sha256": "3860999c69d3851b464debb1edd2033e9c0396697f8992d044b9b6bd4f2331a2",
-  "size": 1264931,
+  "versionCode": 7,
+  "versionName": "1.0.6",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/tv/glide-tv-1.0.6.apk",
+  "sha256": "202829153cc150aba5a4f232fece649cf072751291c9ac4fada8add9ac84c9cc",
+  "size": 1275663,
   "notes": [
-    "'리모컨으로 로그인'에서 아이디를 넣으면 비밀번호 화면으로 넘어가요",
-    "로그인 화면에서 뒤로 버튼을 세 번 빠르게 누르면 유튜브 첫 화면으로 돌아가요",
-    "음악에서 노래를 틀어도 '화면 끄기' 버튼이 나와요"
+    "로그인 중에 인터넷이 잠깐 끊겨도 처음으로 돌아가지 않고 로그인 화면을 다시 불러와요",
+    "화면이 안 뜨면 까닭을 알려 주고 저절로 다시 시도해요 (이전 버튼으로 닫을 수도 있어요)",
+    "화면이 갑자기 꺼지면 보던 영상의 보던 자리로 돌아가요"
   ],
-  "date": "2026-12-21"
+  "date": "2026-12-22"
 }
