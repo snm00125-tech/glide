@@ -122,7 +122,8 @@
     return H + '*{font-family:' + SYS + '!important;font-variation-settings:normal!important}' +
       H + MENU + ' c3-icon{transform:none!important}' +
       H + ':is(.ytLockupMetadataViewModelMenuButton,ytm-media-item .media-item-menu){margin-right:-4px!important}' +
-      H + ':is(ytm-video-with-context-renderer .media-item-headline,ytm-video-with-context-renderer .media-item-headline .ytAttributedStringHost,ytm-compact-video-renderer .compact-media-item-headline,ytm-compact-video-renderer .YtmCompactMediaItemHeadline,ytm-playlist-video-renderer .YtmCompactMediaItemHeadline,.ytLockupMetadataViewModelTitle,.ytLockupMetadataViewModelTitle .ytAttributedStringHost,#glide-rec .gr-t){font-weight:600!important}' + // 같은 아이패드 캡처 획 두께: 앱 목록 제목 3.4px(2배 화면 32px 글자) = 600, 영상 제목 4.1px(36px) = 700
+      H + ':is(ytm-video-with-context-renderer .media-item-headline,ytm-video-with-context-renderer .media-item-headline .ytAttributedStringHost,ytm-compact-playlist-renderer .media-item-headline,ytm-compact-playlist-renderer .media-item-headline .ytAttributedStringHost,ytm-compact-video-renderer .compact-media-item-headline,ytm-compact-video-renderer .YtmCompactMediaItemHeadline,ytm-playlist-video-renderer .YtmCompactMediaItemHeadline,.ytLockupMetadataViewModelTitle,.ytLockupMetadataViewModelTitle .ytAttributedStringHost,#glide-rec .gr-t){font-weight:600!important}' + // 같은 아이패드 캡처 획 두께: 앱 목록 제목 3.4px(2배 화면 32px 글자) = 600, 영상 제목 4.1px(36px) = 700
+      H + 'ytm-compact-playlist-renderer .media-item-headline,' + H + 'ytm-compact-playlist-renderer .media-item-headline .ytAttributedStringHost{font-size:16px!important;line-height:20px!important}' + // 추천에 섞인 재생목록·팟캐스트 카드만 14·얇게였음
       // 정보 줄: 유튜브 글자를 그대로(조회수 N회) 보이고, 사이는 ' · ' (글자를 0 으로 줄이고 다시 그리던 방식이 아니라 줄이 1~2px 어긋나지도 않음)
       H + ':is([data-gv],[data-gst]){font-size:12px!important}' + H + '[data-gst]{font-size:0!important}' +
       H + '[data-gv]::before{content:none!important}' + H + '[data-gv]::after{content:none!important}' +
@@ -133,6 +134,11 @@
       H + 'ytm-media-item .ytmBadgeAndBylineRendererItemByline{margin-right:0!important}' +
       H + 'ytm-media-item ytm-badge-and-byline-renderer:has(+ytm-badge-and-byline-renderer){margin-right:0!important}' +
       H + 'ytm-media-item ytm-badge-and-byline-renderer:has(+ytm-badge-and-byline-renderer)::after{content:"·";font-size:12px;margin:0 3.5px;opacity:.6}' +
+      // 정보 줄 끝의 '4K'·'자막' 상자: 앱 목록에는 없고, 웹은 줄이 4px 처져 보였음
+      H + 'ytm-media-item ytm-badge-and-byline-renderer:has(.ytBadgeShapeMedia):not(:has(.ytmBadgeAndBylineRendererItemByline)){display:none!important}' +
+      H + 'ytm-media-item ytm-badge-and-byline-renderer:has(+ytm-badge-and-byline-renderer .ytBadgeShapeMedia):not(:has(+ytm-badge-and-byline-renderer .ytmBadgeAndBylineRendererItemByline))::after{content:none!important}' +
+      // 아이패드: 앱은 아래 탭이 가운데로 모여 있음(칸 105)
+      '@media (min-width:600px){' + H + 'ytm-pivot-bar-renderer{justify-content:center!important}' + H + 'ytm-pivot-bar-renderer>*{flex:0 0 105px!important;width:105px!important;min-width:0!important}}' +
       // 추천 탭 카드·채널 동영상 격자의 정보 줄도 같은 모양
       H + '#glide-rec .gr-m span+span{margin-left:0!important}' + H + '#glide-rec .gr-m .gr-vw:first-child::before{content:none!important}' +
       H + '#glide-rec .gr-m span+span::before,' + H + '#glide-rec .gr-m span+span.gr-vw::before{content:" · "!important;display:inline!important;width:auto!important;height:auto!important;margin:0!important;background:none!important;-webkit-mask:none!important;mask:none!important}' +
@@ -141,6 +147,45 @@
       H + '.ytVideoMetadataViewModelTitle,' + H + '.ytVideoMetadataViewModelTitle .ytAttributedStringHost{font-family:' + SYS + '!important;font-weight:700!important}' +
       // 넓은 화면 영상 아래 추천 2열: 앱은 바깥 24·카드 사이 16~18 (웹은 바깥 16)
       '@media (min-width:600px) and (orientation:portrait){' + H + 'ytm-single-column-watch-next-results-renderer ytm-item-section-renderer[section-identifier=related-items]{padding-left:16px!important;padding-right:16px!important;box-sizing:border-box!important}}' +
+      // 넓은 가로 화면 오른쪽 추천 칸: 앱은 썸네일·채널 사진 왼쪽 줄이 같고 제목은 2줄 (웹은 썸네일만 12 들어가 어긋나고 3줄까지)
+      '@media (min-width:931px) and (orientation:landscape){' + H + '.related-items-container ytm-media-item .media-item-details{margin-left:12px!important}' +
+        H + '.related-items-container .media-item-headline{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;max-height:none!important}}' +
+      // 재생목록 줄(채널 '재생목록' 탭 · 재생목록 화면 · 재생목록 창): 아이패드 앱은 썸네일 286(창은 185) · 제목 16 · 정보 14 (웹은 160~200 · 14 · 12)
+      H + ':is(ytm-compact-playlist-renderer,ytm-compact-radio-renderer) .YtmCompactMediaItemHeadline,' + H + ':is(ytm-compact-playlist-renderer,ytm-compact-radio-renderer) .YtmCompactMediaItemHeadline .ytAttributedStringHost{font-size:15px!important;line-height:19px!important;font-weight:600!important}' +
+      'html:lang(ko) body .radioBottomOverlayText[data-gpc]::before{content:"동영상 "}html:lang(ko) body .radioBottomOverlayText[data-gpc]::after{content:"개"}' + H + '.radioBottomOverlayText[data-gpc]{white-space:nowrap}' +
+      '@media (min-width:600px){' + H + 'ytm-browse :is(ytm-compact-playlist-renderer,ytm-compact-radio-renderer) .YtmCompactMediaItemHost{padding:6px 12px 6px 16px!important}' + H + 'ytm-browse :is(ytm-compact-playlist-renderer,ytm-compact-radio-renderer) .YtmCompactMediaItemMetadataContent{padding-left:18px!important}' +
+        H + 'ytm-browse :is(ytm-compact-playlist-renderer,ytm-compact-radio-renderer) .YtmCompactMediaItemImage,' + H + 'ytm-browse :is(ytm-compact-playlist-renderer,ytm-compact-radio-renderer) .YtmCompactMediaItemImage ytm-compact-thumbnail{width:286px!important;height:161px!important}' + H + 'ytm-browse :is(ytm-compact-playlist-renderer,ytm-compact-radio-renderer) .YtmCompactMediaItemImage.stacked{height:168px!important}' +
+        H + 'ytm-browse :is(ytm-compact-playlist-renderer,ytm-compact-radio-renderer) .YtmCompactMediaItemHeadline,' + H + 'ytm-browse :is(ytm-compact-playlist-renderer,ytm-compact-radio-renderer) .YtmCompactMediaItemHeadline .ytAttributedStringHost{font-size:16px!important;line-height:20px!important}' + H + 'ytm-browse :is(ytm-compact-playlist-renderer,ytm-compact-radio-renderer) .YtmCompactMediaItemByline,' + H + 'ytm-browse :is(ytm-compact-playlist-renderer,ytm-compact-radio-renderer) .YtmCompactMediaItemByline .ytAttributedStringHost{font-size:14px!important;line-height:18px!important}' +
+        H + '.YtmTabRendererPlaylistPadding .ytLockupViewModelHorizontal .ytLockupViewModelContentImage{width:302px!important;max-width:302px!important;padding-right:16px!important}' +
+        '}@media (min-width:600px) and (max-width:930px),(min-width:600px) and (orientation:portrait){' + H + 'ytm-playlist-panel-video-renderer .YtmCompactMediaItemImage,' + H + 'ytm-playlist-panel-video-renderer .YtmCompactMediaItemImage ytm-compact-thumbnail{width:185px!important;height:104px!important}' +
+        H + 'ytm-playlist-panel-video-renderer .YtmCompactMediaItemHeadline,' + H + 'ytm-playlist-panel-video-renderer .YtmCompactMediaItemHeadline .ytAttributedStringHost{font-size:16px!important;line-height:20px!important}' + H + 'ytm-playlist-panel-video-renderer .YtmCompactMediaItemByline,' + H + 'ytm-playlist-panel-video-renderer .YtmCompactMediaItemByline .ytAttributedStringHost{font-size:14px!important;line-height:20px!important}' + H + 'ytm-playlist-panel-video-renderer .YtmCompactMediaItemMetadataContent{padding-left:20px!important}}' +
+      H + 'ytm-playlist-engagement-panel-header h2.playlist-engagement-panel-header{display:block!important}' + H + '.playlist-engagement-panel-list-count{flex:none!important;white-space:nowrap!important;margin-left:4px}' + // '1 / 36' 이 '1 / …' 로 잘렸음(아이패드 실기)
+      H + 'ytm-playlist-panel-video-renderer .YtmCompactMediaItemHeadline{-webkit-line-clamp:2!important;max-height:none!important}' + H + 'ytm-playlist-panel-video-renderer :is(.YtmCompactMediaItemSubhead,.YtmCompactMediaItemByline){max-height:none!important}' +
+      // 채널 화면 (2026-12-22 같은 아이패드 앱 비교): 상단 바와 탭 줄은 내려도 위에 붙어 있고, 바의 채널 이름은 큰 이름이 지나간 뒤에만 (표시는 ios/shell.js chSync)
+      'html[data-glide-ch] ytm-mobile-topbar-renderer{top:0!important}html[data-glide-ch] ytm-app{overflow:visible!important;overflow:clip visible!important}' +
+      'html[data-glide-ch] .single-column-browse-results-tab-bar{position:sticky!important;top:48px!important;z-index:3!important;background:#fff!important}html.glide-rec-dark[data-glide-ch] .single-column-browse-results-tab-bar{background:#0f0f0f!important}' +
+      'html[data-glide-ch] ytm-single-column-browse-results-renderer{min-height:calc(100vh - 48px)!important}' + // 목록이 짧은 탭도 접힌 채로 둘 수 있게
+      'html:is(.glide-gm-open,.glide-rec-open) .single-column-browse-results-tab-bar{visibility:hidden!important}' + // 음악·추천 화면(z 2)이 덮은 동안 탭 줄(z 3)이 비쳐 보이지 않게
+      'html[data-glide-ch] h1.mobile-topbar-title{font-size:20px!important;transition:opacity .2s!important;opacity:1}html[data-glide-ch]:not([data-glide-chs]) h1.mobile-topbar-title{opacity:0!important}' +
+      H + 'yt-page-header-renderer yt-attribution-view-model *{color:inherit!important;font-weight:600!important}' + // '○○ 외 링크 N개': 앱은 흰 글자
+
+      H + ':is(ytm-browse ytm-rich-grid-renderer,ytm-browse ytm-shelf-renderer) ytm-compact-video-renderer .YtmCompactMediaItemByline{flex:0 0 100%!important}' + // 채널 이름이 있는 카드: 이름은 자기 줄에 (안 그러면 '이름 조회수 / · 날짜'로 꺾임)
+      '@media (min-width:600px) and (orientation:portrait){' + // 아이패드 세로: 앱은 아이폰과 같은 배치(사진 72, 설명은 아래 전체 폭). 웹은 가로용 큰 배치
+        H + 'ytm-browse:has(.single-column-browse-results-tab-bar) .ytPageHeaderViewModelHeadline:has(>yt-decorated-avatar-view-model){display:grid!important;grid-template-columns:72px minmax(0,1fr);column-gap:16px;align-items:start}' +
+        H + 'ytm-browse:has(.single-column-browse-results-tab-bar) .ytPageHeaderViewModelHeadline:has(>yt-decorated-avatar-view-model)>.ytPageHeaderViewModelHeadlineInfo{display:contents!important}' +
+        H + 'ytm-browse:has(.single-column-browse-results-tab-bar) .ytPageHeaderViewModelHeadline>yt-decorated-avatar-view-model{grid-column:1;grid-row:1/span 2;margin:4px 0 0!important;width:72px!important;height:72px!important}' + H + 'ytm-browse:has(.single-column-browse-results-tab-bar) .ytPageHeaderViewModelHeadline>yt-decorated-avatar-view-model :is(.ytSpecAvatarShapeHost,.ytSpecAvatarShapeAvatarSizeExtraExtraLarge){width:72px!important;height:72px!important}' +
+        H + 'ytm-browse:has(.single-column-browse-results-tab-bar) .ytPageHeaderViewModelHeadline:has(>yt-decorated-avatar-view-model) .ytPageHeaderViewModelTitle{grid-column:2;grid-row:1}' + H + 'ytm-browse:has(.single-column-browse-results-tab-bar) .ytPageHeaderViewModelHeadline:has(>yt-decorated-avatar-view-model) .ytPageHeaderViewModelTitle .ytAttributedStringHost{font-size:32px!important;line-height:38px!important;font-weight:700!important}' + H + 'ytm-browse:has(.single-column-browse-results-tab-bar) .ytPageHeaderViewModelHeadline:has(>yt-decorated-avatar-view-model) .ytPageHeaderViewModelContentMetadata{grid-column:2;grid-row:2}' +
+        H + 'ytm-browse:has(.single-column-browse-results-tab-bar) .ytPageHeaderViewModelHeadline:has(>yt-decorated-avatar-view-model) .ytPageHeaderViewModelContentMetadata>.ytContentMetadataViewModelMetadataRow{display:flex!important}' + H + 'ytm-browse:has(.single-column-browse-results-tab-bar) .ytPageHeaderViewModelHeadline:has(>yt-decorated-avatar-view-model) .ytContentMetadataViewModelDelimiterStandalone{display:none!important}' +
+        H + 'ytm-browse:has(.single-column-browse-results-tab-bar) .ytPageHeaderViewModelHeadline:has(>yt-decorated-avatar-view-model)>.ytPageHeaderViewModelHeadlineInfo>:not(.ytPageHeaderViewModelTitle,.ytPageHeaderViewModelContentMetadata){grid-column:1/-1}}' +
+      // 채널 홈의 대표 영상: 유튜브 웹은 넓은 화면에서 높이를 160 으로 묶어 썸네일이 가운데 띠만 보임(맨 유튜브도 같음) → 앱처럼 왼쪽 286 + 오른쪽 제목·정보
+      H + 'ytm-channel-featured-video-renderer ytm-thumbnail-cover{position:relative!important}' + H + 'ytm-channel-featured-video-renderer ytm-thumbnail-cover[data-gfl]::after{content:attr(data-gfl);position:absolute;right:8px;bottom:8px;padding:1px 4px;border-radius:4px;background:rgba(0,0,0,.6);color:#fff;font:500 12px/18px ' + SYS + '}' +
+      H + ':is(ytm-compact-playlist-renderer,ytm-compact-radio-renderer) .YtmCompactMediaItemByline{white-space:normal!important;max-height:none!important}' +
+      '@media (max-width:374px){' + H + ':is(ytm-compact-playlist-renderer,ytm-compact-radio-renderer,ytm-playlist-panel-video-renderer) .YtmCompactMediaItemImage,' + H + ':is(ytm-compact-playlist-renderer,ytm-compact-radio-renderer,ytm-playlist-panel-video-renderer) .YtmCompactMediaItemImage ytm-compact-thumbnail{width:132px!important;height:75px!important}}' +
+      '@media (max-width:599px){' + H + 'ytm-channel-featured-video-renderer h3{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;max-height:none!important;overflow:hidden!important}' + H + 'ytm-channel-featured-video-renderer>a[data-gfm]::after{content:attr(data-gfm);display:block;font:400 12px/16px ' + SYS + ';opacity:.65}}' +
+      '@media (min-width:600px){' + H + 'ytm-channel-featured-video-renderer{margin:12px 0!important;padding:0 16px!important}' + H + 'ytm-channel-featured-video-renderer>a{display:flex!important;gap:18px}' +
+        H + 'ytm-channel-featured-video-renderer ytm-thumbnail-cover{width:286px!important;height:161px!important;flex:none!important}' +
+        H + 'ytm-channel-featured-video-renderer h3{display:block!important;margin:0!important;flex:1;min-width:0;max-height:none!important;overflow:visible!important}' + H + 'ytm-channel-featured-video-renderer h3 .ytAttributedStringHost{font-size:16px!important;line-height:20px!important}' + H + 'ytm-channel-featured-video-renderer h3[data-gfm]::after{content:attr(data-gfm);display:block;margin-top:4px;font:400 14px/18px ' + SYS + ';opacity:.65}}' +
+      H + '#glide-osk b{font-weight:700!important}' + // 여는 자리 표시의 제목도 영상 제목과 같은 굵기
       // 설명 창: 앱은 위에 '설명' 제목 줄(✕ 오른쪽)과 구분선, 숫자 세 칸은 바탕이 있는 칸. 웹은 제목 줄이 없고 맨 위 12px 을 흐리게 가려 영상 제목 첫 줄 윗부분이 잘려 보였음
       DS + '.engagement-panel-container{position:relative!important}' +
       DS + '.engagement-panel-drag-container{position:relative!important;box-sizing:border-box!important;height:66px!important;flex:none!important;border-bottom:1px solid rgba(128,128,128,.28)}' +
@@ -246,6 +291,8 @@
     var AB_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4'/%3E%3Cpath d='M3 11v-1a4 4 0 0 1 4-4h14'/%3E%3Cpath d='M7 22l-4-4 4-4'/%3E%3Cpath d='M21 13v1a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E";
     var AB_X = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E";
     css += '.glide-spk{display:block;width:24px;height:24px;background-color:currentColor;-webkit-mask:url("' + SPK_ICON + '") center/24px 24px no-repeat}\n';
+    if (WEB) css += '#glide-pipb{all:unset;order:1;flex:none;width:48px;height:48px;border-radius:24px;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}#glide-pipb>i{display:block;width:24px;height:24px;margin:12px;background:#fff;-webkit-mask:url("' + PIP_ICON + '") center/24px no-repeat}#glide-pipb:active{background:rgba(255,255,255,.2)}' +
+      ':is(.player-controls-top-right,.player-controls-top):has(>#glide-pipb)>:not(#glide-pipb):not(player-autonav-toggle){order:2}\n';
     if (WEB) css += '.glide-spk.glide-pipi{-webkit-mask-image:url("' + PIP_ICON + '")}\n';
     // 아이패드 ⚙ 팝업 '더보기' (유튜브 아이패드 앱과 같은 2단: 화질·속도·자막·더보기 / 더보기 = 연속 재생·앰비언트·안정적인 볼륨 + Glide 기능, 2026-12-20 실기 비교)
     if (WEB) {
@@ -717,6 +764,7 @@
     // 댓글이 한 줄에 열몇 자뿐이었음 (2026-12-01 사용자 "댓글창이 너무 좁아"). 오른쪽 칸 전체를 화면의 40%(320~500px)로 넓히고
     // 영상 칸(ytm-watch margin-right)도 같이 줄임. 상단 바를 숨긴 영상 화면이면 칸 위 48px 빈 띠도 없앰
     var RW = 'min(500px,max(320px,40vw))';
+    if (WEB) RW = 'min(500px,max(320px,31.25vw))'; // 아이패드 가로 유튜브 앱: 1133 중 354 (2026-12-22 같은 기기 캡처) — 40% 면 영상이 앱보다 13% 작았음
     // 유튜브가 시험 중인 태블릿 나눔 화면(html …metadata-split-view, 오른쪽 336px 고정 칸)에는 걸지 않음 — 그 배치를 몰라 영상·칸이 겹쳤음 (2026-12-17 폴드 조사, 클래스를 붙여 흉내)
     css += '@media (min-width:931px) and (orientation:landscape){' +
       'html:not([class*=metadata-split-view]) ytm-watch{margin-right:' + RW + '!important}' +
@@ -1406,7 +1454,7 @@
       row = G.el('div', { id: 'glide-fstitle' }, [down, G.el('div', { 'class': 'gf-t' }, [G.el('b'), G.el('span')])]);
       slot.appendChild(row);
     }
-    row.classList.toggle('gf-abs', !tw); row.classList.toggle('gf-tv', !!document.getElementById('glide-cast'));
+    row.classList.toggle('gf-abs', !tw); row.classList.toggle('gf-tv', !!document.getElementById('glide-cast') || !!document.getElementById('glide-pipb'));
     var tb = row.querySelector('b'), ts = row.querySelector('span');
     if (tb.textContent !== title) tb.textContent = title;
     if (ts.textContent !== author) ts.textContent = author;
@@ -1437,9 +1485,31 @@
     }, true);
     right.appendChild(b);
   }
+  // 아이폰 화면 속 화면 버튼 (2026-12-23 사용자: "다른 앱 쓰거나 앱 나갈 때 작은 화면이 안 나옴"). 아이폰은 웹 영상이 나갈 때 저절로 PIP 로 바뀌는 것을 막고
+  //  누름이 있어야만 열어 줌(docs/research/ios-background.md 3.5, autopictureinpicture 도 실기에서 안 됨) → ⚙ 안쪽이 아니라 영상 위에 바로. 한 번 누르고 나가면 계속 보임. 다시 누르면 끔
+  function pipOk(v) { try { return !!(document.pictureInPictureEnabled || (v && v.webkitSupportsPresentationMode && v.webkitSupportsPresentationMode('picture-in-picture'))); } catch (e) { return false; } }
+  function pipBtn() {
+    if (!WEB) return;
+    var ov = role() === 'player' && onWatch() && document.getElementById('player-control-overlay'), b = document.getElementById('glide-pipb');
+    var right = ov && (ov.querySelector('.player-controls-top-right') || ov.querySelector('.player-controls-top')), p = mainPlayer(), v = p && p.querySelector('video');
+    if (!right || !S().enabled || document.documentElement.hasAttribute('data-glide-music') || (G.musicNow && G.musicNow()) || !pipOk(v)) { if (b) b.remove(); return; }
+    if (b && b.parentNode === right) return;
+    if (b) b.remove();
+    b = G.el('button', { type: 'button', id: 'glide-pipb', 'aria-label': '화면 속 화면' }, [G.el('i')]);
+    b.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var q = mainPlayer(), w = q && q.querySelector('video');
+      try {
+        if (document.pictureInPictureElement) { document.exitPictureInPicture().catch(function () { /* ignore */ }); return; }
+        if (w && w.webkitPresentationMode === 'picture-in-picture') { w.webkitSetPresentationMode('inline'); return; }
+      } catch (x) { /* 아래에서 엶 */ }
+      pipEnter();
+    }, true);
+    right.appendChild(b);
+  }
   // 영상 웹뷰의 영상 화면에서만, 전체화면·PIP·작은 플레이어·음악·광고·라이브(길이 없음)는 빼고
   function vpDecor() {
-    tvBtn();
+    tvBtn(); pipBtn();
     var h = document.documentElement, pc = document.getElementById('player-container-id');
     var ov = document.getElementById('player-control-overlay');
     var on = role() === 'player' && onWatch() && !inFull() && !h.classList.contains('glide-pip') && !h.classList.contains('glide-mini') && !h.hasAttribute('data-glide-music');
@@ -3773,6 +3843,8 @@
           if ((GM && GM.open) || (REC && REC.open)) { G.setTimeout.call(W, waitClose, 700); return; }
           // 아이폰은 영상 칸(iframe)이 이 문서 안에 있어 새로 불러오면 보던 영상·화면 속 화면까지 꺼짐 → 영상 칸이 닫힐 때까지 기다림 (2026-12-20 점검)
           if (WEB) { try { var shl = W.__glideShell; if (shl && shl.state && shl.state() !== 'hidden') { G.setTimeout.call(W, waitClose, 1000); return; } } catch (e) { /* ignore */ } }
+          // 아이폰: 어떤 이유로든 테마 때문에 되풀이해서 새로 불러오지 않게 1분에 한 번만 (2026-12-22 채널 화면이 2초마다 새로 불러와졌음)
+          if (WEB) { try { var tr = +sessionStorage.getItem('glide:themeReload') || 0; if (Date.now() - tr < 60000) { G.setTimeout.call(W, function () { if (document.querySelector('.ytLightContainerShapeCone, yt-page-header-view-model [style*="color"]')) waitClose(); }, 60100 - (Date.now() - tr)); return; } sessionStorage.setItem('glide:themeReload', String(Date.now())); } catch (e) { return; } }
           log('info', '테마: 머리 칸 색이 박힌 화면이라 새로 불러옴'); probeReload('테마: 머리 칸 색'); location.reload();
         };
         G.setTimeout.call(W, waitClose, 200);
@@ -4273,7 +4345,7 @@
   }
   // 아이폰 ⚙ 메뉴 '화면 속 화면': 스피커 모드(아이폰에선 숨김 — 앱이 없어 못 함) 항목을 복제해 그 자리에. 노래·광고면 안 넣음(사용자: 음악은 막대만)
   function pipMenuTick() {
-    if (!WEB || role() !== 'player' || !onWatch() || !document.pictureInPictureEnabled || (G.musicNow && G.musicNow())) return;
+    if (!WEB || role() !== 'player' || !onWatch() || !pipOk((mainPlayer() || document).querySelector('video')) || (G.musicNow && G.musicNow())) return;
     var menu = document.querySelector('player-settings-menu');
     if (!menu || menu.querySelector('#glide-pip-item') || !menu.getClientRects().length) return;
     var spk = menu.querySelector('#glide-spk');
@@ -4300,7 +4372,7 @@
     var rows = menu.querySelectorAll('yt-list-item-view-model');
     if (!rows.length) return;
     var tpl = null;
-    for (var i = 0; i < rows.length; i++) if (/^(속도|Playback speed)/.test((rows[i].textContent || '').trim())) { tpl = rows[i]; break; }
+    for (var i = 0; i < rows.length; i++) if (/^(속도|Playback speed|Speed)/.test((rows[i].textContent || '').trim())) { tpl = rows[i]; break; }
     tpl = tpl || rows[rows.length - 1];
     var c = tpl.cloneNode(true);
     c.id = 'glide-spk';
@@ -4367,7 +4439,7 @@
     for (var i = 0; i < rows.length; i++) {
       var tx = (rows[i].textContent || '').trim();
       if (/^(자막|Captions)/.test(tx)) cc = rows[i];
-      if (/^(속도|Playback speed)/.test(tx)) tpl = rows[i];
+      if (/^(속도|Playback speed|Speed)/.test(tx)) tpl = rows[i];
     }
     tpl = tpl || cc;
     if (!tpl) return;
@@ -4423,7 +4495,7 @@
       }
     }
     [].forEach.call(document.querySelectorAll('player-settings-menu yt-list-item-view-model'), function (x) {
-      if (!x.getClientRects().length || !/^(속도|Playback speed)/.test((x.textContent || '').trim())) return;
+      if (!x.getClientRects().length || !/^(속도|Playback speed|Speed)/.test((x.textContent || '').trim())) return;
       var l = [].filter.call(x.querySelectorAll('*'), function (y) { return !y.children.length && (y.textContent || '').trim(); }); if (l[1]) mark(l[1]);
     });
   }
@@ -4432,7 +4504,7 @@
     var menu = document.querySelector('player-settings-menu');
     if (!menu || !menu.getClientRects().length) return;
     [].forEach.call(menu.querySelectorAll('yt-list-item-view-model'), function (x) {
-      if (/^(디버그 정보 복사|전문 통계|Copy debug info|Stats for nerds)/.test((x.textContent || '').trim()) && x.style.display !== 'none') x.style.display = 'none';
+      if (/^(디버그 정보 복사|전문 통계|Copy debug info|Stats for nerds)/i.test((x.textContent || '').trim()) && x.style.display !== 'none') x.style.display = 'none';
     });
     // 아이폰·아이패드: 메뉴가 뜨자마자 복제한 Glide 줄은 '>' 그림이 아직 빈 칸 → 유튜브 줄의 그림을 복사
     if (WEB) [].forEach.call(menu.querySelectorAll('[id^=glide-]'), function (x) { gearChevFill(menu, x); });
@@ -5702,6 +5774,7 @@
         if (OSK.vid) {
           ms = 40;
           var here = onWatch() ? oskVid(location.search) : '';
+          if (here) updateNoTop(); // 1초 주기(topbarLoop)를 기다리면 상단 바가 뒤늦게 사라지며 영상이 48px 튀고, 걷히는 자리 표시만 남아 어긋났음 (앱을 켜고 처음 여는 영상)
           if (here && here !== OSK.vid && Date.now() - OSK.at > 1500) oskHide(true); // 다른 영상으로 감 (아래에서 다시 봄)
           else if (here === OSK.vid && oskReady()) oskHide();
           else if (Date.now() - OSK.at > OSK_MAX || (!here && Date.now() - OSK.at > 3000)) { oskHide(); OSK.gave = here; }
@@ -6041,6 +6114,8 @@
     if (Date.now() < EPA.until) W.requestAnimationFrame(epaTick); else EPA.run = false;
   }
   function epaCheck() {
+    // 아이폰: 창이 다 올라온 뒤(0.13초)에는 더 재지 않음 — 댓글이 그려지는 동안 0.8초 내내 크기를 물어 배치를 다시 계산하게 했음 (아이패드 실측 22ms, 2026-12-22)
+    if (WEB && (EPA.fin || (EPA.fin = !!EPA.t0 && EPA.up && performance.now() - EPA.t0 > 130))) return;
     var ps = document.querySelectorAll('ytm-engagement-panel');
     for (var i = 0; i < ps.length; i++) {
       var p = ps[i], vis = !p.hasAttribute('data-glide-clone') && epaVisible(p);
@@ -6053,7 +6128,7 @@
       EPA.seen.add(p);
       if (Date.now() > EPA.until) continue; // 누르지 않았는데 보이는 창(화면 처음 그릴 때 등)은 그대로
       if (el >= 110) { EPA.t0 = performance.now(); el = 0; } // 창 겉 상자까지 새로 만들었으면 이어서
-      EPA.mine.add(p);
+      EPA.mine.add(p); EPA.up = true;
       epaAnim(p, c, el);
       // 질문하기 창은 웹이 입력칸에 바로 커서를 둬 키보드가 올라왔음 (유튜브 앱은 안 올라옴) → 열린 직후 저절로 잡힌 커서는 풂
       (function (pp) { [60, 250, 600].forEach(function (ms) { G.setTimeout.call(W, function () { var ae = document.activeElement; if (ae && pp.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && Date.now() - (EPA.typedAt || 0) > 1000) ae.blur(); }, ms); }); })(p);
@@ -6061,7 +6136,7 @@
   }
   function epaWatch() {
     if (!EPA.seen || role() !== 'player' || !onWatch()) return;
-    EPA.t0 = 0;
+    EPA.t0 = 0; EPA.fin = EPA.up = false;
     if (!EPA.run) { // 지금 보이는 창은 '이미 본 것'으로 (누르기 전부터 열린 창을 다시 올리지 않게)
       [].forEach.call(document.querySelectorAll('ytm-engagement-panel'), function (p) { if (epaVisible(p)) EPA.seen.add(p); else EPA.seen.delete(p); });
     }
@@ -6386,6 +6461,17 @@
   }
   // 재생목록 화면 항목 (2026-12-02 같은 폰 비교): 유튜브 앱은 '채널 / ▷12만 6일 전' 두 줄인데 모바일 웹은 조회수·날짜를 안 그림(데이터 videoInfo 에는 있음)
   function plInfoScan() {
+    if (WEB) document.querySelectorAll('ytm-channel-featured-video-renderer').forEach(function (e) {
+      // 대표 영상의 '조회수 449만회 · 2년 전': 화면에는 없고 읽어 주는 글(접근성)에만 있음
+      var h = e.querySelector('h3'), t = ''; if (!h) return;
+      try { t = e.data.title.accessibility.accessibilityData.label; } catch (err) { t = ''; }
+      var m = /조회수 ([\d,]+)회 (.+? 전)(?: |$)/.exec(t), n = m ? Number(m[1].replace(/,/g, '')) : 0, u = n >= 1e8 ? [1e8, '억'] : n >= 1e4 ? [1e4, '만'] : n >= 1e3 ? [1e3, '천'] : [1, ''], q = n / u[0];
+      t = m ? '조회수 ' + (u[0] > 1 && q < 10 ? Math.floor(q * 10) / 10 : Math.floor(q)) + u[1] + '회 · ' + m[2] : '';
+      var c = e.querySelector('ytm-thumbnail-cover'), l = ''; try { l = e.data.lengthText.runs[0].text; } catch (err) { l = ''; }
+      if (c && (c.getAttribute('data-gfl') || '') !== l) { if (l) c.setAttribute('data-gfl', l); else c.removeAttribute('data-gfl'); }
+      [h, h.parentElement].forEach(function (x) { if ((x.getAttribute('data-gfm') || '') !== t) { if (t) x.setAttribute('data-gfm', t); else x.removeAttribute('data-gfm'); } });
+    });
+    if (WEB) document.querySelectorAll('ytm-compact-playlist-renderer .radioBottomOverlayText').forEach(function (e) { var n = /^\s*[\d,]+\s*$/.test(e.textContent || ''); if (n !== e.hasAttribute('data-gpc')) { if (n) e.setAttribute('data-gpc', ''); else e.removeAttribute('data-gpc'); } });
     var its = document.querySelectorAll('ytm-playlist-video-renderer');
     for (var i = 0; i < its.length; i++) {
       var d = its[i].data, sub = its[i].querySelector('.YtmCompactMediaItemSubhead');
@@ -14502,7 +14588,10 @@
       G.el('div', { 'class': 'm' }, [G.el('u', { text: c.who || '댓글' })].concat(c.lk ? [G.el('span', { text: c.lk })] : [])), G.el('p', { text: c.text || '이 장면의 시간을 남겼어요' })]));
     var was = !b.hidden; b.hidden = false;
     document.documentElement.classList.add('glide-scnb');
-    var bar = [].filter.call(document.querySelectorAll('.watch-page-progress-bar'), function (x) { return x.getBoundingClientRect().width > 0; })[0], r = (bar && bar.querySelector('.ytProgressBarLineHost') || bar || document.body).getBoundingClientRect();
+    var bar = [].filter.call(document.querySelectorAll('.watch-page-progress-bar'), function (x) { return x.getBoundingClientRect().width > 0; })[0], r = bar && (bar.querySelector('.ytProgressBarLineHost') || bar).getBoundingClientRect(), pc = document.getElementById('player-container-id');
+    if (r && r.width) { SCN.r = r; SCN.rw = innerWidth; } // 조작부가 사라져 막대가 없을 때 ‹ › 를 눌러도 같은 자리에
+    else if (SCN.r && SCN.rw === innerWidth) r = SCN.r;
+    else r = (pc || document.body).getBoundingClientRect();
     var w = Math.min(r.width + (r.left > 0 ? 0 : -16), inFull() && innerWidth > innerHeight ? 340 : 400), bot = r.bottom + 10; // 폰 세로 = 화면 폭 - 16, 넓은 화면 = 400 까지
     b.classList.remove('v'); b.style.width = w + 'px';
     var over = inFull() || bot + b.offsetHeight + 8 > innerHeight; // 막대 아래에 자리가 없음

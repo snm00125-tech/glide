@@ -164,21 +164,24 @@
     }
     return ITEM_KEYS[k] ? it[k] : null;
   }
-  // 항목 안의 글자·채널 정보 모으기 (깊이·개수 제한)
+  // 항목의 ⋮ 메뉴 칸: 영상 내용이 아니라 모든 영상에 똑같이 있는 글자('Save to playlist'·'신고'…)라 거르기 글자로 읽지 않음
+  //  (2026-12-23: 영어 유튜브에서 메뉴의 'playlist' 때문에 모든 영상이 노래로 보여 홈이 비었음)
+  var MENU_KEYS = { menu: 1, menuButton: 1, menuRenderer: 1, sheetViewModel: 1, showSheetCommand: 1, showMenuCommand: 1 };
+  // 항목 안의 글자·채널 정보 모으기 (깊이·개수 제한). 채널 정보는 메뉴 안에서도 읽음
   function collect(node) {
     var out = { texts: [], ids: [], handles: [] };
-    var stack = [[node, 0]], seen = 0;
+    var stack = [[node, 0, false]], seen = 0;
     while (stack.length && seen < 600) {
-      var pair = stack.pop(), o = pair[0], d = pair[1];
+      var pair = stack.pop(), o = pair[0], d = pair[1], mn = pair[2];
       seen++;
       if (!o || typeof o !== 'object' || d > 10) continue;
       for (var k in o) {
         var v = o[k];
         if (typeof v === 'string') {
-          if (k === 'text' || k === 'simpleText' || k === 'content' || k === 'label' || k === 'title') out.texts.push(v);
+          if (k === 'text' || k === 'simpleText' || k === 'content' || k === 'label' || k === 'title') { if (!mn) out.texts.push(v); }
           else if (k === 'browseId' && v.indexOf('UC') === 0) out.ids.push(v);
           else if ((k === 'canonicalBaseUrl' || k === 'url') && v.indexOf('/@') === 0) out.handles.push(v.split(/[/?#]/).slice(0, 2).join('/').toLowerCase());
-        } else if (v && typeof v === 'object') stack.push([v, d + 1]);
+        } else if (v && typeof v === 'object') { if (MENU_KEYS[k] === 1) stack.unshift([v, d + 1, true]); else stack.push([v, d + 1, mn]); } // 메뉴는 맨 나중에 (개수 제한에 제목이 밀리지 않게)
       }
     }
     return out;
@@ -308,7 +311,7 @@
     while (st.length && seen < 4000) {
       var pr = st.pop(), o = pr[0], d = pr[1]; seen++;
       if (!o || typeof o !== 'object' || d > 16) continue;
-      for (var kk in o) { var vv = o[kk]; if (typeof vv === 'string') { if (kk === 'text' || kk === 'simpleText' || kk === 'content' || kk === 'title' || kk === 'label') tx.push(vv); } else if (vv && typeof vv === 'object') st.push([vv, d + 1]); }
+      for (var kk in o) { var vv = o[kk]; if (typeof vv === 'string') { if (kk === 'text' || kk === 'simpleText' || kk === 'content' || kk === 'title' || kk === 'label') tx.push(vv); } else if (vv && typeof vv === 'object' && MENU_KEYS[kk] !== 1) st.push([vv, d + 1]); }
     }
     for (var i = 0; i < tx.length; i++) {
       var t = hmNorm(tx[i]);
