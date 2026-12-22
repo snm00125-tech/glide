@@ -1617,7 +1617,8 @@
     if (!v || !isFinite(v.duration) || v.duration <= 0 || document.querySelector('#movie_player.ad-showing')) return;
     SB = { x: t.clientX, y: t.clientY, t0: v.currentTime, d: v.duration, v: v, r: r, on: false, to: v.currentTime, ts: Date.now(), rate: ssReal(v) };
   }, { capture: true, passive: true });
-  document.addEventListener('touchmove', function (e) {
+  // 아이폰(WEB): 문서 전체의 '막을 수 있는' touchmove 는 페이지 어디서 스크롤하든 웹킷이 이 처리기를 기다리게 함 → 플레이어 상자에만(attachMove → moveOn)
+  function sbMove(e) {
     if (!SB) return;
     var t = e.touches[0], dx = t.clientX - SB.x, dy = t.clientY - SB.y;
     if (!SB.on) {
@@ -1630,7 +1631,8 @@
     if (e.cancelable) e.preventDefault();
     SB.to = Math.max(0, Math.min(SB.d - 0.5, SB.t0 + dx / SB.r.width * SB.d));
     sbShow(SB.r, SB.to, SB.d);
-  }, { capture: true, passive: false });
+  }
+  if (!WEB) document.addEventListener('touchmove', sbMove, { capture: true, passive: false });
   document.addEventListener('touchend', function (e) {
     var sb = SB; SB = null;
     if (!sb || !sb.on) return;
@@ -1643,7 +1645,7 @@
     document.addEventListener('click', h, true);
     G.setTimeout.call(W, function () { document.removeEventListener('click', h, true); }, 400);
     log('info', '영상 아래 밀어 탐색: ' + sbFmt(sb.t0) + ' → ' + sbFmt(sb.to));
-  }, { capture: true, passive: false });
+  }, { capture: true, passive: WEB }); // 손 뗌 자체는 막지 않음 → 아이폰은 막을 수 없는 처리기
   // 확대 도중 손이 취소되면(시스템이 가로챔) 하던 상태로 되돌림
   document.addEventListener('touchcancel', function () { if (document.documentElement.classList.contains('glide-zlive')) zmSettle(true, true); }, { capture: true, passive: true });
   document.addEventListener('touchcancel', function () { SB = null; if (sbEl) sbEl.hidden = true; }, { capture: true, passive: true });
@@ -1768,7 +1770,7 @@
     }, true);
     W.addEventListener('dblclick', function (e) { if (e.isTrusted && DTW.eat && Date.now() - DTW.eat < 500) dtBlock(e); }, true);
   }
-  W.addEventListener('pointerdown', function (e) {
+  function dtDown(e) {
     DT.gesture = false;
     if (!e.isPrimary || !dtTarget(e)) { DT.series = 0; return; }
     var now = Date.now(), side = dtSide(e.clientX);
@@ -1782,15 +1784,23 @@
     holdEnd();
     dtBlock(e);
     dtSeek(side);
-  }, { capture: true, passive: false });
-  W.addEventListener('pointermove', function (e) {
+  }
+  function dtMove(e) {
     if (Math.abs(e.clientX - DT.downX) > 12 || Math.abs(e.clientY - DT.downY) > 12) DT.moved = true;
     if (DT.gesture) dtBlock(e);
-  }, { capture: true, passive: false });
-  W.addEventListener('pointerup', function (e) {
+  }
+  function dtUp(e) {
     if (DT.gesture) { DT.series = Date.now(); dtBlock(e); return; }
     if (!DT.moved && e.isPrimary) { DT.lastUp = Date.now(); DT.lastX = e.clientX; DT.lastSide = dtSide(e.clientX); }
-  }, { capture: true, passive: false });
+  }
+  // 아이폰(WEB, 2026-12-22 실제 사이트 측정): 유튜브 자체는 창·문서에 '막을 수 있는' 터치·포인터 처리기가 하나도 없는데 Glide 가 10개 넘게 붙여
+  //  화면 전체가 웹킷의 '동기' 칸이었음 = 목록 어디서 스크롤을 시작하든 페이지가 바쁘면 그만큼 기다림(포인터 처리기도 터치 시작·움직임에 들어감).
+  //  → 두 번 탭은 창 캡처 맨 앞 그대로(연속 탭이 유튜브 처리기에 안 가게 — 플레이어 상자로 옮겼더니 유튜브 창·문서 처리기가 먼저 받아
+  //  전체화면 버튼 줄 시험이 흔들렸음) 두되 막을 수 없는 처리기로: 전파 막기(stopImmediatePropagation)는 그대로 되고, pointerdown 의
+  //  preventDefault 로 막던 호환 마우스 이벤트는 dtGuard 가 막음. 아이폰은 손가락이 닿을 때 플레이어 상자도 다시 확인(밀어서 탐색용, attachMove)
+  W.addEventListener('pointerdown', WEB ? function (e) { attachMove(); dtDown(e); } : dtDown, { capture: true, passive: WEB });
+  W.addEventListener('pointermove', dtMove, { capture: true, passive: WEB });
+  W.addEventListener('pointerup', dtUp, { capture: true, passive: WEB });
   // 두 번째 탭의 나머지 이벤트(터치·마우스 호환·클릭)도 유튜브에 가지 않게. 클릭은 손을 뗀 뒤 오므로 잠깐 더 막음
   // 사람이 낸 이벤트(isTrusted)만 막음: 코어의 건너뛰기 버튼 click() 같은 스크립트 클릭은 그대로
   function dtGuard(type) {
@@ -1998,10 +2008,13 @@
   // 스크롤을 막아야 하는 touchmove는 플레이어 상자에만 '막을 수 있는' 처리기로 붙임.
   // 문서 전체에 붙이면 페이지 어디서 스크롤하든 브라우저가 이 처리기를 기다려 스크롤 시작이 느려질 수 있음
   var moveHost = null;
+  function moveOn(a) { a.addEventListener('touchmove', sbMove, { capture: true, passive: false }); }
+  function moveOff(a) { a.removeEventListener('touchmove', sbMove, { capture: true }); }
   function attachMove() {
     var a = document.getElementById('player-container-id');
     if (!a || a === moveHost) return;
-    if (moveHost) moveHost.removeEventListener('touchmove', onMove, { capture: true });
+    if (moveHost) { moveHost.removeEventListener('touchmove', onMove, { capture: true }); if (WEB) moveOff(moveHost); }
+    if (WEB) moveOn(a); // 아이폰: 밀어서 탐색도 이 상자에만 (예전 문서 처리기처럼 onMove 보다 먼저)
     a.addEventListener('touchmove', onMove, { capture: true, passive: false });
     moveHost = a;
   }
@@ -3194,7 +3207,7 @@
     } catch (x) { /* ignore */ }
     edSynth = false;
     log('info', '댓글·설명 창 천천히 끌다 놓음 → 제자리 (유튜브 앱처럼, ' + Math.round(dy) + 'px)');
-  }, { capture: true, passive: false });
+  }, { capture: true, passive: WEB }); // preventDefault 없음(전파만 끊음) → 아이폰은 막을 수 없는 처리기
 
   var FL = null;
   function flSheetOf(target) {
@@ -3302,10 +3315,11 @@
       if (!S().enabled || e.touches.length !== 1 || SSO.busy) return;
       var h = sdHost(e.target);
       if (!h) return;
+      sdHook(h);
       var t = e.touches[0];
       SD = { h: h, x: t.clientX, y: t.clientY, on: false, pts: [], scrolled: flScrolled(e.target, h) };
     }, { capture: true, passive: true });
-    document.addEventListener('touchmove', function (e) {
+    var sdMove = function (e) {
       var d = SD, t = e.touches[0];
       if (!d || !t) return;
       var dx = t.clientX - d.x, dy = t.clientY - d.y;
@@ -3320,7 +3334,13 @@
       if (e.cancelable) e.preventDefault();
       d.pts.push([t.clientY, Date.now()]); if (d.pts.length > 6) d.pts.shift();
       sdSet(d, Math.max(0, t.clientY - d.y0), 0);
-    }, { capture: true, passive: false });
+    };
+    // 막을 수 있는 처리기는 창 상자에만 (문서 전체에 붙이면 페이지 어디서 스크롤하든 웹킷이 기다림). 유튜브는 닫은 창 상자를 다시 씀 → 한 번 붙이면 됨.
+    //  창을 여는 탭 뒤(첫 끌기 전에 웹킷이 그 칸을 알게)와 손가락이 닿을 때 붙임
+    var sdHook = function (h) { if (h && !h.__glideSd) { h.__glideSd = 1; h.addEventListener('touchmove', sdMove, { capture: true, passive: false }); } };
+    var sdScan = function () { var hs = document.querySelectorAll('bottom-sheet-container .ytSpecBottomSheetLayoutHost'); for (var i = 0; i < hs.length; i++) sdHook(hs[i]); };
+    // 유튜브는 터치로 창을 열어 click 이 안 올 때가 있음(⚙) → 손을 뗄 때도
+    ['click', 'touchend'].forEach(function (t) { W.addEventListener(t, function () { [150, 400, 900].forEach(function (ms) { G.setTimeout.call(W, sdScan, ms); }); }, { capture: true, passive: true }); });
     var sdEnd = function (e) {
       var d = SD; SD = null;
       if (!d || !d.on) return;
@@ -3412,7 +3432,7 @@
       GPOP.seen = Date.now(); GPOP.subAt = 0; GPOP.got = false;
       if (!GPOP.run) { GPOP.run = true; G.setTimeout.call(W, gpTick, 60); }
     };
-    W.addEventListener('pointerdown', gpArm, true);
+    W.addEventListener('pointerdown', gpArm, { capture: true, passive: true }); // 막지 않음 — 막을 수 있는 처리기면 웹킷이 화면 어디서든 터치 시작을 기다림
     W.addEventListener('click', gpArm, true);
     W.addEventListener('resize', function () {
       if (!document.documentElement.classList.contains('glide-gpop')) return;
@@ -4271,10 +4291,10 @@
       row.style.setProperty('--glide-prs', (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000 > 128 ? 'rgba(255,255,255,.29)' : 'rgba(0,0,0,.12)');
       row.classList.add('glide-prs');
       PRS.el = row; PRS.x = e.clientX; PRS.y = e.clientY; PRS.t = Date.now();
-    }, true);
-    document.addEventListener('pointermove', function (e) { if (PRS.el && Math.abs(e.clientX - PRS.x) + Math.abs(e.clientY - PRS.y) > 10) prsOff(true); }, true);
-    document.addEventListener('pointerup', function () { prsOff(false); }, true);
-    document.addEventListener('pointercancel', function () { prsOff(true); }, true);
+    }, { capture: true, passive: true }); // 막지 않는 처리기 (웹킷이 터치를 기다리지 않게)
+    document.addEventListener('pointermove', function (e) { if (PRS.el && Math.abs(e.clientX - PRS.x) + Math.abs(e.clientY - PRS.y) > 10) prsOff(true); }, { capture: true, passive: true });
+    document.addEventListener('pointerup', function () { prsOff(false); }, { capture: true, passive: true });
+    document.addEventListener('pointercancel', function () { prsOff(true); }, { capture: true, passive: true });
     document.addEventListener('scroll', function () { if (PRS.el) prsOff(true); }, true);
   }
   // 아이폰·아이패드: ⚙ 메뉴가 뜨는 순간 Glide 줄 넣기·개발자 줄 숨기기를 같은 화면 그리기에서 (2026-12-20 아이패드 실측: 300ms 주기만으로는
@@ -4298,7 +4318,7 @@
         var x = e.target; if (!x || !x.closest || role() !== 'player') return;
         var b = x.closest('button');
         if ((b && /^(재생\s?설정|Settings)$/.test(b.getAttribute('aria-label') || '')) || x.closest('player-settings-menu, .ytSpecBottomSheetLayoutHost')) gmbStart();
-      }, true);
+      }, { capture: true, passive: true });
     });
     W.addEventListener('popstate', function () { if (document.querySelector('bottom-sheet-container .ytSpecBottomSheetLayoutHost')) gmbStart(); });
   }
@@ -13346,7 +13366,7 @@
   if (WEB) {
     // 누를 때마다(재생 화면·잠금화면 말고 앱 안 아무 곳): 이퀄라이저를 켠 채인데 소리 줄·소리 요소가 아직 허락을 못 받았으면 지금
     var eqTap = function () { try { if (eqWebOn() && (!EQ.ctx || !(LW.el && LW.el.__glideOk) || (LM.el && EQ.ctx.state !== 'running'))) eqWebGesture(); } catch (e) { /* ignore */ } };
-    document.addEventListener('touchend', eqTap, true); document.addEventListener('click', eqTap, true);
+    document.addEventListener('touchend', eqTap, { capture: true, passive: true }); document.addEventListener('click', eqTap, true);
   }
   // 막아 둔 유튜브 영상이 소리를 내거나 상태를 알리지 않게
   function lmQuiet() {
