@@ -52,6 +52,22 @@
   var A = cfg();
   // 아이폰(웹 호스트): 앱이 하던 밝기·회전·장면 저장·새 영상 알림·시청 기록 화면·스피커 모드가 없음 → 그 버튼을 안 보임
   var WEB = G.settings().host === 'web';
+  // 음악·추천 손동작 다듬기 (2026-12-24, 코드 점검에서 찾음). 처음엔 아이폰만이었다가 같은 날 안드로이드에도 켬 (사용자가 고름, 폴드2로 확인).
+  //  문제가 생기면 GX = WEB 로 되돌리면 안드로이드만 예전 동작
+  var GX = true;
+  // 순서를 끌어 옮기는 중 손가락이 목록 끝에 머물면 저절로 굴림. sc=굴릴 칸, bound()=[위 끝, 아래 끝], redraw(y)=굴린 만큼 다시 그리기
+  function dragRoll(sc, y0, bound, redraw) {
+    var y = y0, raf = 0, on = true;
+    var step = function () {
+      raf = 0; if (!on) return;
+      var b = bound(), v = 0, Z = 64;
+      if (y > b[1] - Z && y > y0 + 6) v = Math.min(1, (y - (b[1] - Z)) / Z) * 14; else if (y < b[0] + Z && y < y0 - 6) v = -Math.min(1, (b[0] + Z - y) / Z) * 14;
+      if (!v) return;
+      var t = sc.scrollTop; sc.scrollTop += v;
+      if (sc.scrollTop !== t) { redraw(y); raf = W.requestAnimationFrame(step); }
+    };
+    return { at: function (ny) { y = ny; if (!raf) raf = W.requestAnimationFrame(step); }, stop: function () { on = false; if (raf) W.cancelAnimationFrame(raf); } };
+  }
   // 아이폰(WEB): 안드로이드 앱이 대신 받아 주던 것(멜론 실시간·주간·월간 차트, 장르 사진, 구글 트렌드)을 받아 주는 중계 주소 (설정 relay, ios/host-web.js · relay-server/, 2026-12-20).
   // 같은 경로(/glide-melon …)를 중계 주소 앞에 붙여 받음. 없으면(NOAPP) 예전처럼 그 기능을 빼고 대신 방법으로. 안드로이드는 RELAY '' = 같은 출처(앱이 가로챔) 그대로
   var RELAY = WEB ? String(G.settings().relay || '').replace(/\/+$/, '') : '';
@@ -264,7 +280,18 @@
     if (WEB) css += '#glide-bright-btn,#glide-bright-bar,#glide-rot-btn,.gw-bell,#glide-spk{display:none!important}\n'; // 장면 저장은 아이폰도 (셸이 공유 창으로, 2026-12-19)
     // 아이폰: 링크·그림을 길게 누르면 사파리 미리보기·메뉴(콜아웃)가 Glide 길게 누르기 메뉴(480ms)보다 먼저 뜸 → 링크·그림만 끔 (글 선택·복사는 그대로, 설계서 2-11·3-11)
     if (WEB) css += 'html.glide-nopv :is(#video-preview-portal,ytm-video-preview){opacity:0!important}\n';
-    if (WEB) css += 'a[href],img,yt-lockup-view-model,ytm-video-with-context-renderer,ytm-compact-video-renderer,ytm-media-item{-webkit-touch-callout:none!important}\n';
+    // 아이폰: 손가락이 움직이는 순간(touchmove) 막으면 웹킷은 그 누름(click)을 통째로 버림 — 1~3px 미끄러진 보통 손가락이면 명장면 점·재생바·⚙·썸네일이 안 먹었음
+    //  (2026-12-23 사용자 "댓글 지도 안 열리고 재생바도 잘 안 돼", 아이패드에 진짜 터치를 보내 확인). 막던 까닭은 맨 위 튕김·스크롤이 먼저 시작되는 것
+    //  → 튕김은 overscroll-behavior, 영상 위 스크롤은 touch-action 으로 없애고, 끌기가 정해진 뒤에만 막음 (안쪽의 굴러가는 칸은 자기 몫대로 굴러감)
+    // 손을 뗀 뒤에도 마지막 자리의 메뉴 항목이 눌린 것처럼 밝게 남던 것 (아이폰은 손을 떼도 :hover 가 남음). 누르는 동안(:active)만
+    if (WEB) css += 'ytm-menu-item .menu-item-button:hover:not(:active){background-color:transparent!important}\n';
+    if (GX) css += '.glide-qi.glide-fi-video{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%279.5%27/%3E%3Cpath d=%27M5.6 5.6 18.4 18.4%27/%3E%3C/svg%3E")!important}.glide-qi.glide-fi-channel{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%279.5%27/%3E%3Cpath d=%27M7.5 12h9%27/%3E%3C/svg%3E")!important}\n';
+    if (GX) css += '#glide-mp .pg .bar::before{content:"";position:absolute;inset:-8px 0}#glide-mp .sl{max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior-y:none!important;box-sizing:border-box;scrollbar-width:none}.pl-hdl{width:44px!important;margin-right:-10px!important}' +
+      '#glide-rec-mscrim,#glide-rec-scrim,.gm-scrim,#glide-qscrim,.gm-sheet,#glide-rec-menu,#glide-mp .sls{touch-action:none}#glide-rec-menu{overscroll-behavior-y:none!important}\n';
+    if (WEB) css += 'html,body,#glide-rec,#glide-music,.gm-ys,.pl-pick,.gm-sug,#glide-mp .cms,#glide-mp .cmbd,#glide-mp .lyb,#glide-mp .pv,#glide-mp .sl.mn,#glide-qsheet .ql,#glide-subsheet,#glide-bms .ls,#glide-nb .ls{overscroll-behavior-y:none!important}#glide-np{touch-action:none!important}#player-container-id,#player-control-container,#glide-mp,.ytWebScrimHost,c3-overlay,.engagement-panel-drag-container,.engagement-panel-section-list-header-wrapper{touch-action:none!important}\n';
+    if (WEB) css += 'a[href],img,yt-lockup-view-model,ytm-video-with-context-renderer,ytm-compact-video-renderer,ytm-media-item{-webkit-touch-callout:none!important}a[href],img{-webkit-user-drag:none!important}\n';
+    // 아이폰은 길게 누르면 손가락 밑의 글자·그림을 골라 버림(파란 막과 손잡이, 뜬 메뉴의 글자까지) → 유튜브 앱처럼 설명·댓글·대본·게시글·글칸에서만 고를 수 있게
+    if (WEB) css += 'body{-webkit-user-select:none!important}input,textarea,[contenteditable=true],ytm-engagement-panel,ytm-comment-renderer,ytm-backstage-post-renderer,ytm-post-renderer,.ytmBackstagePostRendererHostContentText,.bgp{-webkit-user-select:text!important}ytm-engagement-panel :is(button,yt-chip-cloud-chip-renderer,.engagement-panel-section-list-header-wrapper,.engagement-panel-drag-container){-webkit-user-select:none!important}\n'; // 링크·그림은 길게 누르면 웹킷이 떼어 끌기까지 시작함(⋮ 메뉴 위로 썸네일이 떠다님)
     // 유튜브 자체 전체화면(전체화면 버튼): 유튜브는 영상 칸을 창 크기 위장 값(outerWidth/Height, 코어 installBackground = screen 크기)으로 잡음.
     //  웹뷰의 screen 이 지금 화면과 다르면(폴드 안쪽 화면 크기가 남는 등) 영상이 화면보다 커져 위아래가 잘렸음 (2026-12-19 사용자 캡처, 폴드5 바깥 가로)
     //  → 앱 전체화면(fullCss)처럼 영상 칸을 화면에 맞춤. 반쯤 접기는 아래 규칙(더 구체적)이 이김. 아이폰은 그대로
@@ -2164,10 +2191,13 @@
   // ---------------------------------------------------------------------------
   var LPS = null; // 이름 주의: 아래 '반복 재생'이 LP를 씀 (1.5.3에서 겹쳐 반복이 망가졌었음)
   function lpClear() { if (LPS && LPS.timer) clearTimeout(LPS.timer); LPS = null; }
+  // 유튜브가 검색·채널·홈 목록의 ⋮ 이름을 '추가 작업' → '작업 메뉴' 로 바꿔, 길게 눌러도 메뉴가 안 열렸음 (2026-12-24, 아이폰·갤럭시 둘 다)
+  var ITEM_MENU2 = ['button[aria-label="작업 메뉴"]'];
   function itemMenuButton(item) {
-    for (var i = 0; i < A.itemMenuButtons.length; i++) {
+    var sel = A.itemMenuButtons.concat(ITEM_MENU2);
+    for (var i = 0; i < sel.length; i++) {
       var b = null;
-      try { b = item.querySelector(A.itemMenuButtons[i]); } catch (e) { continue; }
+      try { b = item.querySelector(sel[i]); } catch (e) { continue; }
       if (b) return b;
     }
     return null;
@@ -2187,7 +2217,7 @@
     lpClear();
     if (!S().enabled || !onYT() || e.touches.length !== 1 || inFull() || LK.on) return;
     var tg = e.target, item = null;
-    try { item = tg && tg.closest ? tg.closest(A.longPressItems.join(',')) : null; } catch (x) { return; }
+    try { item = tg && tg.closest ? tg.closest(A.longPressItems.concat(['yt-lockup-view-model']).join(',')) : null; } catch (x) { return; }
     if (!item || (onWatch() && onPlayer(tg))) return;
     var t = e.touches[0];
     LPS = { item: item, x: t.clientX, y: t.clientY };
@@ -2208,7 +2238,10 @@
     var t = e.touches[0];
     if (t && (Math.abs(t.clientX - LPS.x) > 10 || Math.abs(t.clientY - LPS.y) > 10)) lpClear();
   }, { capture: true, passive: true });
-  document.addEventListener('touchend', function () { if (LPS && LPS.timer) lpClear(); }, { capture: true, passive: true });
+  document.addEventListener('touchend', function () {
+    if (WEB && LPS && LPS.fired) swallowNextClick(); // 아이폰은 오래 눌렀다 떼도 누름(click)이 와서, 메뉴를 연 채 1초 넘게 있다 떼면 뒤의 영상이 열렸음
+    if (LPS && LPS.timer) lpClear();
+  }, { capture: true, passive: true });
   document.addEventListener('touchcancel', lpClear, { capture: true, passive: true });
   // 길게 누르면 웹뷰가 띄우는 링크·이미지 메뉴(웹 느낌)를 막음
   // 입력칸(검색·댓글·추천 주제 검색)은 그대로: 막으면 붙여넣기·글자 선택이 안 됨 (전수조사 반영)
@@ -2342,7 +2375,7 @@
     }
     // 크게 확대한 동안 한 손가락으로 끌기 = 보는 자리 옮기기 (밀기 손동작 대신)
     if (T.pan) {
-      if (e.cancelable) e.preventDefault();
+      if (e.cancelable && (!WEB || T.moved)) e.preventDefault(); // 아이폰: 끌기로 정해지기 전에 막으면 확대한 채 누름이 사라짐
       if (T.moved && inFull() && zmOn()) { var pt2 = zmClamp(zmGeom(), ZM.s, T.pan.x + dx, T.pan.y + dy); document.documentElement.classList.add('glide-zlive'); zmScale(ZM.s, pt2.x, pt2.y); }
       return;
     }
@@ -2351,7 +2384,8 @@
     var want = T.dir || (ady > adx ? (dy < 0 ? 'up' : dy > 0 ? 'down' : null) : null);
     // 세로 화면 영상 위에서 아래로 = 작게(화면 속 화면) — 유튜브 앱처럼
     // 이미 전체화면으로 바꾼 손동작(T.fired)은 손을 뗄 때까지 계속 막음: 안 막으면 남은 움직임이 페이지를 굴려 다음 탭이 씹혔음(페이지 테스트)
-    if (e.cancelable && (T.fired || (want === 'up' && !inFull()) || (want === 'down' && !T.sheet && (inFull() || onWatch())))) e.preventDefault();
+    // 아이폰은 방향이 정해진 뒤(10px)에만: 그 전에 막으면 살짝 미끄러진 누름이 사라짐 (스크롤은 touch-action 이 막음)
+    if (e.cancelable && (!WEB || T.moved || T.fired) && (T.fired || (want === 'up' && !inFull()) || (want === 'down' && !T.sheet && (inFull() || onWatch())))) e.preventDefault();
     // 전체화면으로 바꾼 뒤 남은 움직임은 유튜브에도 안 넘김: 회전이 없는 펼친 폴드 세로에서는 유튜브 전체화면 조작부가 같은 위로 밀기를 받아
     // '동영상 더보기' 창까지 열었음(폴드2 펼침 실기 2026-12-18. 휴대폰 가로는 회전이 손가락을 끊어 안 생김)
     if (T.fired) e.stopPropagation();
@@ -3318,6 +3352,7 @@
   W.addEventListener('touchstart', function (e) {
     RS = null;
     rsGlide++;
+    if (WEB) return; // 아이폰은 위 처리기를 꺼 두어(YSD) 웹킷이 직접 굴림 — 같이 하면 두 배로 움직이고 끊김
     var t = e.target, bar = t && t.closest ? t.closest(BAR_SEL) : null;
     if (!bar || e.touches.length !== 1 || bar.scrollWidth <= bar.clientWidth + 2) return;
     var p = e.touches[0];
@@ -3395,8 +3430,8 @@
   var lastPull = null, pullTick = false;
   function pullable() {
     // 추천 탭이 열려 있으면 그 목록이 맨 위일 때 (당기면 추천을 새로 고름)
-    if (REC && REC.open) return !!S().enabled && !REC.editor && !!REC.el && REC.el.scrollTop <= 0;
-    if (GM && GM.open) return !!S().enabled && !!GM.el && GM.el.scrollTop <= 0 && !GM.dragging && !GM.hsw && !GM.menu;
+    if (REC && REC.open) return !!S().enabled && !REC.editor && !!REC.el && REC.el.scrollTop <= 0 && !(GX && document.getElementById('glide-rec-menu'));
+    if (GM && GM.open) return !!S().enabled && !!GM.el && GM.el.scrollTop <= 0 && !GM.dragging && !GM.hsw && !GM.menu && !(GX && GM.sug);
     if (!S().enabled || !onYT() || onWatch() || location.pathname.indexOf("/shorts/") === 0 || inFull() || LK.on) return false;
     if ((W.scrollY || (document.scrollingElement && document.scrollingElement.scrollTop) || 0) > 0) return false;
     return !anySheet();
@@ -3599,6 +3634,7 @@
     if (d.sc) { d.sc.style.removeProperty('transition'); d.sc.style.removeProperty('opacity'); }
   }
   if (WEB) {
+    var SDNB = false; try { SDNB = CSS.supports('overscroll-behavior-y', 'none'); } catch (e) { /* 옛 기기 */ }
     document.addEventListener('touchstart', function (e) {
       SD = null;
       if (!S().enabled || e.touches.length !== 1 || SSO.busy) return;
@@ -3614,8 +3650,8 @@
       var dx = t.clientX - d.x, dy = t.clientY - d.y;
       if (!d.on) {
         if (d.scrolled || flScrolled(e.target, d.h) || dy < -8 || Math.abs(dx) > 16) { SD = null; return; }
-        if (dy > 0 && dy >= Math.abs(dx) && e.cancelable) e.preventDefault(); // 아래쪽이면 스크롤 시작을 막아 둠
-        if (!(dy > 8 && dy > Math.abs(dx) * 1.2)) return;
+        // 정해지기 전에는 막지 않음(막으면 메뉴 항목 누름이 사라짐) — 스크롤·튕김은 sdTouch 의 touch-action·overscroll-behavior 가 막음
+        if (!(dy > 8 && dy > Math.abs(dx) * 1.2)) { if (!SDNB && dy > 0 && dy >= Math.abs(dx) && e.cancelable) e.preventDefault(); return; } // iOS 15 이하(튕김을 CSS 로 못 없앰)는 예전처럼
         var sc = d.h.closest('bottom-sheet-container');
         d.on = true; d.y0 = t.clientY; d.hh = d.h.getBoundingClientRect().height; d.sc = sc && sc.querySelector('ytw-scrim, .ytWebScrimHost');
         FL = null; // 빠른 밀기 닫기(FL)와 겹치지 않게
@@ -3626,10 +3662,15 @@
     };
     // 막을 수 있는 처리기는 창 상자에만 (문서 전체에 붙이면 페이지 어디서 스크롤하든 웹킷이 기다림). 유튜브는 닫은 창 상자를 다시 씀 → 한 번 붙이면 됨.
     //  창을 여는 탭 뒤(첫 끌기 전에 웹킷이 그 칸을 알게)와 손가락이 닿을 때 붙임
-    var sdHook = function (h) { if (h && !h.__glideSd) { h.__glideSd = 1; h.addEventListener('touchmove', sdMove, { capture: true, passive: false }); } };
+    // 굴러가는 칸이 없는 창은 손가락으로 아무것도 안 굴러가게, 있으면 그 칸만 (맨 위에서 튕기지 않게)
+    var sdTouch = function (h) {
+      var sc = [h].concat([].slice.call(h.querySelectorAll('*'))).filter(function (x) { return x.scrollHeight > x.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(x).overflowY); });
+      h.style.touchAction = sc.length ? '' : 'none'; sc.forEach(function (x) { x.style.overscrollBehaviorY = 'none'; });
+    };
+    var sdHook = function (h) { if (h && h.getClientRects().length) sdTouch(h); if (h && !h.__glideSd) { h.__glideSd = 1; h.addEventListener('touchmove', sdMove, { capture: true, passive: false }); } };
     var sdScan = function () { var hs = document.querySelectorAll('bottom-sheet-container .ytSpecBottomSheetLayoutHost'); for (var i = 0; i < hs.length; i++) sdHook(hs[i]); };
     // 유튜브는 터치로 창을 열어 click 이 안 올 때가 있음(⚙) → 손을 뗄 때도
-    ['click', 'touchend'].forEach(function (t) { W.addEventListener(t, function () { [150, 400, 900].forEach(function (ms) { G.setTimeout.call(W, sdScan, ms); }); }, { capture: true, passive: true }); });
+    ['click', 'touchend'].forEach(function (t) { W.addEventListener(t, function () { [150, 400, 900, 2200].forEach(function (ms) { G.setTimeout.call(W, sdScan, ms); }); }, { capture: true, passive: true }); });
     var sdEnd = function (e) {
       var d = SD; SD = null;
       if (!d || !d.on) return;
@@ -5136,7 +5177,7 @@
     document.body.appendChild(scrim); document.body.appendChild(box);
     BM.note = { box: box, scrim: scrim };
     G.setTimeout.call(W, function () { box.classList.add('in'); scrim.classList.add('in'); }, 10);
-    G.setTimeout.call(W, function () { if (BM.note && BM.note.box === box) try { input.focus(); var n = input.value.length; input.setSelectionRange(n, n); } catch (x) { /* ignore */ } }, 260);
+    kbFocus(input, 260, function () { var n = input.value.length; input.setSelectionRange(n, n); }, function () { return !!BM.note && BM.note.box === box; });
     lastGeom = ''; reportGeom();
   }
   function bmNoteClose() {
@@ -6715,7 +6756,7 @@
     if (!S().enabled || !onYT() || !e.target || !e.target.closest) return;
     if (WEB && !role()) return; // 아이폰 한 화면 방식: 대기열을 틀어 줄 영상 칸이 없음
     var b = null;
-    try { b = e.target.closest(A.itemMenuButtons.concat(['button[aria-label="작업 메뉴"]']).join(',')); } catch (x) { return; }
+    try { b = e.target.closest(A.itemMenuButtons.concat(ITEM_MENU2).join(',')); } catch (x) { return; }
     var info = b && quInfo(b.closest(QU_ITEM));
     // 영상이 아닌 메뉴(재생목록·채널·쇼츠 등): 앞 영상의 '다음에 재생'이 다시 쓰인 메뉴 칸에 남아 엉뚱한 영상을 넣었음 (전수조사 반영)
     if (!info) { if (b) { QU.menuFor = null; FB.info = null; var old = document.getElementById('glide-qnext'); if (old) old.remove(); } return; }
@@ -6895,6 +6936,8 @@
       leaf.textContent = d[2];
       var ic = c.querySelector('c3-icon, yt-icon');
       if (ic) while (ic.firstChild) ic.removeChild(ic.firstChild);
+      // 유튜브 앱처럼 모든 항목에 아이콘 (이 둘만 비어 있었음). 유튜브가 다른 항목 아이콘을 늦게 채우므로 생긴 뒤에 — 끝까지 없는 메뉴(가운데 뜨는 것)에는 안 넣음
+      if (GX && ic) [0, 250, 700, 1500].forEach(function (ms) { G.setTimeout.call(W, function () { if (ic.isConnected && !ic.querySelector('.glide-qi') && list.querySelector(QU_MI.split(',').map(function (x) { return x.trim() + ' svg'; }).join(','))) ic.appendChild(G.el('i', { 'class': 'glide-qi glide-fi-' + d[0] })); }, ms); });
       [].forEach.call(c.querySelectorAll('[aria-label]'), function (x) { x.setAttribute('aria-label', d[2]); });
       c.addEventListener('click', function (e) {
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
@@ -7117,21 +7160,24 @@
   // 대기열 끌어서 순서 바꾸기: ≡ 손잡이를 잡고 위아래로. 놓으면 앱 대기열도 같은 순서로
   function quDrag(e, row, from, list) {
     var rows = [].slice.call(list.children), h = row.getBoundingClientRect().height || 64, y0 = e.touches[0].clientY, to = from;
-    var ls = list.scrollTop;
+    var sc = (GX && list.closest && list.closest('.ql')) || list, ls = sc.scrollTop, roll = null; // 음악 '다음 곡'은 굴러가는 칸이 바깥(.ql)
     QU.dragged = false; QU.busy = true;
     row.classList.add('drag');
     rows.forEach(function (r) { if (r !== row) r.classList.add('mv'); });
     G.send('haptic', { kind: 'long' }); // 끌어 옮기기 시작: 안드로이드 목록 끌기와 같은 길게 누르기 진동
-    var move = function (ev) {
-      if (ev.cancelable) ev.preventDefault();
-      var dy = ev.touches[0].clientY - y0 + (list.scrollTop - ls);
+    var draw = function (y) {
+      var dy = y - y0 + (sc.scrollTop - ls);
       if (Math.abs(dy) > 4) QU.dragged = true;
+      if (GX) dy = Math.max(-(from + 0.4) * h, Math.min((rows.length - 1 - from + 0.4) * h, dy)); // 목록 밖으로 나가면 굴러가는 길이가 끝없이 늘어남
       row.style.transform = 'translateY(' + dy + 'px)';
       var t = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / h)));
       if (t !== to) { to = t; G.send('haptic', { kind: 'tick' }); }
       rows.forEach(function (r, j) { if (r === row) return; var sh = (from < to && j > from && j <= to) ? -h : (from > to && j < from && j >= to) ? h : 0; r.style.transform = sh ? 'translateY(' + sh + 'px)' : ''; });
     };
+    var move = function (ev) { if (ev.cancelable) ev.preventDefault(); var y = ev.touches[0].clientY; draw(y); if (roll) roll.at(y); };
+    if (GX) roll = dragRoll(sc, y0, function () { var q = sc.getBoundingClientRect(); return [q.top, Math.min(q.bottom, innerHeight)]; }, draw);
     var end = function () {
+      if (roll) roll.stop();
       document.removeEventListener('touchmove', move, true); document.removeEventListener('touchend', end, true); document.removeEventListener('touchcancel', end, true);
       G.setTimeout.call(W, function () { QU.dragged = false; }, 300);
       QU.busy = false;
@@ -7148,7 +7194,7 @@
   // 바로 지워지는 빨간 '모두 지우기'였음 → 음악 앱처럼: 지금 재생 중 줄 · 셔플·반복 · 정사각 표지 · 오른쪽 ≡ 끌기 · 왼쪽으로 밀어 빼기(되돌리기) ·
   // 끝나면 무엇이 나오는지 한 줄. 다음 곡이 없어도 열림(예전엔 알림만)
   function quSheetMusic() {
-    var fresh = !QU.sheet;
+    var fresh = !QU.sheet, qtop = GX && QU.sheet ? (QU.sheet.querySelector('.ql') || {}).scrollTop || 0 : 0; // 다시 그려도 보던 자리
     if (QU.sheet) QU.sheet.remove();
     var v = mpVid(), cur = mpInfo(v), s = mpSession(), rep = mpRepeatMode();
     var art = function (id) { return G.el('img', { src: 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg', alt: '', loading: 'lazy' }); };
@@ -7204,6 +7250,7 @@
       document.body.appendChild(QU.scrim);
     }
     document.body.appendChild(QU.sheet);
+    if (qtop) { var qll = QU.sheet.querySelector('.ql'); if (qll) qll.scrollTop = qtop; }
     lastGeom = ''; reportGeom();
   }
   // 줄을 왼쪽으로 밀어 빼기 (음악 앱처럼). 가로로 분명할 때만(세로는 목록 스크롤), 30% 또는 빠르게 → 빼고 5초 되돌리기
@@ -7236,7 +7283,7 @@
   }
   function quSheet() {
     if (QU.music && MP.on && role() === 'player') { quSheetMusic(); return; }
-    var fresh = !QU.sheet;
+    var fresh = !QU.sheet, qtop = GX && QU.sheet ? (QU.sheet.querySelector('.ql') || {}).scrollTop || 0 : 0; // 다시 그려도 보던 자리
     if (QU.sheet) QU.sheet.remove();
     if (!QU.items.length) { quSheetClose(); return; }
     var list = G.el('div', { 'class': 'ql' });
@@ -7272,6 +7319,7 @@
       document.body.appendChild(QU.scrim);
     }
     document.body.appendChild(QU.sheet);
+    if (qtop) { var qll = QU.sheet.querySelector('.ql'); if (qll) qll.scrollTop = qtop; }
     lastGeom = ''; reportGeom();
   }
 
@@ -7967,7 +8015,8 @@
     if (FB.toast && FB.toast.isConnected) FB.toast.remove(); // 앞서 뜬 알림이 메뉴를 가리지 않게
     var scrim = G.el('div', { id: 'glide-rec-mscrim', style: 'position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.4)' });
     scrim.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); recMenuClose(); });
-    document.body.appendChild(scrim); document.body.appendChild(G.el('div', { id: 'glide-rec-menu', role: 'menu' }, kids));
+    document.body.appendChild(scrim); var mn = G.el('div', { id: 'glide-rec-menu', role: 'menu' }, kids); document.body.appendChild(mn); if (GX) reportPull();
+    if (mn.scrollHeight > mn.clientHeight + 1) mn.style.touchAction = 'pan-y'; // 가로 화면처럼 낮아서 다 안 들어가면 굴러가게 (평소에는 뒤 화면이 굴러가지 않게 none)
     lastGeom = ''; reportGeom();
   }
   function recMenu(it) {
@@ -8934,6 +8983,12 @@
     var inp = GM.input, foc = !!(inp && document.activeElement === inp && GM.el && !GM.el.hidden);
     if (!foc || h > GM_KB.h) GM_KB.h = Math.max(GM_KB.h, h);
     document.documentElement.classList.toggle('glide-gm-kb', foc && h < GM_KB.h - 120);
+  }
+  // 글칸에 초점 주기: 아이폰은 '누른 그 자리'에서 바로 줘야 키보드가 올라옴(조금 뒤에 주면 칸만 나오고 키보드는 안 떠서 한 번 더 눌러야 했음).
+  //  안드로이드는 예전처럼 창이 올라온 뒤에
+  function kbFocus(input, ms, then, ok) {
+    var go = function (o) { if (ok && !ok()) return; try { input.focus(o); if (then) then(); } catch (e) { /* ignore */ } };
+    if (WEB) go({ preventScroll: true }); else G.setTimeout.call(W, function () { go(); }, ms);
   }
   function gmLsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function gmLsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
@@ -10073,7 +10128,7 @@
     ok.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); done(); }, true);
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); done(); } });
     gmSheet([G.el('div', { 'class': 'gm-sh' }, [G.el('div', {}, [G.el('b', { text: title })])]), G.el('div', { 'class': 'pl-ask' }, [input, ok])], 'pl-sheet');
-    G.setTimeout.call(W, function () { try { input.focus(); input.select(); } catch (e) { /* ignore */ } }, 280);
+    kbFocus(input, 280, function () { input.select(); });
   }
   // 아래에서 올라오는 창 공통 (곡 메뉴와 같은 모양)
   function gmSheet(children, cls) {
@@ -10175,7 +10230,7 @@
     var shareB = gmIb('gm-pib', '공유', 'share', function () { plShare(p); });
     back.remove();
     body.appendChild(G.el('div', { 'class': 'gm-pbar' }, [back, G.el('span', { 'class': 'gh-sp' }), shareB, more]));
-    var addSongs = function () { gmSrch(true); G.setTimeout.call(W, function () { try { GM.input.focus(); gmSugShow(); } catch (e) { /* ignore */ } }, 120); };
+    var addSongs = function () { gmSrch(true); kbFocus(GM.input, 120, gmSugShow); };
     var cv = plCover(p, 196); cv.classList.add('gm-pcv');
     body.appendChild(G.el('div', { 'class': 'gm-phd' }, [cv, G.el('div', { 'class': 'gm-eb', text: '내 플레이리스트' }), G.el('h2', { text: p.name }),
       G.el('p', { text: p.items.length + '곡' + (secs ? ' · ' + gmDur(secs) : '') + (p.upd ? ' · ' + gmAgo((Date.now() - p.upd) / 1000).replace('오늘', '오늘') + ' 수정' : '') })]));
@@ -10237,17 +10292,20 @@
     GM.dragging = true; lastPull = null; reportPull();
     row.classList.add('drag'); rows.forEach(function (r) { if (r !== row) r.classList.add('mv'); });
     G.send('haptic', { kind: 'long' }); // 끌어 옮기기 시작: 안드로이드 목록 끌기와 같은 길게 누르기 진동
-    var move = function (ev) {
-      if (ev.cancelable) ev.preventDefault();
-      var y = ev.touches[0].clientY, dy = y - y0 + (GM.el.scrollTop - sy);
-      // 위·아래 끝에 닿으면 목록을 굴림
-      var r = GM.el.getBoundingClientRect(); if (y > r.bottom - 60) GM.el.scrollTop += 12; else if (y < r.top + 60) GM.el.scrollTop -= 12;
+    var roll = null, draw = function (y) {
+      var dy = y - y0 + (GM.el.scrollTop - sy);
+      if (GX) dy = Math.max(-(from + 0.4) * h, Math.min((rows.length - 1 - from + 0.4) * h, dy));
+      // 위·아래 끝에 닿으면 목록을 굴림 (아이폰은 아래 roll 이 머무는 동안에도 굴림)
+      else { var r = GM.el.getBoundingClientRect(); if (y > r.bottom - 60) GM.el.scrollTop += 12; else if (y < r.top + 60) GM.el.scrollTop -= 12; }
       row.style.transform = 'translateY(' + dy + 'px)';
       var t = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / h)));
       if (t !== to) { to = t; G.send('haptic', { kind: 'tick' }); }
       rows.forEach(function (rr, j) { if (rr === row) return; var sh = (from < to && j > from && j <= to) ? -h : (from > to && j < from && j >= to) ? h : 0; rr.style.transform = sh ? 'translateY(' + sh + 'px)' : ''; });
     };
+    var move = function (ev) { if (ev.cancelable) ev.preventDefault(); var y = ev.touches[0].clientY; draw(y); if (roll) roll.at(y); };
+    if (GX) roll = dragRoll(GM.el, y0, function () { return [GM.top ? GM.top.getBoundingClientRect().bottom : 0, innerHeight - 140]; }, draw); // 아래는 막대·메뉴 자리
     var end = function () {
+      if (roll) roll.stop();
       document.removeEventListener('touchmove', move, true); document.removeEventListener('touchend', end, true); document.removeEventListener('touchcancel', end, true);
       GM.dragging = false; lastPull = null; reportPull();
       if (to !== from) { var p = plGet(pid); if (p) { var x = p.items.splice(from, 1)[0]; p.items.splice(to, 0, x); plPut(p); } }
@@ -10306,7 +10364,7 @@
       '.gm-top.srch .gm-brand b{display:none}.gm-top.srch .gm-sback{display:flex}.gm-top.srch .gm-brand{gap:4px;padding-left:6px}.gm-top.srch .gm-brand .gm-search{flex:1 1 auto;width:auto;padding:0 6px 0 12px;justify-content:flex-start;background:' + CH + ';cursor:text}.gm-top.srch .gm-brand .gm-search i{width:18px;height:18px;-webkit-mask-size:18px 18px;background-color:' + T2 + '}.gm-top.srch .gm-brand .gm-search input{position:static;width:auto;opacity:1;pointer-events:auto}.gm-top.srch .gm-sclr.on{display:flex}' +
       '.gm-top.srch .gm-tabs{display:none}' +
       // 검색 목록: 떠 있는 카드 대신 머리 줄 아래를 꽉 채운 목록
-      '.gm-top.srch .gm-sug{left:0!important;right:0!important;top:100%!important;width:auto!important;border-radius:0;box-shadow:none;background:' + BG + ';max-height:none;height:calc(100vh - 100%);padding:6px 0 180px;box-sizing:border-box;animation:gmfade .12s both}.gm-top.srch .gm-sg-row{height:46px;padding-left:16px;font-size:15px}.gm-top.srch .gm-sg-hd{padding:8px 16px 4px}' +
+      '.gm-top.srch .gm-sug{left:0!important;right:0!important;top:100%!important;width:auto!important;border-radius:0;box-shadow:none;background:' + BG + ';max-height:none;height:calc(100vh - 100%);padding:6px 0 calc(180px + var(--gkb,0px));box-sizing:border-box;animation:gmfade .12s both}.gm-top.srch .gm-sg-row{height:46px;padding-left:16px;font-size:15px}.gm-top.srch .gm-sg-hd{padding:8px 16px 4px}' +
       // 필터 알약·버튼: 작고 가볍게
       '.gm-seg{gap:6px!important;padding:12px 16px 2px!important}.gm-seg button{padding:6px 12px!important;font-size:12.5px!important;font-weight:600!important}' +
       '.gm-acts button{padding:8px 14px!important;font-size:13.5px!important}.gm-acts .ic{width:36px;height:36px;padding:0!important;justify-content:center;border-radius:18px!important}.gm-acts .ic i{width:18px;height:18px;-webkit-mask-size:18px 18px}' +
@@ -10610,7 +10668,7 @@
     if (GM.view === 'search') { gmSugClose(); if (!gmBack()) { GM.view = 'home'; gmRender(); } if (GM.view !== 'search') gmSrch(false); return; }
     gmSrch(false);
   }
-  function gmSugClose() { if (GM.sug) { GM.sug.remove(); GM.sug = null; lastGeom = ''; reportGeom(); } clearTimeout(GM.sugT); }
+  function gmSugClose() { if (GM.sug) { GM.sug.remove(); GM.sug = null; lastGeom = ''; reportGeom(); if (GX) reportPull(); } clearTimeout(GM.sugT); }
   // ---- 검색칸 아래 목록 (2026-12-01 검색 개선 5~7) ----
   //  빈칸(검색 모드): 최근 검색어 · 많이 찾는 가수(멜론 TOP100 가수) · 지금 많이 듣는 노래 5곡(누르면 듣기) · 장르·무드 (멜론·유튜브 뮤직 검색 첫 화면처럼)
   //  치는 중: 맨 위에 바로 가는 결과 — 가수(공식 아티스트 채널 사진) · 내 음악·차트에 있는 곡 — 그 아래 연관 검색어(노래와 상관없는 '근황'·'리액션'·'인테리어' 같은 것은 숨김)
@@ -10722,7 +10780,7 @@
     if (!has) { gmSugClose(); return; }
     var box = GM.sug;
     if (!box) {
-      box = GM.sug = G.el('div', { 'class': 'gm-sug', role: 'listbox' });
+      box = GM.sug = G.el('div', { 'class': 'gm-sug', role: 'listbox' }); if (GX) reportPull();
       // 누르는 동안 검색창 포커스가 빠지지 않게 (blur 로 목록이 먼저 닫히지 않게)
       box.addEventListener('mousedown', function (e) { e.preventDefault(); }, true);
       box.addEventListener('touchstart', function () { GM.sugTouch = Date.now(); }, { passive: true });
@@ -10815,6 +10873,8 @@
     // 키보드가 실제로 올라와 있을 때만(검색칸 포커스 + 화면 높이가 줄었을 때) 아래 재생 막대·유튜브 탭 줄 숨김.
     // 포커스만 보면 뒤로 가기로 키보드만 내렸을 때도 막대가 계속 숨어 있었음(폰 펼침). 폭이 바뀌면(접기·펼치기·회전) 기준 높이 새로
     W.addEventListener('resize', gmKbCheck);
+    // 아이폰 키보드는 화면 높이(innerHeight)를 안 줄이고 위에 덮음 → 가린 만큼 검색 목록 아래를 비움
+    if (WEB && W.visualViewport) W.visualViewport.addEventListener('resize', function () { var k = Math.max(0, Math.round(W.innerHeight - W.visualViewport.height)); if (GM.el) GM.el.style.setProperty('--gkb', (k > 80 ? k : 0) + 'px'); });
     var slab = G.el('label', { 'class': 'gm-search', 'aria-label': '검색' }, [G.el('i'), G.el('span', { 'class': 'gm-ph' }), input]);
     // 유튜브 상단 바의 Glide 버튼(빠른 메뉴)을 여기로
     var gbtn = G.el('button', { type: 'button', 'class': 'gm-glide', 'aria-label': 'Glide 메뉴' });
@@ -10827,7 +10887,7 @@
     input.addEventListener('focus', function () { gmSugShow(); gmKbCheck(); });
     input.addEventListener('blur', function () { G.setTimeout.call(W, gmKbCheck, 0); });
     input.addEventListener('input', function () { gmSugShow(); });
-    input.addEventListener('blur', function () { G.setTimeout.call(W, function () { if (document.activeElement !== input && Date.now() - (GM.sugTouch || 0) > 600) gmSugClose(); }, 150); });
+    input.addEventListener('blur', function () { G.setTimeout.call(W, function () { if (WEB && gmSrchOn() && GM.view !== 'search') return; /* 아이폰 키보드의 '완료'는 초점을 뺌 → 아직 찾기 전이면 목록은 남김. 결과가 있으면 닫아 결과가 보이게 */ if (document.activeElement !== input && Date.now() - (GM.sugTouch || 0) > 600) gmSugClose(); }, 150); });
     GM.top = G.el('div', { 'class': 'gm-top' }, [
       G.el('div', { 'class': 'gm-brand' }, [sback, G.el('b', {}, ['Glide ', G.el('span', { text: 'Music' })]), slab, sclr, gbtn]),
       G.el('div', { 'class': 'gm-tabs' })
@@ -11034,18 +11094,23 @@
     // 안드로이드 앱처럼 (2026-12-01 사용자: "꾹 누를 때 진동·눌리는 느낌·속도가 이상"): 0.12초 가만히 있으면 .hold(모양은 없음 — 눌림 표시는 늦은 누름 data-gm-pr 하나, 2026-12-20),
     // 0.4초(안드로이드 기본 길게 누르기 시간)에 길게 누르기 진동과 함께 고름. 움직이거나(스크롤) 떼면 바로 풀림
     var lp = null, hd = null;
-    var lx = 0, ly = 0;
+    var lx = 0, ly = 0, dsGo = false;
     var lpStop = function () { clearTimeout(lp); clearTimeout(hd); hd = null; row.classList.remove('hold'); };
     row.addEventListener('touchstart', function (e) {
       lpStop(); if (e.touches.length !== 1 || (e.target.closest && e.target.closest('.pl-hdl'))) return;
-      lx = e.touches[0].clientX; ly = e.touches[0].clientY;
+      lx = e.touches[0].clientX; ly = e.touches[0].clientY; dsGo = false;
+      if (GX && Date.now() - PR.scrolled < 120) return; // 5. 미끄러지는 목록을 붙잡은 손가락은 길게 누르기가 아님
       if (!GM.sel) hd = setTimeout(function () { row.classList.add('hold'); }, 120);
       lp = setTimeout(function () { lpStop(); lp = 'fired'; gmSelToggle(it, 'long'); gmDragSelStart(row); }, 400);
     }, { passive: true });
     // 길게 누른 채 위아래로 끌면 지나간 곡을 연달아 고름 (갤러리 앱처럼, 2026-12-01 사용자). 목록 끝에 닿으면 저절로 굴러감
     row.addEventListener('touchmove', function (e) {
       var t = e.touches[0];
-      if (lp === 'fired') { if (e.cancelable) e.preventDefault(); gmDragSelMove(t.clientX, t.clientY); return; }
+      if (lp === 'fired') {
+        if (e.cancelable) e.preventDefault();
+        if (GX && !dsGo) { if (Math.abs(t.clientY - ly) < 12) return; dsGo = true; if (DS) DS.y0 = ly; } // 가만히 든 손가락의 떨림은 끌기가 아님 (화면 끝 줄에서 목록이 달려가며 여러 곡이 골라졌음)
+        gmDragSelMove(t.clientX, t.clientY); return;
+      }
       if (Math.abs(t.clientX - lx) > 10 || Math.abs(t.clientY - ly) > 10) lpStop();
     }, { passive: false });
     row.addEventListener('touchcancel', function () { if (lp !== 'fired') lpStop(); else { lp = null; gmDragSelEnd(); } }, { passive: true });
@@ -11117,6 +11182,7 @@
     var m = GM.el, top = (GM.top ? GM.top.getBoundingClientRect().bottom : 0), bot = innerHeight - 140, v = 0; // 아래는 막대·메뉴 자리
     if (DS.y > bot - 72) v = Math.min(1, (DS.y - (bot - 72)) / 72) * 16;
     else if (DS.y < top + 72) v = -Math.min(1, (top + 72 - DS.y) / 72) * 16;
+    if (GX && DS.y0 !== undefined && (v > 0 ? DS.y <= DS.y0 : DS.y >= DS.y0)) v = 0; // 끝 쪽으로 끌 때만
     if (!v) return;
     var before = m.scrollTop; m.scrollTop += v;
     if (m.scrollTop !== before) gmDragSelAt(DS.x, DS.y);
@@ -11336,13 +11402,14 @@
     var anim = function (tf, op, ms, then) { el.style.transition = 'transform ' + ms + 'ms cubic-bezier(.2,0,0,1),opacity ' + ms + 'ms'; el.style.transform = tf; el.style.opacity = op; if (then) G.setTimeout.call(W, then, ms); };
     var reset = function () { el.style.transition = 'none'; el.style.transform = ''; el.style.opacity = ''; };
     el.addEventListener('touchstart', function (e) {
+      if (GX && e.touches.length > 1) { if (axis) { setK(0, 200); dropGhost(); setBar('', undefined, 200); axis = ''; } return; } // 미는 중 다른 손가락이 닿으면 제자리로 (어긋난 채 남았음)
       var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); axis = ''; dx = dy = 0; NP.swiped = false;
       GM.dragging = true; lastPull = null; reportPull(); // 아래로 밀 때 앱의 당겨서 새로고침이 끼어들지 않게
       lastX = t.clientX; lastT = t0; vx = 0;
     }, { passive: true });
     el.addEventListener('touchmove', function (e) {
       var t = e.touches[0]; dx = t.clientX - x0; dy = t.clientY - y0;
-      if (!axis) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; NP.swiped = true; }
+      if (!axis) { var SL0 = WEB ? 10 : 8; /* 안드로이드 웹뷰는 8px 넘은 첫 움직임을 막지 않으면 뒤 목록이 같이 굴러감 */ if (Math.abs(dx) < SL0 && Math.abs(dy) < SL0) return; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; NP.swiped = true; }
       if (e.cancelable) e.preventDefault();
       var now = Date.now(); if (now > lastT) { vx = 0.7 * vx + 0.3 * ((t.clientX - lastX) / (now - lastT)); lastX = t.clientX; lastT = now; }
       if (axis === 'x') {
@@ -12278,7 +12345,7 @@
       var sw = null;
       var img = function () { return MP.disc; }; // 도는 레코드판이 아니라 원판 칸을 옮김 (회전과 겹치지 않게)
       var reset = function (anim) { var im = img(); im.style.transition = anim ? 'transform .22s cubic-bezier(.2,0,0,1), opacity .22s' : 'none'; im.style.transform = ''; im.style.opacity = ''; };
-      MP.art.addEventListener('touchstart', function (e) { if (e.touches.length !== 1 || !document.documentElement.hasAttribute('data-glide-music') || (e.target.closest && e.target.closest('button'))) { sw = null; return; } var t = e.touches[0]; sw = { x: t.clientX, y: t.clientY, t: Date.now(), on: false, s: [] }; }, { passive: true });
+      MP.art.addEventListener('touchstart', function (e) { if (GX && sw && sw.on && e.touches.length > 1) reset(true); if (e.touches.length !== 1 || !document.documentElement.hasAttribute('data-glide-music') || (e.target.closest && e.target.closest('button'))) { sw = null; return; } var t = e.touches[0]; sw = { x: t.clientX, y: t.clientY, t: Date.now(), on: false, s: [] }; }, { passive: true });
       MP.art.addEventListener('touchmove', function (e) {
         if (!sw) return; var t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
         if (!sw.on) { if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return; if (Math.abs(dx) < Math.abs(dy) * 1.3) { sw = null; return; } sw.on = true; }
@@ -12878,7 +12945,7 @@
       G.el('div', { 'class': 'slinfo', text: (LM.el ? '저장된 곡으로 재생 중 · ' : '') + '이번 달 음악 데이터 ' + gmMb(mb) + (ln ? ' · 저장된 곡으로 ' + ln + '번' : '') })]);
     var scrim = G.el('div', { 'class': 'sls', 'data-glide': 'music' });
     scrim.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mpSleepClose(); }, true);
-    MP.sl = { box: box, scrim: scrim };
+    MP.sl = { box: box, scrim: scrim }; if (GX) slDrag(box);
     MP.el.appendChild(scrim); MP.el.appendChild(box);
     lastGeom = ''; reportGeom();
   }
@@ -13089,7 +13156,7 @@
       var y = e.touches[0].clientY, d = y - y0, now = Date.now();
       if (!drag) {
         if (fromBody && d < 0) { y0 = null; return; } // 위로 = 목록 스크롤
-        if (Math.abs(d) < 6) return;
+        if (Math.abs(d) < (WEB ? 10 : 6)) return; // 아이폰: 막는 순간 누름이 사라지므로 웹킷이 누름으로 치는 10px 까지는 기다림
         drag = true; el.style.transition = 'none';
       }
       if (e.cancelable) e.preventDefault();
@@ -13572,7 +13639,7 @@
   });
   function mpFadeReset() { var v = mpVideo(); if (MP.fadeFrom != null && v) { var f = MP.fadeFrom; MP.fadeFrom = null; G.setTimeout.call(W, function () { try { v.volume = f; } catch (e) { /* ignore */ } }, 600); } }
   function mpFade() {
-    if (MP.sleep.mode !== 'minutes' || !MP.sleep.until) return;
+    if (WEB || MP.sleep.mode !== 'minutes' || !MP.sleep.until) return; // 아이폰은 페이지가 소리 크기를 못 바꿈
     var v = mpVideo(); if (!v) return;
     var left = MP.sleep.until - Date.now();
     if (left > 15000) return;
@@ -13660,7 +13727,7 @@
   function mpSleepSheet() {
     if (MP.sl) { mpSleepClose(); return; }
     var opts = [[-1, '이 곡이 끝나면'], [15, '15분'], [30, '30분'], [60, '1시간'], [0, '끄기']];
-    var box = G.el('div', { 'class': 'sl', 'data-glide': 'music' }, [G.el('div', { 'class': 'slg' }), G.el('h3', { text: '수면 타이머' }), G.el('p', { text: mpSleepLabel() || '정한 때에 소리를 서서히 줄이며 멈춰요' })]);
+    var box = G.el('div', { 'class': 'sl', 'data-glide': 'music' }, [G.el('div', { 'class': 'slg' }), G.el('h3', { text: '수면 타이머' }), G.el('p', { text: mpSleepLabel() || (WEB ? '정한 때에 멈춰요' : '정한 때에 소리를 서서히 줄이며 멈춰요') })]);
     opts.forEach(function (o) {
       // 고른 분(15·30·60)도 켜짐 표시 — 앱은 끝나는 시각만 알려 주므로, 여기서 고른 값과 시각이 맞을 때만
       var pk = MP.sleepPick, on = (o[0] === -1 && MP.sleep.mode === 'end') || (o[0] === 0 && MP.sleep.mode === 'off') ||
@@ -13679,12 +13746,36 @@
     });
     var scrim = G.el('div', { 'class': 'sls', 'data-glide': 'music' });
     scrim.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mpSleepClose(); }, true);
-    MP.sl = { box: box, scrim: scrim };
+    MP.sl = { box: box, scrim: scrim }; if (GX) slDrag(box);
     MP.el.appendChild(scrim); MP.el.appendChild(box);
     lastGeom = ''; reportGeom();
   }
+  // 손잡이뿐 아니라 창 어디를 잡아도 아래로 끌면 따라오고 4분의 1·빠르게면 닫힘 (댓글 창과 같음). 안쪽 목록을 굴린 상태·이퀄라이저 막대·글칸은 제외
+  function slDrag(box) {
+    var y0 = null, x0 = 0, dy = 0, on = false, lastY = 0, lastT = 0, vel = 0;
+    box.addEventListener('touchstart', function (e) {
+      y0 = null; if (e.touches.length !== 1 || box.scrollTop > 0) return;
+      for (var n = e.target; n && n !== box; n = n.parentElement) if (n.scrollTop > 0 || /^(INPUT|TEXTAREA)$/.test(n.tagName) || n.getAttribute('role') === 'slider' || getComputedStyle(n).touchAction === 'none') return;
+      y0 = lastY = e.touches[0].clientY; x0 = e.touches[0].clientX; lastT = Date.now(); dy = 0; vel = 0; on = false;
+    }, { passive: true });
+    box.addEventListener('touchmove', function (e) {
+      if (y0 === null) return;
+      var t = e.touches[0], d = t.clientY - y0, now = Date.now();
+      if (!on) { if (d < -8 || Math.abs(t.clientX - x0) > 16) { y0 = null; return; } if (d < (WEB ? 10 : 8)) return; on = true; box.style.animation = 'none'; box.style.transition = 'none'; y0 += d; d = 0; }
+      if (e.cancelable) e.preventDefault();
+      dy = Math.max(0, d); if (now > lastT) { vel = (t.clientY - lastY) / (now - lastT); lastY = t.clientY; lastT = now; }
+      box.style.transform = 'translateY(' + dy + 'px)';
+    }, { passive: false });
+    var end = function (e) {
+      if (y0 === null) return; y0 = null; if (!on) return; on = false;
+      if (e.type === 'touchend' && (dy > (box.offsetHeight || 1) * 0.25 || vel > 0.6)) { mpSleepClose(); return; }
+      box.style.transition = 'transform .22s cubic-bezier(.2,0,0,1)'; box.style.transform = '';
+    };
+    box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
+  }
   function mpSleepClose() {
     var s = MP.sl; if (!s) return; MP.sl = null;
+    if (GX) { s.box.style.animation = ''; s.box.style.transition = ''; } // 끌다 놓은 자리에서 이어 내려감
     lastGeom = ''; G.setTimeout.call(W, reportGeom, 0);
     s.box.classList.add('out'); s.scrim.classList.add('out');
     G.setTimeout.call(W, function () { s.box.remove(); s.scrim.remove(); }, 200);
@@ -13922,7 +14013,7 @@
     draw();
     var scrim = G.el('div', { 'class': 'sls', 'data-glide': 'music' });
     scrim.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mpSleepClose(); }, true);
-    MP.sl = { box: box, scrim: scrim };
+    MP.sl = { box: box, scrim: scrim }; if (GX) slDrag(box);
     MP.el.appendChild(scrim); MP.el.appendChild(box);
     var mon = modes.querySelector('[aria-pressed=true]'); if (mon) modes.scrollLeft = Math.max(0, mon.offsetLeft - 16); // 고른 모드가 보이게
     lastGeom = ''; reportGeom();
@@ -14241,6 +14332,7 @@
     MP.el.appendChild(LY.el);
     lastGeom = ''; reportGeom();
     body.addEventListener('scroll', function () { if (Date.now() - (LY.prog || 0) > 900) LY.user = Date.now(); }, { passive: true });
+    if (GX) body.addEventListener('touchmove', function () { LY.user = Date.now(); }, { passive: true }); // 줄이 저절로 넘어간 직후 손으로 굴리면 다음 줄에서 되돌아갔음
     LY.vid = vid; LY.lines = null; LY.cur = -1;
     var show = function (r) {
       if (!LY.el || LY.vid !== vid) return;
@@ -14294,7 +14386,7 @@
       input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); done(); } });
       form = G.el('div', { 'class': 'plform' }, [input, ok]);
       nb.replaceWith(form);
-      G.setTimeout.call(W, function () { try { input.focus(); } catch (x) { /* ignore */ } }, 50);
+      kbFocus(input, 50);
     }, true);
     box.appendChild(nb);
     plAll().forEach(function (p) {
@@ -14305,7 +14397,7 @@
     });
     var scrim = G.el('div', { 'class': 'sls', 'data-glide': 'music' });
     scrim.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mpSleepClose(); }, true);
-    MP.sl = { box: box, scrim: scrim };
+    MP.sl = { box: box, scrim: scrim }; if (GX) slDrag(box);
     MP.el.appendChild(scrim); MP.el.appendChild(box);
     lastGeom = ''; reportGeom();
   }
@@ -14784,19 +14876,77 @@
     G.setTimeout.call(W, scnLoop, 300);
   })();
   // 점 근처(좌우 18px) 탭 → 그 장면으로 + 말풍선. 조작부가 숨어 있을 때의 탭은 유튜브 몫(조작부 띄우기)
-  W.addEventListener('click', function (e) {
+  function scnDotAt(e, x, y) { // 그 자리에서 가까운 점의 번호, 없으면 -1
     // 두 번 탭·타임스탬프 직후(glide-dt-on)엔 조작부가 투명할 뿐 남아 있어, 안 보이는 막대 탭을 장면 이동으로 받으면 안 됨
-    if (!e.isTrusted || !SCN.list || !SCN.list.length || !controlsShown() || document.documentElement.classList.contains('glide-dt-on')) return;
+    if (!e.isTrusted || !SCN.list || !SCN.list.length || !controlsShown() || document.documentElement.classList.contains('glide-dt-on')) return -1;
     var tg = e.target, bar = tg && tg.closest && tg.closest('.watch-page-progress-bar'), near = !bar && tg && tg.closest && tg.closest('#player-control-overlay') && !tg.closest('button, a, [role="button"]');
     if (near) bar = [].filter.call(document.querySelectorAll('.watch-page-progress-bar'), function (x) { return x.getBoundingClientRect().width > 0; })[0]; // 막대 바로 위(14px)를 눌러도 됨
     var lay = bar && bar.querySelector('.glide-scn'), lr = lay && lay.getBoundingClientRect();
-    if (!lay || (near && (e.clientY < lr.top - 14 || e.clientY > lr.bottom + 6))) return;
+    if (!lay || (near && (y < lr.top - 14 || y > lr.bottom + 6))) return -1;
     var best = null, bd = 18;
-    Array.prototype.forEach.call(lay.children, function (d) { var r = d.getBoundingClientRect(), dx = Math.abs(r.left + r.width / 2 - e.clientX); if (r.width && dx <= bd) { bd = dx; best = d; } });
-    if (!best) return;
+    Array.prototype.forEach.call(lay.children, function (d) { var r = d.getBoundingClientRect(), dx = Math.abs(r.left + r.width / 2 - x); if (r.width && dx <= bd) { bd = dx; best = d; } });
+    return best ? +best.getAttribute('data-i') : -1;
+  }
+  W.addEventListener('click', function (e) {
+    if (e.isTrusted && SCN.tapAt) { var tw = Date.now() - SCN.tapAt < 450; SCN.tapAt = 0; if (tw) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); return; } } // 아래 touchend 가 이미 한 그 누름 하나만
+    var k = scnDotAt(e, e.clientX, e.clientY);
+    if (k < 0) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    scnGo(+best.getAttribute('data-i'));
+    scnGo(k);
   }, true);
+  // 아이폰: 유튜브 모바일 웹은 영상 화면 맨 위에서 영상 아래(제목·좋아요·구독·공유·댓글)를 끌어 내리면 전체화면이 되는 자기 손동작이 있어, 아래로 1px 만 가도 움직임을 막음
+  //  → 웹킷은 그 누름을 버려 살짝 미끄러진 손가락으로는 아무것도 안 눌렸음 (아이패드는 그 손동작이 없어 멀쩡, 2026-12-23). 같은 동작은 Glide 가 따로 함(가운데 영상)
+  //  → 손가락마다 첫 움직임 전에 '위로 1px' 를 유튜브 칸에만 보내 유튜브가 스스로 그 손동작을 접게 함
+  //  창 뒤 어두운 막(누르면 닫힘)과 댓글·설명 창 머리 줄(✕·정렬, 끌면 창이 내려감)도 유튜브가 움직임을 다 막음 → 막은 늘, 머리 줄은 8px 안에서만 그 막기를 못 하게(스크롤은 touch-action 이 막음)
+  if (WEB) {
+    var YSD = null, YS0 = null, noop = function () {}, YHD = '.engagement-panel-drag-container,.engagement-panel-section-list-header-wrapper';
+    W.addEventListener('touchstart', function (e) { YS0 = YSD = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { capture: true, passive: true });
+    W.addEventListener('touchmove', function (e) {
+      var s = YSD, tg = e.target; if (!tg || !tg.closest) return;
+      if (YS0 && (Math.abs(e.touches[0].clientX - YS0.x) > 8 || Math.abs(e.touches[0].clientY - YS0.y) > 8)) YS0 = null;
+      if (tg.closest('.ytWebScrimHost,c3-overlay') || (YS0 && tg.closest(YHD))) { try { e.preventDefault = noop; } catch (x) { /* ignore */ } return; }
+      if (!s) return; YSD = null;
+      var b = tg.closest('.watch-below-the-player'); if (!b) return;
+      try { var q = new Touch({ identifier: e.touches[0].identifier, target: tg, clientX: s.x, clientY: s.y - 1 }); b.dispatchEvent(new TouchEvent('touchmove', { bubbles: false, cancelable: true, touches: [q], targetTouches: [q], changedTouches: [q] })); } catch (x) { /* ignore */ }
+    }, { capture: true, passive: true });
+  }
+  // 아이폰: 유튜브 재생바는 손가락이 옆으로 1px 만 흔들린 누름을 '끌기도 누름도 아닌 것'으로 버림(움직임은 막아서 click 도 안 옴) → 눌러도 아무 일이 없었음
+  //  (2026-12-23 아이패드 진짜 터치, 긴 영상에서 늘). 손을 뗀 뒤에도 유튜브가 그 자리로 안 옮겼을 때만 Glide 가 옮김. 점 위 누름·라이브·광고는 제외
+  if (WEB) {
+    var BTP = null;
+    W.addEventListener('touchstart', function (e) {
+      BTP = null;
+      var t = e.touches[0], tg = e.target, bar = e.touches.length === 1 && tg && tg.closest && tg.closest('.watch-page-progress-bar'), ln = bar && (bar.querySelector('.ytProgressBarLineHost') || bar), r = ln && ln.getBoundingClientRect();
+      // glide-dt-on: 두 번 탭·타임스탬프 직후엔 조작부가 투명할 뿐 남아 있음 → 안 보이는 막대 누름으로 옮기면 안 됨 (점과 같음)
+      if (!r || !(r.width > 40) || !controlsShown() || document.documentElement.classList.contains('glide-dt-on') || document.querySelector('#movie_player.ad-showing') || scnDotAt(e, t.clientX, t.clientY) >= 0) return;
+      BTP = { x: t.clientX, y: t.clientY, nx: t.clientX, l: r.left, w: r.width, at: Date.now() };
+    }, { capture: true, passive: true });
+    W.addEventListener('touchmove', function (e) {
+      var t = e.touches[0]; if (!BTP) return;
+      if (!t || e.touches.length !== 1 || Math.abs(t.clientX - BTP.x) > 10 || Math.abs(t.clientY - BTP.y) > 10) BTP = null; else BTP.nx = t.clientX;
+    }, { capture: true, passive: true });
+    W.addEventListener('touchcancel', function () { BTP = null; }, { capture: true, passive: true });
+    W.addEventListener('touchend', function () {
+      var s = BTP; BTP = null; if (!s || Date.now() - s.at > 600) return;
+      G.setTimeout.call(W, function () {
+        try {
+          var p = mainPlayer(), du = p && p.getDuration && p.getDuration(), vd = p && p.getVideoData && p.getVideoData();
+          if (!(du > 0) || (vd && vd.isLive)) return;
+          var to = Math.max(0, Math.min(1, (s.nx - s.l) / s.w)) * du;
+          if (Math.abs(p.getCurrentTime() - to) > Math.max(2, du * 0.02)) { p.seekTo(to, true); log('info', '재생바 누름을 대신 옮김 → ' + sbFmt(to)); }
+        } catch (x) { /* ignore */ }
+      }, 120);
+    }, { capture: true, passive: true });
+  }
+  // 아이폰: 점은 재생바 위라, 손가락이 1px 이라도 미끄러지면 유튜브 재생바가 끌기로 받아 click 이 안 옴 → 손을 뗄 때 거의 제자리(10px·0.6초 안)면 점 누름으로
+  //  (유튜브 재생바가 손 뗀 자리로 옮긴 뒤에 그 장면으로. 안드로이드 웹뷰는 15px 안의 떨림을 안 알려 click 이 그대로 옴)
+  if (WEB) {
+    var SCT = null;
+    W.addEventListener('touchstart', function (e) { var t = e.touches[0], k = e.touches.length === 1 ? scnDotAt(e, t.clientX, t.clientY) : -1; SCT = k < 0 ? null : { k: k, x: t.clientX, y: t.clientY, at: Date.now() }; }, { capture: true, passive: true });
+    W.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (SCT && (!t || Math.abs(t.clientX - SCT.x) > 10 || Math.abs(t.clientY - SCT.y) > 10)) SCT = null; }, { capture: true, passive: true });
+    W.addEventListener('touchcancel', function () { SCT = null; }, { capture: true, passive: true });
+    W.addEventListener('touchend', function () { var s = SCT; SCT = null; if (!s || Date.now() - s.at > 600) return; SCN.tapAt = Date.now(); G.setTimeout.call(W, function () { if (SCN.list && SCN.list[s.k]) scnGo(s.k); }, 40); }, { capture: true, passive: true });
+  }
   // 말풍선 밖에 손가락이 닿으면 닫힘 (막대도: 끌면 유튜브 미리보기 그림이 다시 보이게, 다른 점을 누르면 click 에서 새 말풍선)
   W.addEventListener('touchstart', function (e) {
     if (SCN.bub && !SCN.bub.hidden && !(e.target && e.target.closest && e.target.closest('#glide-scnb'))) scnBubHide();
