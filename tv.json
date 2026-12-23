@@ -1,13 +1,11 @@
 {
-  "versionCode": 7,
-  "versionName": "1.0.6",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/tv/glide-tv-1.0.6.apk",
-  "sha256": "202829153cc150aba5a4f232fece649cf072751291c9ac4fada8add9ac84c9cc",
-  "size": 1275663,
+  "versionCode": 8,
+  "versionName": "1.0.7",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/tv/glide-tv-1.0.7.apk",
+  "sha256": "a71699664dc079b72c57d53a7b1c976d1efc13f0d3eab589bfa1aaa47b4e555b",
+  "size": 1282475,
   "notes": [
-    "로그인 중에 인터넷이 잠깐 끊겨도 처음으로 돌아가지 않고 로그인 화면을 다시 불러와요",
-    "화면이 안 뜨면 까닭을 알려 주고 저절로 다시 시도해요 (이전 버튼으로 닫을 수도 있어요)",
-    "화면이 갑자기 꺼지면 보던 영상의 보던 자리로 돌아가요"
+    "마이크 버튼을 누르면 유튜브 TV 앱처럼 화면 안에서 바로 듣고, 말하는 대로 글자가 보여요"
   ],
-  "date": "2026-12-22"
+  "date": "2026-12-23"
 }
