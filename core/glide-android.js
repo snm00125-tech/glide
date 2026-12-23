@@ -737,7 +737,7 @@
       '#glide-osk b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;box-sizing:content-box;min-height:23.4px;max-height:46.8px;margin:12px 12px 4px;font:600 18px/23.4px Roboto,"Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}' +
       '#glide-osk i{display:block;background:var(--ob);border-radius:4px;flex:none}#glide-osk .s{width:42%;height:12px;margin:3px 12px 9px}#glide-osk .o{display:flex;align-items:center;gap:10px;height:32px;padding:0 12px}#glide-osk .p{width:32px;height:32px;border-radius:50%}#glide-osk .n{width:34%;height:12px}#glide-osk .n.l{width:62%}#glide-osk .u{width:64px;height:30px;border-radius:15px;margin-left:auto}' +
       '#glide-osk .a{display:flex;gap:8px;padding:24px 12px 16px;overflow:hidden}#glide-osk .a i{height:32px;border-radius:16px}#glide-osk .w1{width:112px}#glide-osk .w2{width:76px}#glide-osk .w3{width:92px}#glide-osk .c{height:81px;margin:0 12px 12px;border-radius:12px}#glide-osk .t{aspect-ratio:16/9;margin:0 12px 12px;border-radius:12px}' +
-      'html.glide-oskon ytm-pivot-bar-renderer{visibility:hidden!important}\n';
+      'html.glide-oskon ytm-pivot-bar-renderer,html.glide-mpgo #player-container-id{visibility:hidden!important}\n';
     // 댓글 칸: 두 번째 슬라이드(설명 글)가 두 줄이라 첫 칸이 한 줄이어도 칸이 40 높이로 잡혀 앱보다 12 컸음 → 슬라이드 글은 한 줄, 아래 여백 16.
     // 칸 아래 구분선은 앱에 없음
     css += 'yt-video-metadata-carousel-view-model yt-text-carousel-item-view-model .ytAttributedStringHost{display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical!important;overflow:hidden!important}' +
@@ -3767,6 +3767,7 @@
     if (!sheetSlideOut(function () { SSO.pass = true; try { target.click(); } finally { SSO.pass = false; } })) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
   }, true);
+  G.onCommand('geomAsk', function () { lastGeom = ''; reportGeom(); }); // 아이폰 셸: 지금 창 상태를 다시 알려 줌
   G.onCommand('closeSheet', function closeSheetCmd() {
     // 앱은 닫기를 보내며 '닫힘'으로 바꿔 둠 → 어떤 갈래로 닫든 지금 상태를 다시 알려야 다음 뒤로 가기가 한 단계씩 감
     // (예전: 고르기 끝·가수 화면에서 돌아가기 뒤에 알리지 않아 다음 뒤로 가기가 두 단계를 한꺼번에 건너뜀)
@@ -5775,6 +5776,8 @@
     if (!u) return;
     // 동영상 화면에서 첫 곡으로 넘어갈 때도(아직 음악 화면 아님) 곡으로 넘어가는 중 표시 (2026-12-13)
     if (role() === 'player' && u.pathname === '/watch' && (MP.on || u.searchParams.get('glide_music') === '1')) { var nv = u.searchParams.get('v'); if (nv) { LM.want = null; if (LM.el) lmStop(); MQNAV.id = nv; MQNAV.at = Date.now(); if (WEB) { try { lmWebTick(true); } catch (e) { /* ignore */ } } else G.send('musicNav', { vid: nv }); } }
+    var swap = false;
+    if (role() === 'player' && u.pathname === '/watch') { try { swap = mpGo(u.searchParams.get('v'), u.searchParams.get('glide_music') === '1', u.searchParams.get('glide_mv') === '1'); } catch (e) { /* ignore */ } }
     // 화면 없는 음악 재생(앱이 꺼진 채 위젯 ▶): 웹뷰가 화면을 그리지 않아 유튜브 앱 안 이동이 약 10초 걸림 → 새로 불러옴 (약 2초)
     // 아이폰은 빼고: 뒤에서 문서를 새로 불러오면 '사용자가 손댄 문서'가 아니게 되어 다음 곡이 안 나옴(docs/research/ios-background.md 4.4) → 앱 안 이동 그대로 (2단계 A9)
     if ((S().headless || (BG_BORN && !WEB)) && role() === 'player' && u.pathname === '/watch') { goDoc(u.pathname + u.search + u.hash); return; }
@@ -5787,9 +5790,14 @@
     a.setAttribute('data-glide-nav', '1');
     a.style.display = 'none';
     oskShow(u.href);
-    (document.querySelector('ytm-app') || document.body || document.documentElement).appendChild(a);
-    a.click();
-    G.setTimeout.call(W, function () { if (a.parentNode) a.parentNode.removeChild(a); }, 0);
+    var go = function () {
+      if (!go) return; go = null;
+      (document.querySelector('ytm-app') || document.body || document.documentElement).appendChild(a);
+      a.click();
+      G.setTimeout.call(W, function () { if (a.parentNode) a.parentNode.removeChild(a); }, 0);
+    };
+    // 노래 ↔ 동영상: 유튜브의 이동 작업이 화면 그리기를 0.1~0.3초 막아 앞 화면이 그만큼 더 보였음 → 바꾼 화면을 한 번 그린 뒤 이동 (안 그리는 중이면 50ms 뒤)
+    if (swap) { requestAnimationFrame(function () { G.setTimeout.call(W, function () { if (go) go(); }, 0); }); G.setTimeout.call(W, function () { if (go) go(); }, 50); } else go();
   }
   // ===========================================================================
   // 영상 열 때 자리표시 (2026-12-22 같은 폰 녹화 비교): 유튜브 웹은 이동이 시작되면 옛 내용을 바로 비우고 제목·버튼 줄을 다 받은 뒤 한꺼번에 그림
@@ -5822,7 +5830,7 @@
   }
   function oskShow(href) {
     var v = oskVid(href);
-    if (!v || role() !== 'player' || !document.body || MP.on || /[?&]glide_(music|mv)=1/.test(href)) return;
+    if (!v || role() !== 'player' || !document.body || (!(MP.go && MP.go.to === v && !MP.go.music) && (MP.on || /[?&]glide_(music|mv)=1/.test(href)))) return; // MP.go: 노래에서 동영상(뮤직비디오 보기 포함)으로 가는 중
     if (location.pathname === '/watch' && oskVid(location.search) === v && oskReady()) return; // 같은 영상 (시각만 옮김)
     if (OSK.vid === v) return;
     OSK.vid = v; OSK.at = Date.now(); OSK.old = document.querySelector('h2.ytVideoMetadataViewModelTitle, .slim-video-information-title');
@@ -5855,7 +5863,7 @@
           ms = 40;
           var here = onWatch() ? oskVid(location.search) : '';
           if (here) updateNoTop(); // 1초 주기(topbarLoop)를 기다리면 상단 바가 뒤늦게 사라지며 영상이 48px 튀고, 걷히는 자리 표시만 남아 어긋났음 (앱을 켜고 처음 여는 영상)
-          if (here && here !== OSK.vid && Date.now() - OSK.at > 1500) oskHide(true); // 다른 영상으로 감 (아래에서 다시 봄)
+          if (here && here !== OSK.vid && Date.now() - OSK.at > (MP.go ? OSK_MAX : 1500)) oskHide(true); // 다른 영상으로 감 (아래에서 다시 봄)
           else if (here === OSK.vid && oskReady()) oskHide();
           else if (Date.now() - OSK.at > OSK_MAX || (!here && Date.now() - OSK.at > 3000)) { oskHide(); OSK.gave = here; }
           else oskPlace();
@@ -13380,6 +13388,49 @@
     if (now - (MP.userPause || 0) < 1500 || SHEETMODE === 'mini' || SHEETMODE === 'hidden') return false;
     return MP.vin.classList.contains('on') && now - (MP.spinAt || 0) < 1000;
   }
+  function mpFit() {
+    // 원판 크기: 위 줄·가사 칸(최소 3줄 84px)·제목·진행 막대·조작 줄을 뺀 키에 맞춤. 원판은 위 줄 바로 아래, 남는 키는 원판과 제목 사이 가사 칸 몫
+    //  (2026-12-13 사용자 "재생 막대·제목·가사를 위로, 공간 활용" — 예전엔 원판 칸이 남는 키를 다 가져 원판 위아래가 비었음). 키 낮은 화면(가사 칸 없음)은 원판 칸이 남는 키 전부
+    var ab = MP.art.getBoundingClientRect(), lyOn = !!MP.lyr.offsetParent, room = lyOn ? ab.height + MP.lyr.offsetHeight - 84 : ab.height;
+    if (ab.width > 0 && room > 0) {
+      var dd = Math.floor(Math.max(96, Math.min(ab.width - 40, room - 14, 460)));
+      if (MP.discD !== dd) { MP.discD = dd; MP.disc.style.width = dd + 'px'; MP.disc.style.height = dd + 'px'; }
+      var ah = lyOn ? dd + 14 + 'px' : '';
+      if (MP.art.style.height !== ah) MP.art.style.height = ah;
+    }
+  }
+  function mpFace(v) {
+    var info = mpInfo(v);
+    MP.title.textContent = info.title || ''; MP.artist.textContent = info.artist || '';
+    // 4:3 그림(hqdefault)은 위아래 검은 띠 → 16:9 큰 그림(maxres, 없으면 mq)을 정사각형으로 잘라 씀
+    MP.img.onload = function () { if (MP.img.naturalWidth > 0) { MP.imgRatio = MP.img.naturalWidth / MP.img.naturalHeight; try { mpTick(); } catch (e) { /* ignore */ } } };
+    MP.img.onerror = function () { if (MP.img.src.indexOf('mqdefault') < 0) MP.img.src = 'https://i.ytimg.com/vi/' + v + '/mqdefault.jpg'; };
+    MP.img.src = 'https://i.ytimg.com/vi/' + v + '/maxresdefault.jpg';
+    MP.bg.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + v + '/mqdefault.jpg")';
+    mpTint(v);
+    return info;
+  }
+  // 노래 ↔ 동영상으로 넘어가는 중: 주소가 바뀔 때까지(폰 0.2~0.5초) 앞 화면이 그대로 보였음 — 노래를 듣다가 동영상을 열면 턴테이블이 잠깐 보이고
+  //  빈 화면을 거쳐 자리 표시가 떴음 (2026-12-23 사용자) → 이동을 시키는 순간 동영상이면 턴테이블을 치우고 자리 표시, 노래면 그 곡의 재생 화면을 먼저 띄움
+  function mpGo(v, music, mv) {
+    var from = mpVid(), s = mpSession(), it = s && s.items.filter(function (x) { return x.id === v; })[0];
+    if (!v || v === from || music === MP.on || (music !== !!it && !mv)) return false; // 듣는 목록에 있는 영상은 음악으로 열림(musicNow)
+    MP.go = { to: v, from: from, music: music, at: Date.now() };
+    if (music) { mpBuild(); MP.el.hidden = false; mpFit(); mpFace(v); mpDraw(0, 0); lpLoad(v); lyrDraw(); return true; }
+    var at = MP.go.at;
+    if (MP.el) MP.el.hidden = true;
+    oskShow('?v=' + v); // 새 문서로 여는 길(goDoc)에서도 옛 문서가 남아 있는 동안 자리 표시
+    reportGeom(); // 앱이 펼치는 기준 칸도 원판이 아니라 영상 칸으로
+    // 자리 표시의 영상 칸은 검정이어야 함: 듣던 곡의 144p 영상은 새 영상이 플레이어에 들어올 때까지 가림
+    document.documentElement.classList.add('glide-mpgo');
+    (function wait() {
+      var d = null; try { d = mainPlayer().getVideoData().video_id; } catch (e) { /* ignore */ }
+      if ((d && d !== from && mpVid() !== from) || Date.now() - at > 8000) { document.documentElement.classList.remove('glide-mpgo'); return; }
+      G.setTimeout.call(W, wait, 40);
+    })();
+    return true;
+  }
+  function mpGoing() { if (MP.go && (mpVid() !== MP.go.from || Date.now() - MP.go.at > 8000)) MP.go = null; return MP.go; }
   function mpTick() {
     try { lmSync(); } catch (e) { /* ignore */ }
     // 저장된 곡을 곡 정보보다 먼저 틀면(위젯 ▶ 로 새로 불러온 화면, 세션이 24시간 지난 곡) 제목이 'YouTube'로 알려졌음 (2026-12-12 폰) → 플레이어가 곡 정보를 알면 다시 알림
@@ -13418,20 +13469,13 @@
       return;
     }
     var pip = h.classList.contains('glide-pip');
-    var show = on && !MP.showVideo && !inFull() && !pip;
+    var going = mpGoing(); if (going && going.music) return;
+    var show = on && !going && !MP.showVideo && !inFull() && !pip;
     if (!show) { if (MP.el && !MP.el.hidden) { MP.el.hidden = true; reportGeom(); } if (on && MP.showVideo && !inFull() && !pip) mpVideoBack(); else if (MP.back) { MP.back.remove(); MP.back = null; } return; }
     if (MP.back) { MP.back.remove(); MP.back = null; }
     mpBuild();
     MP.el.hidden = false;
-    // 원판 크기: 위 줄·가사 칸(최소 3줄 84px)·제목·진행 막대·조작 줄을 뺀 키에 맞춤. 원판은 위 줄 바로 아래, 남는 키는 원판과 제목 사이 가사 칸 몫
-    //  (2026-12-13 사용자 "재생 막대·제목·가사를 위로, 공간 활용" — 예전엔 원판 칸이 남는 키를 다 가져 원판 위아래가 비었음). 키 낮은 화면(가사 칸 없음)은 원판 칸이 남는 키 전부
-    var ab = MP.art.getBoundingClientRect(), lyOn = !!MP.lyr.offsetParent, room = lyOn ? ab.height + MP.lyr.offsetHeight - 84 : ab.height;
-    if (ab.width > 0 && room > 0) {
-      var dd = Math.floor(Math.max(96, Math.min(ab.width - 40, room - 14, 460)));
-      if (MP.discD !== dd) { MP.discD = dd; MP.disc.style.width = dd + 'px'; MP.disc.style.height = dd + 'px'; }
-      var ah = lyOn ? dd + 14 + 'px' : '';
-      if (MP.art.style.height !== ah) MP.art.style.height = ah;
-    }
+    mpFit();
     reportGeom(); // 원판 칸 = 작은 플레이어에 보일 칸 (바뀌었을 때만 실제로 보냄)
     var v = mpVid();
     if (v !== MP.vid) {
@@ -13442,14 +13486,7 @@
       lpLoad(v);
       mpLikeLoad(v);
       mpLikeDraw();
-      var info = mpInfo(v);
-      MP.title.textContent = info.title || ''; MP.artist.textContent = info.artist || '';
-      // 4:3 그림(hqdefault)은 위아래 검은 띠 → 16:9 큰 그림(maxres, 없으면 mq)을 정사각형으로 잘라 씀
-      MP.img.onload = function () { if (MP.img.naturalWidth > 0) { MP.imgRatio = MP.img.naturalWidth / MP.img.naturalHeight; try { mpTick(); } catch (e) { /* ignore */ } } };
-      MP.img.onerror = function () { if (MP.img.src.indexOf('mqdefault') < 0) MP.img.src = 'https://i.ytimg.com/vi/' + v + '/mqdefault.jpg'; };
-      MP.img.src = 'https://i.ytimg.com/vi/' + v + '/maxresdefault.jpg';
-      MP.bg.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + v + '/mqdefault.jpg")';
-      mpTint(v);
+      var info = mpFace(v);
       gmRecentAdd(info);
     } else if (!MP.title.textContent && v && (MP.tiTry = (MP.tiTry || 0) + 1) < 60) {
       // 곡이 바뀌는 순간 곡 정보가 아직 없으면(목록 기록이 24시간 지난 곡·위젯 ▶ 로 새로 연 화면) 제목이 빈 채로 남았음 (2026-12-12 폰) → 플레이어가 알면 채움
