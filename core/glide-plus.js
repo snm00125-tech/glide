@@ -75,7 +75,8 @@
     if (on('hideShorts')) {
       sels = (P.shortsHide.common || []).concat((G.mobileSite ? P.shortsHide.mobile : P.shortsHide.desktop) || []);
     }
-    shortsStyle.textContent = sels.map(function (s) { return s + '{display:none!important}'; }).join('\n');
+    var css = sels.map(function (s) { return s + '{display:none!important}'; }).join('\n');
+    if (shortsStyle.textContent !== css) shortsStyle.textContent = css; // 같으면 그대로 (glide-core setCssText 참고)
     mountStyle(shortsStyle);
   }
   // 문서 시작 시점에는 <head>가 없어 <html>에 붙이는데, 파서가 지울 수 있어 문서 준비 때 다시 붙임
