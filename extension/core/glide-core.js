@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  var CORE_VERSION = '1.1.8';
+  var CORE_VERSION = '1.1.9';
   var CORE_API = 4; // filters.json의 minCore와 비교
 
   var W = window;
@@ -1135,6 +1135,8 @@
     var parent = document.head || document.documentElement;
     if (parent && s.parentNode !== parent) parent.appendChild(s);
   }
+  // 같은 내용이면 다시 쓰지 않음: 쓰는 순간 브라우저가 규칙을 새로 읽고 화면 전체를 다시 계산함 (설정을 하나 바꿀 때마다 0.07~0.1초 멈췄음, 아이패드 2026-12-23)
+  function setCssText(s, css) { if (s.textContent !== css) s.textContent = css; }
   function rulesFor(selectors, body) {
     // 선택자 하나가 틀려도 나머지가 살도록 한 줄에 하나씩
     return selectors.map(function (s) { return s + '{' + body + '}'; }).join('\n');
@@ -1155,15 +1157,15 @@
       css += rulesFor(F.player.adUiSelectors.map(function (x) { return ps + ' ' + x; }), 'animation:' + ANIM.adUi + ' 1ms') + '\n';
     }
     if (S.enabled) css += rulesFor(F.antiAdblock.selectors, 'animation:' + ANIM.warn + ' 1ms') + '\n';
-    detectStyle.textContent = css;
+    setCssText(detectStyle, css);
     mountStyle(detectStyle);
   }
 
   function updateCosmetic() {
     if (!cosmeticStyle) cosmeticStyle = styleEl('c');
-    if (!on('cosmetic')) { cosmeticStyle.textContent = ''; return; }
+    if (!on('cosmetic')) { setCssText(cosmeticStyle, ''); return; }
     var list = F.cssHide.common.concat(IS_MOBILE_SITE ? F.cssHide.mobile : F.cssHide.desktop);
-    cosmeticStyle.textContent = rulesFor(list, 'display:none!important');
+    setCssText(cosmeticStyle, rulesFor(list, 'display:none!important'));
     mountStyle(cosmeticStyle);
   }
 
