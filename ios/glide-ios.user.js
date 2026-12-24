@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Glide
 // @namespace    https://getglide.pages.dev
-// @version      1.1.8.20261224.0728
+// @version      1.1.8.20261224.1557
 // @description  유튜브 광고를 처음부터 걷어내는 개인용 광고 차단기 (아이폰 시험판)
 // @match        https://m.youtube.com/*
 // @match        https://www.youtube.com/*
@@ -485,7 +485,7 @@ if (!window[Symbol.for('glide.locked')]) {
     return s;
   }
 
-  var FILTERS = {"schema":1,"version":"2026.12.24.1","minCore":4,"updateUrl":"https://raw.githubusercontent.com/snm00125-tech/glide/main/core/filters.json","note":"topicPacks: 보기 싫은 주제 묶음 (words 는 제목·채널 이름에 들어 있으면 걸림, 앞에 ^ 를 붙이면 낱말 첫머리에서만(검정치마의 정치 X), except 가 들어 있으면 그 묶음은 안 걸림). 유튜브 구조가 바뀌면 이 파일만 고치고 version을 올리세요. 필드 설명은 CLAUDE.md '설정 파일 필드' 참고.","prune":{"urlPatterns":["/youtubei/v1/player","/youtubei/v1/get_watch","/youtubei/v1/next","/youtubei/v1/browse","/youtubei/v1/search","/youtubei/v1/reel/","/youtubei/v1/guide","/youtubei/v1/navigation/resolve_url"],"roots":["","playerResponse","response.playerResponse","endpoint.watchEndpoint.unserializedPrefetchData.playerResponse"],"keys":["adPlacements","adSlots","playerAds","auxiliaryUi.messageRenderers.bkaEnforcementMessageViewModel","auxiliaryUi.messageRenderers.enforcementMessageViewModel"],"globals":["ytInitialPlayerResponse","ytInitialData","ytInitialReelWatchSequenceResponse"],"removeItems":["adSlotRenderer","richItemRenderer.content.adSlotRenderer","richSectionRenderer.content.statementBannerRenderer","richSectionRenderer.content.brandVideoShelfRenderer","displayAdRenderer","promotedSparklesWebRenderer","promotedSparklesTextSearchRenderer","promotedVideoRenderer","compactPromotedVideoRenderer","searchPyvRenderer","inFeedAdLayoutRenderer","bannerPromoRenderer","statementBannerRenderer","brandVideoSingletonRenderer","brandVideoShelfRenderer","actionCompanionAdRenderer","playerLegacyDesktopWatchAdsRenderer","command.reelWatchEndpoint.adClientParams.isAd","engagementPanelSectionListRenderer.targetId=engagement-panel-ads"],"suspectKeyPattern":"^(ad[A-Z]\\w*|ads|\\w*Ads?([A-Z]\\w*)?)$","ignoreSuspect":["adSafetyReason","adBreakHeartbeatParams"]},"timers":{"note":"광고 차단 사용자에게 거는 재생 지연 타이머를 줄임. match는 콜백 코드의 일부, min~max는 지연(ms). uBO quick-fixes의 nano-stb 규칙과 같은 방식","boost":[{"match":"[native code]","min":17000,"max":17000,"factor":0.001}],"recordMinMs":2000},"frameGuard":{"note":"유튜브가 새 iframe에서 원본 fetch를 꺼내 가로채기를 피하는 것을 막음 (uBO trusted-prevent-dom-bypass)","props":["fetch","Request"]},"diag":{"slowStartMs":2500,"stallMs":4000},"player":{"selector":".html5-video-player","adClasses":["ad-showing"],"adUiSelectors":[".ytp-ad-player-overlay",".ytp-ad-player-overlay-layout",".ytp-ad-player-overlay-instream-info",".ytp-ad-text",".ytp-ad-preview-container",".ytp-ad-skip-button-container",".ytp-ad-badge",".ytp-ad-simple-ad-badge",".ytp-ad-duration-remaining",".ytp-skip-ad",".ytp-ad-avatar",".ytp-ad-player-overlay-layout__ad-info-container",".ytp-ad-player-overlay-layout__player-card-container",".ytp-ad-badge--clean-player",".ytp-ad-preview",".ytp-ad-preview-text",".ytp-ad-message-container",".ytp-ad-visit-advertiser-button",".ytp-visit-advertiser-link",".ytp-ad-info-hover-text-button",".ytp-ad-hover-text-button",".ytp-ad-button-icon",".ad-simple-attributed-string"],"maxUserRate":4,"skipSelectors":[".ytp-skip-ad-button",".ytp-ad-skip-button",".ytp-ad-skip-button-modern",".ytp-ad-skip-button-slot button",".ytp-ad-skip-button-container button",".ytp-ad-overlay-close-button"],"maxRate":16,"fallbackRates":[8,4,2],"seekToEnd":true,"restoreGuardMs":2500,"ssapPollMs":1000,"weakEvidenceMaxMs":6000,"noEvidenceDiagMs":2000},"antiAdblock":{"selectors":["ytd-enforcement-message-view-model","ytm-enforcement-message-view-model","#enforcement-message","yt-playability-error-supported-renderers ytd-enforcement-message-view-model"],"dialogSelectors":["tp-yt-paper-dialog","ytd-popup-container > *","ytm-dialog","bottom-sheet-container"],"backdropSelectors":["tp-yt-iron-overlay-backdrop",".opened.tp-yt-iron-overlay-backdrop"],"autoDismiss":true},"cssHide":{"common":[".ytp-ad-overlay-slot",".ytp-ad-overlay-container",".ytp-featured-product",".ytp-ad-action-interstitial"],"desktop":["#masthead-ad","#player-ads","#panels > ytd-engagement-panel-section-list-renderer[target-id=\"engagement-panel-ads\"]","ytd-ad-slot-renderer","ytd-in-feed-ad-layout-renderer","ytd-display-ad-renderer","ytd-promoted-sparkles-web-renderer","ytd-promoted-sparkles-text-search-renderer","ytd-promoted-video-renderer","ytd-compact-promoted-video-renderer","ytd-action-companion-ad-renderer","ytd-player-legacy-desktop-watch-ads-renderer","ytd-search-pyv-renderer","ytd-banner-promo-renderer","ytd-statement-banner-renderer","ytd-brand-video-singleton-renderer","ytd-brand-video-shelf-renderer","ytd-mealbar-promo-renderer","ytd-merch-shelf-renderer","ytd-movie-offer-module-renderer","ytd-rich-item-renderer:has(> #content > ytd-ad-slot-renderer)","ytd-rich-section-renderer:has(ytd-statement-banner-renderer)","ytd-rich-section-renderer:has(ytd-brand-video-shelf-renderer)","tp-yt-paper-dialog:has(> ytd-mealbar-promo-renderer)","ytd-popup-container tp-yt-paper-dialog:has(yt-mealbar-promo-renderer)"],"mobile":["ad-slot-renderer","ytm-promoted-sparkles-web-renderer","ytm-promoted-sparkles-text-search-renderer","ytm-promoted-video-renderer","ytm-companion-ad-renderer","ytm-companion-slot","ytm-statement-banner-renderer","ytm-mealbar-promo-renderer","ytm-brand-video-singleton-renderer","ytm-rich-item-renderer:has(> ad-slot-renderer)","ytm-item-section-renderer:has(> lazy-list > ad-slot-renderer:only-child)",".ytm-promoted-sparkles-web-renderer"]},"network":{"blockDomains":["doubleclick.net","googlesyndication.com","googleadservices.com","adservice.google.com","imasdk.googleapis.com","2mdn.net","googletagservices.com"],"blockUrlFilters":["||youtube.com/api/stats/ads","||youtube.com/pagead/","||youtube.com/ptracking","||youtube.com/get_midroll_","||youtube.com/pcs/activeview"],"allowUrlFilters":[],"redirects":[{"urlFilter":"||static.doubleclick.net/instream/ad_status.js","resource":"ad_status.js","type":"script"}],"initiatorDomains":["youtube.com","youtube-nocookie.com"]},"background":{"blockEvents":["visibilitychange","webkitvisibilitychange"]},"stats":{"secondsPerAd":15},"recovery":{"note":"재생 멈춤 복구. uBlock Origin quick-fixes(2026-11-17)의 유튜브 스크립트를 옮긴 것. 유튜브 내부 신호(재생 중단 알림 onSnackbarMessage, 길이 104/105 스트리밍 메시지)가 오고 버퍼 0.00 s·해상도 0x0으로 멈춘 게 확인될 때만, 다음 marker로 요청을 바꿔 다시 불러옴 모바일(m.youtube.com, 앱)은 통계 함수가 없어 영상 요소 readyState 0으로 멈춤을 보고 mobileMarkers(eafg = params eAFgAQ, 광고 없는 응답)로 다시 불러옴 (2026-12-19 폴드2 실측: 안 하면 서버가 4.8~12초 기다리게 함, 하면 신호 뒤 약 1초)","enabled":true,"hosts":["www.youtube.com","m.youtube.com"],"markers":["channel","yahi","inline","oaeb"],"mobileMarkers":["eafg"],"markerPattern":"adunit|channel|inline|yahi|oaeb|eafg|yaf4","edits":[{"marker":"channel","path":"context.client","if":{"clientName":"WEB"},"merge":{"clientScreen":"CHANNEL"}},{"marker":"yahi","path":"","merge":{"params":"YAHI"}},{"marker":"inline","path":"playbackContext.contentPlaybackContext","merge":{"isInlinePlaybackNoAd":true}},{"marker":"oaeb","path":"","merge":{"params":"oAEBogYBLg"}},{"marker":"eafg","path":"","merge":{"params":"eAFgAQ"}}],"refererSuffix":"#reloadxhr","snackbarKey":"onSnackbarMessage","umpLengths":[104,105]},"pageScripts":{"note":"유튜브 페이지 안의 감시 스크립트 무력화 (uBO rmnt window,\"fetch\" / Promise.then onAbnormalityDetected)","hosts":["www.youtube.com"],"removeInlineContaining":["window,\"fetch\""],"blockPromiseHandlers":["onAbnormalityDetected"]},"plus":{"note":"편의 기능(glide-plus.js) 설정. 쇼츠 숨김 선택자, 협찬 구간 DB 주소 등","sponsorBlockApi":"https://sponsor.ajay.app","learnDelayMs":2500,"sbMinSegment":1,"peakMinStartPct":3,"toastMs":5000,"sleepFadeMs":10000,"blockItemKeys":[],"shortsHide":{"common":["ytm-shorts-lockup-view-model","ytm-shorts-lockup-view-model-v2","grid-shelf-view-model:has(ytm-shorts-lockup-view-model-v2)","yt-tab-shape[tab-title=\"Shorts\"]"],"desktop":["ytd-reel-shelf-renderer","ytd-rich-shelf-renderer[is-shorts]","ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts])","ytd-guide-entry-renderer:has(a[title=\"Shorts\"])","ytd-mini-guide-entry-renderer[aria-label=\"Shorts\"]","ytd-video-renderer:has(a#thumbnail[href^=\"/shorts/\"])","ytd-rich-item-renderer:has(a[href^=\"/shorts/\"])","ytd-grid-video-renderer:has(a[href^=\"/shorts/\"])","yt-chip-cloud-chip-renderer:has(yt-formatted-string[title=\"Shorts\"])"],"mobile":["ytm-reel-shelf-renderer","ytm-rich-section-renderer:has(ytm-reel-shelf-renderer)","ytm-pivot-bar-item-renderer:has(.pivot-shorts)","ytm-video-with-context-renderer:has(a[href^=\"/shorts/\"])","ytm-rich-item-renderer:has(a[href^=\"/shorts/\"])","ytm-rich-section-renderer:has(grid-shelf-view-model a[href^=\"/shorts/\"])","grid-shelf-view-model:has(a[href^=\"/shorts/\"])"]}},"topicPacks":[{"id":"politics","group":"사회·시사","name":"정치","desc":"정당·국회·선거·정치인","words":["^정치","^정치인","국회","국회의원","^대통령","대통령실","대통령 선거","대선 후보","대선후보","대선 토론","총선","지방선거","^여당","^야당","탄핵","국정감사","청와대","더불어민주당","민주당","국민의힘","국힘","조국혁신당","개혁신당","진보당","정의당","^좌파","^우파","윤석열","이재명","한동훈","김건희","이준석","홍준표","김문수","정청래","장동혁"]},{"id":"news","group":"사회·시사","name":"시사·뉴스","desc":"뉴스 채널·속보·시사 토론","words":["뉴스","속보","[단독]","앵커","시사 토론","시사토론","시사평론","시사 이슈","news","ytn"],"except":["ytn 사이언스","ytn science"]},{"id":"war","group":"사회·시사","name":"북한·전쟁","desc":"북한·미사일·전쟁 소식","words":["북한","김정은","미사일","핵실험","전쟁 발발","우크라이나 전쟁","러시아군","이스라엘군","하마스","전투기 격추"]},{"id":"gender","group":"사회·시사","name":"젠더 갈등","desc":"남녀 갈등·페미 논쟁","words":["남혐","여혐","젠더 갈등","남녀 갈등","김치녀","이대남","이대녀","페미니즘","페미니스트","페미 논쟁"]},{"id":"crime","group":"사회·시사","name":"사건·사고","desc":"범죄·참사·사고 영상","words":["살인","살해","흉기","참사","성범죄","성폭행","납치","시신","학대","사망사고","사망 사고","사건사고","사건 사고","교도소","사형","마약 투약","마약 사범","필로폰"]},{"id":"religion","group":"사회·시사","name":"종교","desc":"설교·예배·포교","words":["교회","목사","설교","예배","찬양","성경","기독교","천주교","성당","신부님","불교","스님","법문","법륜","사찰","이슬람","신천지","이단","하나님","하느님"]},{"id":"coin","group":"돈·광고","name":"코인·주식 리딩","desc":"급등주·코인 추천·리딩방","words":["비트코인","알트코인","밈코인","코인 추천","코인 전망","코인 시황","코인 투자","가상화폐","암호화폐","리딩방","급등주","급등 종목","대박 종목","종목 추천","상한가","선물 거래","레버리지"]},{"id":"estate","group":"돈·광고","name":"부동산·분양","desc":"집값·청약·분양 광고","words":["부동산","분양","청약","갭투자","집값","아파트값","전세 사기","재건축","임장"]},{"id":"sidejob","group":"돈·광고","name":"부업·수익 인증","desc":"월천·자동 수익·부업 광고","words":["부업","월천","월 천만","자동 수익","자동수익","무자본","수익 인증","재택 부업","스마트스토어 창업","패시브 인컴","돈 버는 법"]},{"id":"gamble","group":"돈·광고","name":"도박·토토","desc":"카지노·슬롯·토토","words":["불법 도박","도박 중독","도박 사이트","도박꾼","카지노","슬롯머신","바카라","스포츠토토","토토사이트","홀덤","파워볼"]},{"id":"health","group":"돈·광고","name":"건강 낚시","desc":"'의사가 경고'·'이것만 먹으면' 류","words":["의사가 경고","의사들이 경고","절대 먹지","절대 드시지","암 걸리는","암을 부르는","이것만 먹으면","혈관 청소","당뇨 잡는","혈당 뚝","노화 막는"]},{"id":"beauty","group":"돈·광고","name":"성형·시술","desc":"성형·시술 후기","words":["성형","지방흡입","쌍꺼풀","보톡스","필러","리프팅","코수술","가슴수술","윤곽술"]},{"id":"gossip","group":"연예·취향","name":"연예 가십·폭로","desc":"열애·이혼·폭로·사이버 렉카","words":["열애","열애설","이혼 소송","이혼설","불륜","사생활 폭로","렉카","충격 근황","파경","결별설"]},{"id":"idol","group":"연예·취향","name":"아이돌·직캠","desc":"아이돌·직캠·컴백","words":["아이돌","직캠","팬캠","컴백","케이팝","kpop","k-pop","음방","뮤비 리액션"]},{"id":"mukbang","group":"연예·취향","name":"먹방","desc":"먹방·대식가","words":["먹방","mukbang","대식가","먹방 asmr","eating show","폭식"]},{"id":"asmr","group":"연예·취향","name":"ASMR","desc":"속삭임·소리 영상","words":["asmr","팅글"]},{"id":"game","group":"연예·취향","name":"게임 방송","desc":"게임 실황·하이라이트","words":["게임 실황","게임 방송","겜방","신작 게임","게임 공략","게임 리뷰","배그","배틀그라운드","리그오브레전드","롤 하이라이트","롤드컵","마인크래프트","로블록스","발로란트","오버워치","피파 온라인","메이플스토리","e스포츠"]},{"id":"spoiler","group":"연예·취향","name":"결말·줄거리 요약","desc":"영화·드라마 결말 포함 요약","words":["결말 포함","결말포함","결말까지","결말 해석","영화 결말","드라마 결말","줄거리 요약","스포 주의","스포주의"]},{"id":"ai","group":"연예·취향","name":"AI 생성 영상","desc":"AI 커버·AI로 만든 영상","words":["ai 커버","ai cover","ai 노래","ai로 만든","ai 생성","ai가 만든"]},{"id":"kids","group":"생활","name":"어린이·장난감","desc":"키즈·장난감·동요","words":["키즈","장난감 놀이","장난감 리뷰","^동요","핑크퐁","뽀로로","캐리tv","어린이 tv","아기상어","베베핀"]},{"id":"parenting","group":"생활","name":"육아·임신","desc":"육아·출산·아기 일상","words":["육아","신생아","임신","출산","아기 일상","아기 브이로그","산후","태교"]},{"id":"dating","group":"생활","name":"연애·이별","desc":"연애 상담·썸·이별","words":["연애","^썸 타는","짝사랑","전남친","전여친","환승연애","소개팅","재회 방법","이별 후"]},{"id":"drink","group":"생활","name":"술·음주","desc":"술 먹방·음주","words":["음주","술먹방","술 먹방","혼술","술자리","소주","맥주 먹방","주량","만취"]},{"id":"adult","group":"자극적인 영상","name":"19금·선정적","desc":"성인 콘텐츠·노출·야한 썰","words":["19금","19+","성인 콘텐츠","성인콘텐츠","성인용","야한 영상","야한 썰","야한 이야기","야썰","섹드립","란제리","그라비아","후방주의","후방 주의","노출 사고","노출사고","몸매","섹시","^sexy","비키니","수영복","노출 심한"]},{"id":"horror","group":"자극적인 영상","name":"공포·괴담","desc":"귀신·심령·공포 썰","words":["귀신","심령","흉가","괴담","공포 썰","공포썰","무서운 이야기","무서운 썰","폐가","저주"]}],"android":{"note":"안드로이드 앱 전용 (core/glide-android.js). 상단 바 버튼 위치(실제 m.youtube 구조 3가지 확인), 유튜브 전체화면 버튼, PIP·확대·대체 전체화면 CSS, 손동작 수치. 실제 구조(2026-11): #player-container-id > #player > #movie_player 와 그 옆 #player-control-container(유튜브 조작부). polishCss: 유튜브 앱처럼 목록 구분선·간격 (설정 appStyle)","headerAnchors":["ytm-mobile-topbar-renderer .mobile-topbar-header-content > button.topbar-button-search-button","ytm-mobile-topbar-renderer header ytm-button-renderer.mobile-topbar-header-voice-search-button","ytm-mobile-topbar-renderer .mobile-topbar-header-content ytm-topbar-menu-button-renderer","ytm-mobile-topbar-renderer header.mobile-topbar-header"],"headerTimeoutMs":8000,"fullscreenButtons":["#player-control-container .player-controls-bottom button.fullscreen-icon","#player-control-container button.fullscreen-icon","ytm-custom-control button.fullscreen-icon","#player-container-id button.fullscreen-icon","#movie_player .ytp-fullscreen-button","#player-container-id button[aria-label*=\"전체 화면\"]","#player-container-id button[aria-label*=\"Full screen\" i]"],"gestures":{"enabled":true,"swipeMinPx":60,"holdMs":450,"holdRate":2,"pinchRatio":1.15,"appFullscreen":true,"note":"appFullscreen: 유튜브 전체화면이 열리지 않을 때 앱 대체 전체화면(glide-full)을 쓸지"},"pipCss":["html.glide-pip,html.glide-pip body{overflow:hidden!important;background:#000!important}","html.glide-pip body *:has(#movie_player){display:block!important;visibility:visible!important;opacity:1!important}","html.glide-pip body *:has(#movie_player){transform:none!important;filter:none!important;contain:none!important;will-change:auto!important}","html.glide-pip #movie_player{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;z-index:2147483646!important;background:#000!important}","html.glide-pip #movie_player .html5-video-container{position:absolute!important;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important;margin:0!important}","html.glide-pip #movie_player video{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;object-fit:contain!important}","html.glide-pip #movie_player .ytp-chrome-top,html.glide-pip #movie_player .ytp-chrome-bottom,html.glide-pip #movie_player .player-controls-content,html.glide-pip #movie_player .ytp-gradient-top,html.glide-pip #movie_player .ytp-gradient-bottom{display:none!important}","html.glide-pip ytm-mobile-topbar-renderer,html.glide-pip ytm-pivot-bar-renderer,html.glide-pip #glide-gesture-hint,html.glide-pip #player-control-container,html.glide-pip #player-endscreen-container{display:none!important}","html.glide-pip body > *:not(#player-container-id):not(:has(#movie_player)){visibility:hidden!important}"],"zoomCss":["#movie_player video{transform:translate(var(--glide-zx,0px),var(--glide-zy,0px)) scale(var(--glide-zs,1));transform-origin:50% 50%;transition:transform .3s cubic-bezier(.2,0,0,1)}","html.glide-zlive #movie_player video{transition:none!important}"],"fullCss":["html.glide-full body{overflow:hidden!important;background:#000!important}","html.glide-full body *:has(#player-container-id){transform:none!important;filter:none!important;contain:none!important;will-change:auto!important}","html.glide-full #player-container-id{position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;overflow:visible!important;z-index:2147483646!important;transform:none!important;background:#000!important;display:block!important;visibility:visible!important}","html.glide-full #player-container-id #player{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;padding-bottom:0!important;margin:0!important;z-index:0!important;display:block!important}","html.glide-full #player-control-container{position:fixed!important;inset:0!important;z-index:1!important}","html.glide-full #movie_player{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}","html.glide-full #movie_player .html5-video-container{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}","html.glide-full #movie_player video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:contain!important}","html.glide-full ytm-mobile-topbar-renderer,html.glide-full ytm-pivot-bar-renderer{display:none!important}","html.glide-full :is(bottom-sheet-container,yt-sheet-view-model,dialog,tp-yt-paper-dialog){z-index:2147483647!important}"],"polishCss":["ytm-section-list-renderer ytm-video-with-context-renderer,ytm-section-list-renderer ytm-rich-item-renderer,ytm-section-list-renderer ytm-compact-video-renderer,ytm-item-section-renderer ytm-video-with-context-renderer{margin-bottom:14px!important;padding-bottom:14px!important}","ytm-section-list-renderer ytm-reel-shelf-renderer,ytm-section-list-renderer grid-shelf-view-model,ytm-section-list-renderer ytm-rich-section-renderer{padding-bottom:14px!important;margin-bottom:14px!important}"],"appCss":[".video-thumbnail-container-large:where(.not-rendered-from-rich-item){padding-top:0!important;margin-top:0!important}","ytm-thumbnail-cover,.media-item-thumbnail-container,.video-thumbnail-container-large,.shortsLockupViewModelHostThumbnailContainer{background-color:rgba(128,128,128,.14)}",".ytVideoMetadataViewModelTitle{font-weight:600!important;white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}","ytm-video-with-context-renderer .media-item-headline,ytm-video-with-context-renderer .media-item-headline .ytAttributedStringHost,ytm-compact-video-renderer .compact-media-item-headline{font-size:16px!important;line-height:19px!important;font-weight:400!important}",".ytLockupMetadataViewModelTitle,.ytLockupMetadataViewModelTitle .ytAttributedStringHost{font-weight:400!important;line-height:19px!important}",".ytLockupMetadataViewModelTitle{padding-right:44px!important}",".ytLockupMetadataViewModelTitle,ytm-video-with-context-renderer .media-item-headline,.ytVideoMetadataViewModelTitle{word-break:keep-all!important;overflow-wrap:break-word!important}","yt-lockup-view-model .ytLockupViewModelContentImage yt-thumbnail-view-model,yt-lockup-view-model ytm-video-preview,ytm-media-item .media-item-thumbnail-container{border-radius:12px!important;overflow:hidden!important}","ytm-media-item .media-item-thumbnail-container{display:block!important}","yt-lockup-view-model .ytLockupViewModelContentImage{padding-bottom:14px!important}","ytm-rich-item-renderer yt-lockup-view-model.ytLockupViewModelWrapper{margin-bottom:10px!important}","ytm-video-with-context-renderer:is(.item,.feed-item){padding-bottom:0!important;margin-bottom:12px!important}","ytm-video-with-context-renderer ytm-media-item{margin-bottom:0!important}","ytm-video-with-context-renderer ytm-media-item .media-item-details{margin-top:6px!important;margin-bottom:0!important}","ytm-media-item .media-channel ytm-profile-icon,ytm-media-item .media-channel ytm-profile-icon img{width:36px!important;height:36px!important}",".ytLockupMetadataViewModelMenuButton c3-icon,ytm-media-item .media-item-menu c3-icon{transform:rotate(90deg)!important}",".ytLockupMetadataViewModelMenuButton,ytm-media-item .media-item-menu{margin-right:13px!important}","badge-shape.ytBadgeShapeThumbnailDefault{padding:1px 6px!important;border-radius:6px!important}","ytm-single-column-watch-next-results-renderer ytm-media-item .media-item-thumbnail-container{margin:0 12px!important}","@media (min-width:550px) and (orientation:portrait),(min-width:1280px) and (orientation:landscape){ytm-single-column-watch-next-results-renderer [section-identifier=related-items] ytm-media-item .media-item-thumbnail-container{margin:0!important}}",".ytPageHeaderViewModelTitleLarge{font-size:2.8rem!important;line-height:1.3!important}",".ytVideoMetadataViewModelContent{padding-left:12px!important;padding-right:12px!important}","yt-video-metadata-carousel-view-model{margin-left:12px!important;margin-right:12px!important}",".ytCarouselTitleViewModelTitle{font-weight:700!important}",".ytCommentsEntryPointTeaserViewModelTeaser,.ytCommentsEntryPointTeaserViewModelTeaser .ytAttributedStringHost,.ytTextCarouselItemViewModelText{font-size:12px!important;line-height:18px!important}","/* 한글 낱말 단위 줄바꿈: 댓글·답글·설명 창 (유튜브 앱처럼. 수/육, 느/낄처럼 낱말 중간에서 꺾였음 — 폴드2 실기 2026-11-25) */ ytm-comment-renderer .YtmCommentRendererContent,ytm-comment-renderer .comment-text,.YtmCommentRendererText,ytm-engagement-panel .user-text,ytm-expandable-video-description-body-renderer,ytm-engagement-panel yt-attributed-string,ytm-engagement-panel .yt-core-attributed-string{word-break:keep-all!important;overflow-wrap:anywhere!important}"],"unmuteButtons":["#movie_player button.ytp-unmute"],"longPressItems":["ytm-rich-item-renderer","ytm-video-with-context-renderer","ytm-compact-video-renderer","ytm-shorts-lockup-view-model","ytm-shorts-lockup-view-model-v2","ytm-playlist-renderer","ytm-compact-playlist-renderer"],"itemMenuButtons":["button[aria-label=\"추가 작업\"]","button[aria-label=\"More actions\"]","button[aria-label=\"Action menu\"]","ytm-menu-renderer button"],"pullBlockers":[".ytSpecBottomSheetLayoutHost",".menu-container .menu-content","ytm-engagement-panel","bottom-sheet-container","yt-sheet-view-model","ytm-bottom-sheet-renderer","dialog[open]","tp-yt-paper-dialog","ytm-search[open]",".mobile-topbar-header[data-mode=searching]"]},"license":{"required":true,"graceDays":7,"server":"https://glide-license.oreum-cloud.workers.dev"}};
+  var FILTERS = {"schema":1,"version":"2026.12.24.2","minCore":4,"updateUrl":"https://raw.githubusercontent.com/snm00125-tech/glide/main/core/filters.json","note":"topicPacks: 보기 싫은 주제 묶음 (words 는 제목·채널 이름에 들어 있으면 걸림, 앞에 ^ 를 붙이면 낱말 첫머리에서만(검정치마의 정치 X), except 가 들어 있으면 그 묶음은 안 걸림). 유튜브 구조가 바뀌면 이 파일만 고치고 version을 올리세요. 필드 설명은 CLAUDE.md '설정 파일 필드' 참고.","prune":{"urlPatterns":["/youtubei/v1/player","/youtubei/v1/get_watch","/youtubei/v1/next","/youtubei/v1/browse","/youtubei/v1/search","/youtubei/v1/reel/","/youtubei/v1/guide","/youtubei/v1/navigation/resolve_url"],"roots":["","playerResponse","response.playerResponse","endpoint.watchEndpoint.unserializedPrefetchData.playerResponse"],"keys":["adPlacements","adSlots","playerAds","auxiliaryUi.messageRenderers.bkaEnforcementMessageViewModel","auxiliaryUi.messageRenderers.enforcementMessageViewModel"],"globals":["ytInitialPlayerResponse","ytInitialData","ytInitialReelWatchSequenceResponse"],"removeItems":["adSlotRenderer","richItemRenderer.content.adSlotRenderer","richSectionRenderer.content.statementBannerRenderer","richSectionRenderer.content.brandVideoShelfRenderer","displayAdRenderer","promotedSparklesWebRenderer","promotedSparklesTextSearchRenderer","promotedVideoRenderer","compactPromotedVideoRenderer","searchPyvRenderer","inFeedAdLayoutRenderer","bannerPromoRenderer","statementBannerRenderer","brandVideoSingletonRenderer","brandVideoShelfRenderer","actionCompanionAdRenderer","playerLegacyDesktopWatchAdsRenderer","command.reelWatchEndpoint.adClientParams.isAd","engagementPanelSectionListRenderer.targetId=engagement-panel-ads"],"suspectKeyPattern":"^(ad[A-Z]\\w*|ads|\\w*Ads?([A-Z]\\w*)?)$","ignoreSuspect":["adSafetyReason","adBreakHeartbeatParams"]},"timers":{"note":"광고 차단 사용자에게 거는 재생 지연 타이머를 줄임. match는 콜백 코드의 일부, min~max는 지연(ms). uBO quick-fixes의 nano-stb 규칙과 같은 방식","boost":[{"match":"[native code]","min":17000,"max":17000,"factor":0.001}],"recordMinMs":2000},"frameGuard":{"note":"유튜브가 새 iframe에서 원본 fetch를 꺼내 가로채기를 피하는 것을 막음 (uBO trusted-prevent-dom-bypass)","props":["fetch","Request"]},"diag":{"slowStartMs":2500,"stallMs":4000},"player":{"selector":".html5-video-player","adClasses":["ad-showing"],"adUiSelectors":[".ytp-ad-player-overlay",".ytp-ad-player-overlay-layout",".ytp-ad-player-overlay-instream-info",".ytp-ad-text",".ytp-ad-preview-container",".ytp-ad-skip-button-container",".ytp-ad-badge",".ytp-ad-simple-ad-badge",".ytp-ad-duration-remaining",".ytp-skip-ad",".ytp-ad-avatar",".ytp-ad-player-overlay-layout__ad-info-container",".ytp-ad-player-overlay-layout__player-card-container",".ytp-ad-badge--clean-player",".ytp-ad-preview",".ytp-ad-preview-text",".ytp-ad-message-container",".ytp-ad-visit-advertiser-button",".ytp-visit-advertiser-link",".ytp-ad-info-hover-text-button",".ytp-ad-hover-text-button",".ytp-ad-button-icon",".ad-simple-attributed-string"],"maxUserRate":4,"skipSelectors":[".ytp-skip-ad-button",".ytp-ad-skip-button",".ytp-ad-skip-button-modern",".ytp-ad-skip-button-slot button",".ytp-ad-skip-button-container button",".ytp-ad-overlay-close-button"],"maxRate":16,"fallbackRates":[8,4,2],"seekToEnd":true,"restoreGuardMs":2500,"ssapPollMs":1000,"weakEvidenceMaxMs":6000,"noEvidenceDiagMs":2000},"antiAdblock":{"selectors":["ytd-enforcement-message-view-model","ytm-enforcement-message-view-model","#enforcement-message","yt-playability-error-supported-renderers ytd-enforcement-message-view-model"],"dialogSelectors":["tp-yt-paper-dialog","ytd-popup-container > *","ytm-dialog","bottom-sheet-container"],"backdropSelectors":["tp-yt-iron-overlay-backdrop",".opened.tp-yt-iron-overlay-backdrop"],"autoDismiss":true},"cssHide":{"common":[".ytp-ad-overlay-slot",".ytp-ad-overlay-container",".ytp-featured-product",".ytp-ad-action-interstitial"],"desktop":["#masthead-ad","#player-ads","#panels > ytd-engagement-panel-section-list-renderer[target-id=\"engagement-panel-ads\"]","ytd-ad-slot-renderer","ytd-in-feed-ad-layout-renderer","ytd-display-ad-renderer","ytd-promoted-sparkles-web-renderer","ytd-promoted-sparkles-text-search-renderer","ytd-promoted-video-renderer","ytd-compact-promoted-video-renderer","ytd-action-companion-ad-renderer","ytd-player-legacy-desktop-watch-ads-renderer","ytd-search-pyv-renderer","ytd-banner-promo-renderer","ytd-statement-banner-renderer","ytd-brand-video-singleton-renderer","ytd-brand-video-shelf-renderer","ytd-mealbar-promo-renderer","ytd-merch-shelf-renderer","ytd-movie-offer-module-renderer","ytd-rich-item-renderer:has(> #content > ytd-ad-slot-renderer)","ytd-rich-section-renderer:has(ytd-statement-banner-renderer)","ytd-rich-section-renderer:has(ytd-brand-video-shelf-renderer)","tp-yt-paper-dialog:has(> ytd-mealbar-promo-renderer)","ytd-popup-container tp-yt-paper-dialog:has(yt-mealbar-promo-renderer)"],"mobile":["ad-slot-renderer","ytm-promoted-sparkles-web-renderer","ytm-promoted-sparkles-text-search-renderer","ytm-promoted-video-renderer","ytm-companion-ad-renderer","ytm-companion-slot","ytm-statement-banner-renderer","ytm-mealbar-promo-renderer","ytm-brand-video-singleton-renderer","ytm-rich-item-renderer:has(> ad-slot-renderer)","ytm-item-section-renderer:has(> lazy-list > ad-slot-renderer:only-child)",".ytm-promoted-sparkles-web-renderer"]},"network":{"blockDomains":["doubleclick.net","googlesyndication.com","googleadservices.com","adservice.google.com","imasdk.googleapis.com","2mdn.net","googletagservices.com"],"blockUrlFilters":["||youtube.com/api/stats/ads","||youtube.com/pagead/","||youtube.com/ptracking","||youtube.com/get_midroll_","||youtube.com/pcs/activeview"],"allowUrlFilters":[],"redirects":[{"urlFilter":"||static.doubleclick.net/instream/ad_status.js","resource":"ad_status.js","type":"script"}],"initiatorDomains":["youtube.com","youtube-nocookie.com"]},"background":{"blockEvents":["visibilitychange","webkitvisibilitychange"]},"stats":{"secondsPerAd":15},"recovery":{"note":"재생 멈춤 복구. uBlock Origin quick-fixes(2026-11-17)의 유튜브 스크립트를 옮긴 것. 유튜브 내부 신호(재생 중단 알림 onSnackbarMessage, 길이 104/105 스트리밍 메시지)가 오고 버퍼 0.00 s·해상도 0x0으로 멈춘 게 확인될 때만, 다음 marker로 요청을 바꿔 다시 불러옴 모바일(m.youtube.com, 앱)은 통계 함수가 없어 영상 요소 readyState 0으로 멈춤을 보고 mobileMarkers(eafg = params eAFgAQ, 광고 없는 응답)로 다시 불러옴 (2026-12-19 폴드2 실측: 안 하면 서버가 4.8~12초 기다리게 함, 하면 신호 뒤 약 1초)","enabled":true,"hosts":["www.youtube.com","m.youtube.com"],"markers":["channel","yahi","inline","oaeb"],"mobileMarkers":["eafg"],"markerPattern":"adunit|channel|inline|yahi|oaeb|eafg|yaf4","edits":[{"marker":"channel","path":"context.client","if":{"clientName":"WEB"},"merge":{"clientScreen":"CHANNEL"}},{"marker":"yahi","path":"","merge":{"params":"YAHI"}},{"marker":"inline","path":"playbackContext.contentPlaybackContext","merge":{"isInlinePlaybackNoAd":true}},{"marker":"oaeb","path":"","merge":{"params":"oAEBogYBLg"}},{"marker":"eafg","path":"","merge":{"params":"eAFgAQ"}}],"refererSuffix":"#reloadxhr","snackbarKey":"onSnackbarMessage","umpLengths":[104,105]},"pageScripts":{"note":"유튜브 페이지 안의 감시 스크립트 무력화 (uBO rmnt window,\"fetch\" / Promise.then onAbnormalityDetected)","hosts":["www.youtube.com"],"removeInlineContaining":["window,\"fetch\""],"blockPromiseHandlers":["onAbnormalityDetected"]},"plus":{"note":"편의 기능(glide-plus.js) 설정. 쇼츠 숨김 선택자, 협찬 구간 DB 주소 등","sponsorBlockApi":"https://sponsor.ajay.app","learnDelayMs":2500,"sbMinSegment":1,"peakMinStartPct":3,"toastMs":5000,"sleepFadeMs":10000,"blockItemKeys":[],"shortsHide":{"common":["ytm-shorts-lockup-view-model","ytm-shorts-lockup-view-model-v2","grid-shelf-view-model:has(ytm-shorts-lockup-view-model-v2)","yt-tab-shape[tab-title=\"Shorts\"]"],"desktop":["ytd-reel-shelf-renderer","ytd-rich-shelf-renderer[is-shorts]","ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts])","ytd-guide-entry-renderer:has(a[title=\"Shorts\"])","ytd-mini-guide-entry-renderer[aria-label=\"Shorts\"]","ytd-video-renderer:has(a#thumbnail[href^=\"/shorts/\"])","ytd-rich-item-renderer:has(a[href^=\"/shorts/\"])","ytd-grid-video-renderer:has(a[href^=\"/shorts/\"])","yt-chip-cloud-chip-renderer:has(yt-formatted-string[title=\"Shorts\"])"],"mobile":["ytm-reel-shelf-renderer","ytm-rich-section-renderer:has(ytm-reel-shelf-renderer)","ytm-pivot-bar-item-renderer:has(.pivot-shorts)","ytm-video-with-context-renderer:has(a[href^=\"/shorts/\"])","ytm-rich-item-renderer:has(a[href^=\"/shorts/\"])","ytm-rich-section-renderer:has(grid-shelf-view-model a[href^=\"/shorts/\"])","grid-shelf-view-model:has(a[href^=\"/shorts/\"])"]}},"topicPacks":[{"id":"politics","group":"사회·시사","name":"정치","desc":"정당·국회·선거·정치인","words":["^정치","^정치인","국회","국회의원","^대통령","대통령실","대통령 선거","대선 후보","대선후보","대선 토론","총선","지방선거","^여당","^야당","탄핵","국정감사","청와대","더불어민주당","민주당","국민의힘","국힘","조국혁신당","개혁신당","진보당","정의당","^좌파","^우파","윤석열","이재명","한동훈","김건희","이준석","홍준표","김문수","정청래","장동혁"]},{"id":"news","group":"사회·시사","name":"시사·뉴스","desc":"뉴스 채널·속보·시사 토론","words":["뉴스","속보","[단독]","앵커","시사 토론","시사토론","시사평론","시사 이슈","news","ytn"],"except":["ytn 사이언스","ytn science"]},{"id":"war","group":"사회·시사","name":"북한·전쟁","desc":"북한·미사일·전쟁 소식","words":["북한","김정은","미사일","핵실험","전쟁 발발","우크라이나 전쟁","러시아군","이스라엘군","하마스","전투기 격추"]},{"id":"gender","group":"사회·시사","name":"젠더 갈등","desc":"남녀 갈등·페미 논쟁","words":["남혐","여혐","젠더 갈등","남녀 갈등","김치녀","이대남","이대녀","페미니즘","페미니스트","페미 논쟁"]},{"id":"crime","group":"사회·시사","name":"사건·사고","desc":"범죄·참사·사고 영상","words":["살인","살해","흉기","참사","성범죄","성폭행","납치","시신","학대","사망사고","사망 사고","사건사고","사건 사고","교도소","사형","마약 투약","마약 사범","필로폰"]},{"id":"religion","group":"사회·시사","name":"종교","desc":"설교·예배·포교","words":["교회","목사","설교","예배","찬양","성경","기독교","천주교","성당","신부님","불교","스님","법문","법륜","사찰","이슬람","신천지","이단","하나님","하느님"]},{"id":"coin","group":"돈·광고","name":"코인·주식 리딩","desc":"급등주·코인 추천·리딩방","words":["비트코인","알트코인","밈코인","코인 추천","코인 전망","코인 시황","코인 투자","가상화폐","암호화폐","리딩방","급등주","급등 종목","대박 종목","종목 추천","상한가","선물 거래","레버리지"]},{"id":"estate","group":"돈·광고","name":"부동산·분양","desc":"집값·청약·분양 광고","words":["부동산","분양","청약","갭투자","집값","아파트값","전세 사기","재건축","임장"]},{"id":"sidejob","group":"돈·광고","name":"부업·수익 인증","desc":"월천·자동 수익·부업 광고","words":["부업","월천","월 천만","자동 수익","자동수익","무자본","수익 인증","재택 부업","스마트스토어 창업","패시브 인컴","돈 버는 법"]},{"id":"gamble","group":"돈·광고","name":"도박·토토","desc":"카지노·슬롯·토토","words":["불법 도박","도박 중독","도박 사이트","도박꾼","카지노","슬롯머신","바카라","스포츠토토","토토사이트","홀덤","파워볼"]},{"id":"health","group":"돈·광고","name":"건강 낚시","desc":"'의사가 경고'·'이것만 먹으면' 류","words":["의사가 경고","의사들이 경고","절대 먹지","절대 드시지","암 걸리는","암을 부르는","이것만 먹으면","혈관 청소","당뇨 잡는","혈당 뚝","노화 막는"]},{"id":"beauty","group":"돈·광고","name":"성형·시술","desc":"성형·시술 후기","words":["성형","지방흡입","쌍꺼풀","보톡스","필러","리프팅","코수술","가슴수술","윤곽술"]},{"id":"gossip","group":"연예·취향","name":"연예 가십·폭로","desc":"열애·이혼·폭로·사이버 렉카","words":["열애","열애설","이혼 소송","이혼설","불륜","사생활 폭로","렉카","충격 근황","파경","결별설"]},{"id":"idol","group":"연예·취향","name":"아이돌·직캠","desc":"아이돌·직캠·컴백","words":["아이돌","직캠","팬캠","컴백","케이팝","kpop","k-pop","음방","뮤비 리액션"]},{"id":"mukbang","group":"연예·취향","name":"먹방","desc":"먹방·대식가","words":["먹방","mukbang","대식가","먹방 asmr","eating show","폭식"]},{"id":"asmr","group":"연예·취향","name":"ASMR","desc":"속삭임·소리 영상","words":["asmr","팅글"]},{"id":"game","group":"연예·취향","name":"게임 방송","desc":"게임 실황·하이라이트","words":["게임 실황","게임 방송","겜방","신작 게임","게임 공략","게임 리뷰","배그","배틀그라운드","리그오브레전드","롤 하이라이트","롤드컵","마인크래프트","로블록스","발로란트","오버워치","피파 온라인","메이플스토리","e스포츠"]},{"id":"spoiler","group":"연예·취향","name":"결말·줄거리 요약","desc":"영화·드라마 결말 포함 요약","words":["결말 포함","결말포함","결말까지","결말 해석","영화 결말","드라마 결말","줄거리 요약","스포 주의","스포주의"]},{"id":"ai","group":"연예·취향","name":"AI 생성 영상","desc":"AI 커버·AI로 만든 영상","words":["ai 커버","ai cover","ai 노래","ai로 만든","ai 생성","ai가 만든"]},{"id":"kids","group":"생활","name":"어린이·장난감","desc":"키즈·장난감·동요","words":["키즈","장난감 놀이","장난감 리뷰","^동요","핑크퐁","뽀로로","캐리tv","어린이 tv","아기상어","베베핀"]},{"id":"parenting","group":"생활","name":"육아·임신","desc":"육아·출산·아기 일상","words":["육아","신생아","임신","출산","아기 일상","아기 브이로그","산후","태교"]},{"id":"dating","group":"생활","name":"연애·이별","desc":"연애 상담·썸·이별","words":["연애","^썸 타는","짝사랑","전남친","전여친","환승연애","소개팅","재회 방법","이별 후"]},{"id":"drink","group":"생활","name":"술·음주","desc":"술 먹방·음주","words":["음주","술먹방","술 먹방","혼술","술자리","소주","맥주 먹방","주량","만취"]},{"id":"adult","group":"자극적인 영상","name":"19금·선정적","desc":"성인 콘텐츠·노출·야한 썰","words":["19금","19+","성인 콘텐츠","성인콘텐츠","성인용","야한 영상","야한 썰","야한 이야기","야썰","섹드립","란제리","그라비아","후방주의","후방 주의","노출 사고","노출사고","몸매","섹시","^sexy","비키니","수영복","노출 심한"]},{"id":"horror","group":"자극적인 영상","name":"공포·괴담","desc":"귀신·심령·공포 썰","words":["귀신","심령","흉가","괴담","공포 썰","공포썰","무서운 이야기","무서운 썰","폐가","저주"]}],"android":{"note":"안드로이드 앱 전용 (core/glide-android.js). 상단 바 버튼 위치(실제 m.youtube 구조 3가지 확인), 유튜브 전체화면 버튼, PIP·확대·대체 전체화면 CSS, 손동작 수치. 실제 구조(2026-11): #player-container-id > #player > #movie_player 와 그 옆 #player-control-container(유튜브 조작부). polishCss: 유튜브 앱처럼 목록 구분선·간격 (설정 appStyle)","headerAnchors":["ytm-mobile-topbar-renderer .mobile-topbar-header-content > button.topbar-button-search-button","ytm-mobile-topbar-renderer header ytm-button-renderer.mobile-topbar-header-voice-search-button","ytm-mobile-topbar-renderer .mobile-topbar-header-content ytm-topbar-menu-button-renderer","ytm-mobile-topbar-renderer header.mobile-topbar-header"],"headerTimeoutMs":8000,"fullscreenButtons":["#player-control-container .player-controls-bottom button.fullscreen-icon","#player-control-container button.fullscreen-icon","ytm-custom-control button.fullscreen-icon","#player-container-id button.fullscreen-icon","#movie_player .ytp-fullscreen-button","#player-container-id button[aria-label*=\"전체 화면\"]","#player-container-id button[aria-label*=\"Full screen\" i]"],"gestures":{"enabled":true,"swipeMinPx":60,"holdMs":450,"holdRate":2,"pinchRatio":1.15,"appFullscreen":true,"note":"appFullscreen: 유튜브 전체화면이 열리지 않을 때 앱 대체 전체화면(glide-full)을 쓸지"},"pipCss":["html.glide-pip,html.glide-pip body{overflow:hidden!important;background:#000!important}","html.glide-pip body *:has(#movie_player){display:block!important;visibility:visible!important;opacity:1!important}","html.glide-pip body *:has(#movie_player){transform:none!important;filter:none!important;contain:none!important;will-change:auto!important}","html.glide-pip #movie_player{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;z-index:2147483646!important;background:#000!important}","html.glide-pip #movie_player .html5-video-container{position:absolute!important;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important;margin:0!important}","html.glide-pip #movie_player video{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;object-fit:contain!important}","html.glide-pip #movie_player .ytp-chrome-top,html.glide-pip #movie_player .ytp-chrome-bottom,html.glide-pip #movie_player .player-controls-content,html.glide-pip #movie_player .ytp-gradient-top,html.glide-pip #movie_player .ytp-gradient-bottom{display:none!important}","html.glide-pip ytm-mobile-topbar-renderer,html.glide-pip ytm-pivot-bar-renderer,html.glide-pip #glide-gesture-hint,html.glide-pip #player-control-container,html.glide-pip #player-endscreen-container{display:none!important}","html.glide-pip body > *:not(#player-container-id):not(:has(#movie_player)){visibility:hidden!important}"],"zoomCss":["#movie_player video{transform:translate(var(--glide-zx,0px),var(--glide-zy,0px)) scale(var(--glide-zs,1));transform-origin:50% 50%;transition:transform .3s cubic-bezier(.2,0,0,1)}","html.glide-zlive #movie_player video{transition:none!important}"],"fullCss":["html.glide-full body{overflow:hidden!important;background:#000!important}","html.glide-full body *:has(#player-container-id){transform:none!important;filter:none!important;contain:none!important;will-change:auto!important}","html.glide-full #player-container-id{position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;overflow:visible!important;z-index:2147483646!important;transform:none!important;background:#000!important;display:block!important;visibility:visible!important}","html.glide-full #player-container-id #player{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;padding-bottom:0!important;margin:0!important;z-index:0!important;display:block!important}","html.glide-full #player-control-container{position:fixed!important;inset:0!important;z-index:1!important}","html.glide-full #movie_player{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}","html.glide-full #movie_player .html5-video-container{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}","html.glide-full #movie_player video{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:contain!important}","html.glide-full ytm-mobile-topbar-renderer,html.glide-full ytm-pivot-bar-renderer{display:none!important}","html.glide-full :is(bottom-sheet-container,yt-sheet-view-model,dialog,tp-yt-paper-dialog){z-index:2147483647!important}"],"polishCss":["ytm-section-list-renderer ytm-video-with-context-renderer,ytm-section-list-renderer ytm-rich-item-renderer,ytm-section-list-renderer ytm-compact-video-renderer,ytm-item-section-renderer ytm-video-with-context-renderer{margin-bottom:14px!important;padding-bottom:14px!important}","ytm-section-list-renderer ytm-reel-shelf-renderer,ytm-section-list-renderer grid-shelf-view-model,ytm-section-list-renderer ytm-rich-section-renderer{padding-bottom:14px!important;margin-bottom:14px!important}"],"appCss":[".video-thumbnail-container-large:where(.not-rendered-from-rich-item){padding-top:0!important;margin-top:0!important}","ytm-thumbnail-cover,.media-item-thumbnail-container,.video-thumbnail-container-large,.shortsLockupViewModelHostThumbnailContainer{background-color:rgba(128,128,128,.14)}",".ytVideoMetadataViewModelTitle{font-weight:600!important;white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}","ytm-video-with-context-renderer .media-item-headline,ytm-video-with-context-renderer .media-item-headline .ytAttributedStringHost,ytm-compact-video-renderer .compact-media-item-headline{font-size:16px!important;line-height:19px!important;font-weight:400!important}",".ytLockupMetadataViewModelTitle,.ytLockupMetadataViewModelTitle .ytAttributedStringHost{font-weight:400!important;line-height:19px!important}",".ytLockupMetadataViewModelTitle{padding-right:44px!important}",".ytLockupMetadataViewModelTitle,ytm-video-with-context-renderer .media-item-headline,.ytVideoMetadataViewModelTitle{word-break:keep-all!important;overflow-wrap:break-word!important}","yt-lockup-view-model .ytLockupViewModelContentImage yt-thumbnail-view-model,yt-lockup-view-model ytm-video-preview,ytm-media-item .media-item-thumbnail-container{border-radius:12px!important;overflow:hidden!important}","ytm-media-item .media-item-thumbnail-container{display:block!important}","yt-lockup-view-model .ytLockupViewModelContentImage{padding-bottom:14px!important}","ytm-rich-item-renderer yt-lockup-view-model.ytLockupViewModelWrapper{margin-bottom:10px!important}","ytm-video-with-context-renderer:is(.item,.feed-item){padding-bottom:0!important;margin-bottom:12px!important}","ytm-video-with-context-renderer ytm-media-item{margin-bottom:0!important}","ytm-video-with-context-renderer ytm-media-item .media-item-details{margin-top:6px!important;margin-bottom:0!important}","ytm-media-item .media-channel ytm-profile-icon,ytm-media-item .media-channel ytm-profile-icon img{width:36px!important;height:36px!important}",".ytLockupMetadataViewModelMenuButton c3-icon,ytm-media-item .media-item-menu c3-icon{transform:rotate(90deg)!important}",".ytLockupMetadataViewModelMenuButton,ytm-media-item .media-item-menu{margin-right:13px!important}","badge-shape.ytBadgeShapeThumbnailDefault{padding:1px 6px!important;border-radius:6px!important}","ytm-single-column-watch-next-results-renderer ytm-media-item .media-item-thumbnail-container{margin:0 12px!important}","@media (min-width:550px) and (orientation:portrait),(min-width:1280px) and (orientation:landscape){ytm-single-column-watch-next-results-renderer [section-identifier=related-items] ytm-media-item .media-item-thumbnail-container{margin:0!important}}",".ytPageHeaderViewModelTitleLarge{font-size:2.8rem!important;line-height:1.3!important}",".ytVideoMetadataViewModelContent{padding-left:12px!important;padding-right:12px!important}","yt-video-metadata-carousel-view-model{margin-left:12px!important;margin-right:12px!important}",".ytCarouselTitleViewModelTitle{font-weight:700!important}",".ytCommentsEntryPointTeaserViewModelTeaser,.ytCommentsEntryPointTeaserViewModelTeaser .ytAttributedStringHost,.ytTextCarouselItemViewModelText{font-size:12px!important;line-height:18px!important}","/* 한글 낱말 단위 줄바꿈: 댓글·답글·설명 창 (유튜브 앱처럼. 수/육, 느/낄처럼 낱말 중간에서 꺾였음 — 폴드2 실기 2026-11-25) */ ytm-comment-renderer .YtmCommentRendererContent,ytm-comment-renderer .comment-text,.YtmCommentRendererText,ytm-engagement-panel .user-text,ytm-expandable-video-description-body-renderer,ytm-engagement-panel yt-attributed-string,ytm-engagement-panel .yt-core-attributed-string{word-break:keep-all!important;overflow-wrap:anywhere!important}"],"unmuteButtons":["#movie_player button.ytp-unmute"],"longPressItems":["ytm-rich-item-renderer","ytm-video-with-context-renderer","ytm-compact-video-renderer","ytm-shorts-lockup-view-model","ytm-shorts-lockup-view-model-v2","ytm-playlist-renderer","ytm-compact-playlist-renderer"],"itemMenuButtons":["button[aria-label=\"추가 작업\"]","button[aria-label=\"More actions\"]","button[aria-label=\"Action menu\"]","ytm-menu-renderer button"],"pullBlockers":[".ytSpecBottomSheetLayoutHost",".menu-container .menu-content","ytm-engagement-panel","bottom-sheet-container","yt-sheet-view-model","ytm-bottom-sheet-renderer","dialog[open]","tp-yt-paper-dialog","ytm-search[open]",".mobile-topbar-header[data-mode=searching]"]},"license":{"required":true,"graceDays":7,"server":"https://glide-license.oreum-cloud.workers.dev"}};
   if (FRAME && !SHEET) {
     // 라이브 채팅 같은 다른 프레임: 광고 정리(코어)만, 앱과는 주고받지 않음
     W.__GLIDE_BOOT__ = { platform: 'android', settings: pageSettings(), filters: FILTERS };
@@ -3583,6 +3583,15 @@ if (!window[Symbol.for('glide.locked')]) {
       fw.addEventListener('scroll', function () { var t = (fw.scrollY || 0) <= 0; if (t !== fw.__glideTop) { fw.__glideTop = t; fMoveSync(fw); } }, { passive: true });
       fMoveSync(fw);
       fw.addEventListener('touchend', fTe, { capture: true, passive: false });
+      // 영상 칸 안의 '로그인'(좋아요·구독·저장 안내, 비공개·성인 인증 안내)은 화면 전체에서 엶: 구글 로그인은 칸(iframe) 안에서는 거절(401)돼
+      //  빠져나올 수 없는 오류 화면이 됐음 (2026-12-24). 로그인하면 유튜브가 보던 영상 주소로 돌려보냄
+      fw.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href^="https://accounts.google.com/"]') : null;
+        if (!a) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        pev('nav', '영상 칸의 로그인 → 화면 전체에서');
+        location.href = a.href;
+      }, true);
       fw.addEventListener('touchcancel', fTe, { capture: true, passive: false });
     } catch (e) { pev('shell-error', 'bind ' + e.message); }
   }
@@ -7997,6 +8006,8 @@ if (!window[Symbol.for('glide.locked')]) {
     // 새 앱 버전이 있으면 Glide 버튼(상단 바·영상 버튼 줄·Glide Music 머리)에 작은 빨간 점 (1.1.0, 사용자: "업데이트는 바로바로 알 수 있으면")
     if (G.settings().appUpd) css += '#' + BTN + '::after,html .gm-glide::after,#glide-row-btn i::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#EE2B2B;pointer-events:none}' +
       'html .gm-glide,#glide-row-btn i{position:relative}#glide-row-btn i::after{top:-2px;right:-3px}\n';
+    // 영상이 끝나면 유튜브가 '○초 후 다음 동영상'의 ✕ 에 커서를 둬 파란 테두리가 보였음 (유튜브 앱에는 없음, 2026-12-24)
+    css += 'player-endscreen button:focus:not(:active){outline:none!important;box-shadow:none!important}\n';
     if (WEB) css += '#glide-bright-btn,#glide-bright-bar,#glide-rot-btn,.gw-bell,#glide-spk{display:none!important}\n'; // 장면 저장은 아이폰도 (셸이 공유 창으로, 2026-12-19)
     // 아이폰: 링크·그림을 길게 누르면 사파리 미리보기·메뉴(콜아웃)가 Glide 길게 누르기 메뉴(480ms)보다 먼저 뜸 → 링크·그림만 끔 (글 선택·복사는 그대로, 설계서 2-11·3-11)
     if (WEB) css += 'html.glide-nopv :is(#video-preview-portal,ytm-video-preview){opacity:0!important}\n';
@@ -8411,16 +8422,17 @@ if (!window[Symbol.for('glide.locked')]) {
     //  시간 줄은 아래에서 29, 진행 막대는 영상 맨 아래 가장자리에 폭 전체(웹은 양옆 30 들이고 23 위), 위 버튼들은 오른쪽 끝까지(웹은 24 들임).
     //  전체화면(앱·유튜브·가짜)·PIP 는 그대로
     var VP = 'html:not(.glide-full):not(.glide-pip):not([data-glide-music]) body:not([faux-fullscreen=true]) #player-control-overlay:not(:fullscreen *)';
-    css += VP + ' .player-controls-background{background-image:none!important;background-color:rgba(0,0,0,.5)!important}' +
-      VP + ' .player-middle-controls-prev-next-visible-area,' + VP + ' .player-control-play-pause-icon,' + VP + ' .ytwPlayerTimeDisplayPill,' + VP + ' .player-bottom-controls-fullscreen-icon-visible-area{background-color:transparent!important}' +
-      VP + ' .player-controls-top{right:0!important}' +
+    //  아이폰·아이패드는 유튜브 아이패드 앱처럼 (2026-12-24 같은 아이패드 실측): 막은 위쪽 절반에만(위 .6 → 가운데 0, 아래 절반은 그대로 밝음), 이전·재생·다음·시간·⛶ 뒤 어두운 바탕은 웹 것 그대로
+    if (!WEB) css += VP + ' .player-controls-background{background-image:none!important;background-color:rgba(0,0,0,.5)!important}' +
+      VP + ' .player-middle-controls-prev-next-visible-area,' + VP + ' .player-control-play-pause-icon,' + VP + ' .ytwPlayerTimeDisplayPill,' + VP + ' .player-bottom-controls-fullscreen-icon-visible-area{background-color:transparent!important}';
+    css += VP + ' .player-controls-top{right:0!important}' +
       VP + ' .player-controls-bottom-left{top:auto!important;bottom:7px!important;left:-8px!important}' +
       VP + ' .player-controls-bottom-right{top:auto!important;bottom:7px!important;right:3px!important}' +
       VP + ' yt-progress-bar.watch-page-progress-bar{left:0!important;right:0!important;top:auto!important;bottom:-21px!important}' +
       // 왼쪽 위 ⌄ (유튜브 앱: 누르면 작은 플레이어)
       '#glide-vdown{all:unset;position:absolute;left:0;top:0;z-index:1;width:48px;height:48px;border-radius:24px;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;' +
       'background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E") center/26px 26px no-repeat}' +
-      '#glide-vdown:active{background-color:rgba(255,255,255,.16)}#glide-vdown[hidden]{display:none}' +
+      '#glide-vdown:active{background-color:rgba(255,255,255,.16)}#glide-vdown[hidden]{display:none}.player-error-overlay>#glide-vdown{z-index:5;left:4px}' +
       // '유료 프로모션 포함' 글자가 ⌄ 밑에 겹쳐 있었음 → 조작부가 보이는 동안만 버튼 줄 아래로
       VP + '.fadein .ytmPaidContentOverlayHost{transform:translateY(34px)}.ytmPaidContentOverlayLink{width:max-content!important;max-width:none!important}.ytmPaidContentOverlayText *{white-space:nowrap!important}' +
       // TV로 보내기 (유튜브 앱처럼 자동재생 · TV · 자막 · 설정 순서). 유튜브 칸 맨 뒤에 붙이고 자리는 order 로
@@ -8509,6 +8521,8 @@ if (!window[Symbol.for('glide.locked')]) {
       //  Glide 4항목은 앞 2개만 보였음). 가로 화면처럼 낮으면 창 안에서 굴림
       '.ytSpecBottomSheetLayoutHost:has(#glide-fs-share,.glide-vm){top:auto!important;height:auto!important;max-height:calc(100vh - 24px)!important;overflow-y:auto!important}' +
       '.ytSpecBottomSheetLayoutHost:has(#glide-fs-share,.glide-vm) *{max-height:none!important}' +
+      // 안내 창(로그인·저장 등)을 담는 칸이 z 4 라 앱 전체화면 뒤에 가려졌음 → 앞으로
+      'html.glide-full .dialog-container{z-index:2147483647!important}' +
       '.glide-fsi.share{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.7%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M14 5l6 6-6 6v-3.5c-4.5 0-7.5 1.4-10 4.5.8-5 3.5-9 10-10z%27/%3E%3C/svg%3E") center/24px no-repeat}' +
       '.glide-fsi.more{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Ccircle cx=%275%27 cy=%2712%27 r=%271.8%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%271.8%27/%3E%3Ccircle cx=%2719%27 cy=%2712%27 r=%271.8%27/%3E%3C/svg%3E") center/24px no-repeat}' +
       // 세로 전체화면 위 버튼 줄: 유튜브 앱은 화면 위에서 약 16 아래 (Glide 는 맨 위에 붙어 있었음)
@@ -8526,6 +8540,7 @@ if (!window[Symbol.for('glide.locked')]) {
     // 전체화면 '동영상 더보기' 창이 열리면 유튜브가 자기 제목(…FullscreenControlsVideoTitle)을 위에 그림 → Glide 제목 줄과 겹쳐 두 줄이 포개졌음.
     // 밝기·회전 버튼과 자막도 추천 줄 위에 떠 있었음 (폴드2 실기, 2026-11-25). 유튜브 앱은 창이 열리면 추천 줄과 제목만 보임
     css += 'html:has(.fullscreen-controls.expanded) #glide-fstitle,html:has(.fullscreen-controls.expanded) #glide-bright-btn,html:has(.fullscreen-controls.expanded) #glide-bright-bar,html:has(.fullscreen-controls.expanded) #glide-rot-btn,html:has(.fullscreen-controls.expanded) .ytp-caption-window-container{visibility:hidden!important}\n';
+    if (WEB) css += fsLikeIos(VP);
     // visibility:hidden 은 유튜브가 안쪽 요소마다 visibility:visible 을 줘서 안 먹었음(멈춘 채 작은 플레이어면 조작부가 늘 보였음, 2026-12-02 폰) → 투명 + 터치 막음
     css += 'html.glide-mini #player-control-container,html.glide-vdown-hide #player-control-container{visibility:hidden!important;opacity:0!important;pointer-events:none!important}' + String.fromCharCode(10);
     // 길게 눌러 2배속 동안: 유튜브 앱은 '2배 ▶▶'만 보임. 모바일 웹은 진행 막대·동그라미까지 띄웠음 (폴드2 실기 비교, 2026-11-25)
@@ -8795,6 +8810,8 @@ if (!window[Symbol.for('glide.locked')]) {
   function mainPlayer() { return document.getElementById('movie_player') || document.querySelector('.html5-video-player'); }
   // 플레이어 영역: 모바일 유튜브는 조작부(#player-control-container)가 #movie_player 바깥, 같은 상자 안에 있음
   function playerArea() { return document.getElementById('player-container-id') || mainPlayer(); }
+  // 볼 수 없는 영상(비공개·지워짐·성인 인증)의 유튜브 안내 칸. 이때 플레이어 칸은 높이 0이고 이 칸이 그 자리에 뜸 (2026-12-24)
+  function errBox() { var e = document.querySelector('.player-error-overlay'); return e && e.offsetHeight > 40 && e.textContent.trim() ? e : null; }
   // 손동작·앱 전체화면은 모바일 유튜브 영상 화면에서만 (유튜브 뮤직·쇼츠는 각자의 조작을 그대로)
   function onYT() { return location.hostname === 'm.youtube.com'; }
   function onWatch() { return onYT() && location.pathname === '/watch'; }
@@ -9028,14 +9045,17 @@ if (!window[Symbol.for('glide.locked')]) {
   //  그 사이 누르면 엉뚱한 버튼이 눌렸음 (2026-12-20 PC, 아이폰 흉내)
   function fsRowSoon() { [60, 180, 400, 800].forEach(function (ms) { G.setTimeout.call(W, function () { try { fsRow(); } catch (e) { /* ignore */ } }, ms); }); }
   // 다음 영상으로 넘어가며 유튜브가 상태를 되돌렸으면 다시 (아래 '전체화면 제목 줄' 확인 때 함께 부름)
-  var fsRowFixAt = 0;
+  var fsRowFixAt = 0, fsRowTry = 0;
   function ytFsKeep() {
     if (!YTFS || !appFull() || fullscreenEl() || !document.body) return;
-    // 아이폰: 전체화면에서 ⋯ 메뉴를 열면 유튜브가 아래 줄(좋아요·댓글·저장·동영상 더보기)을 비우고 메뉴를 닫아도 다시 안 채움
-    //  (2026-12-20 PC, 아이폰 흉내. 가짜 전체화면을 다시 켜기만으로는 안 되고 껐다 켜야 다시 그림) → 메뉴·창이 없을 때 1.5초에 한 번
-    var fc = WEB && document.querySelector('player-fullscreen-controls');
-    if (fc && !fc.querySelector('button') && !openSheets().length && Date.now() - fsRowFixAt > 1500) {
-      fsRowFixAt = Date.now();
+    // 전체화면에서 ⋯ 메뉴를 열면 유튜브가 아래 줄(좋아요·댓글·저장·동영상 더보기)을 비우고 메뉴를 닫아도 다시 안 채움
+    //  (2026-12-20 아이폰, 2026-12-24 안드로이드도 같음. 가짜 전체화면을 다시 켜기만으로는 안 되고 껐다 켜야 다시 그림) → 메뉴·창이 없을 때 1.5초에 한 번
+    var fc = document.querySelector('player-fullscreen-controls');
+    //  세 번 해도 안 채워지면(원래 줄이 없는 영상일 수 있음) 10초에 한 번만
+    var empty = fc && !fc.querySelector('button');
+    if (fc && !empty) fsRowTry = 0;
+    if (empty && Date.now() - fsRowFixAt > (fsRowTry < 3 ? 1500 : 10000) && !openSheets().length) {
+      fsRowFixAt = Date.now(); fsRowTry++;
       var pp = mainPlayer();
       if (pp && typeof pp.setFauxFullscreen === 'function') {
         try { pp.setFauxFullscreen(false); } catch (e) { /* ignore */ }
@@ -9077,12 +9097,15 @@ if (!window[Symbol.for('glide.locked')]) {
   //  (로그인 안 한 채 전체화면 아래 줄 좋아요·싫어요·저장 → 유튜브가 로그인 창을 띄우려고 전체화면을 '끄려' 하는데, 문서 기준으로는 전체화면이 아니라서
   //  영상 요소 전체화면을 요청함 — 2026-12-20 PC, 아이폰 흉내. 실제 아이폰이면 webkitEnterFullscreen = 기본 플레이어)
   //  → 앱 전체화면이면 나가기로, 아니면 앱 전체화면으로 바꿈. 요소 전체화면이 되는 기기(fullscreenEnabled)는 유튜브 것 그대로
-  if (WEB) {
+  // 안드로이드도 같은 자리에서 브라우저 전체화면이 Glide 전체화면 위에 겹쳐 켜지고, 나온 뒤 영상 아래가 비었음 (2026-12-24 tests/android-dialog.mjs)
+  //  → Glide 전체화면일 때는 어느 기기든 겹쳐 켜지 않고 나가기로
+  {
     [[W.Element && W.Element.prototype, 'requestFullscreen'], [W.Element && W.Element.prototype, 'webkitRequestFullscreen'], [W.HTMLVideoElement && W.HTMLVideoElement.prototype, 'webkitEnterFullscreen']].forEach(function (pn) {
       var P = pn[0], n = pn[1], orig = P && P[n];
       if (typeof orig !== 'function') return;
       P[n] = function () {
-        if (document.fullscreenEnabled || document.webkitFullscreenEnabled || !onWatch()) return orig.apply(this, arguments);
+        var can = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+        if (!onWatch() || (can && (!appFull() || fullscreenEl())) || (!can && !WEB)) return orig.apply(this, arguments);
         if (appFull()) leaveFull('유튜브가 전체화면을 바꾸려 함(' + n + ')');
         else goFull('유튜브가 전체화면을 열려 함(' + n + ')');
         return n === 'webkitEnterFullscreen' ? undefined : Promise.resolve();
@@ -9167,12 +9190,142 @@ if (!window[Symbol.for('glide.locked')]) {
     else if (fauxFull()) { var b = ytFullButton(); if (b) b.click(); else document.body.removeAttribute('faux-fullscreen'); }
     log('info', why + ' → 전체화면 해제');
   }
+  // 아이폰을 가로로 든 화면(높이 500 이하): 웹은 댓글·챕터·설명 창을 영상(폭 전체 16:9) 아래에 열어 화면 밖(844×390 에서 위 379px)이라 아무것도 안 보였음
+  //  (2026-12-24 모든 크기 누르기 시험에서 찾음). 유튜브 폰 앱의 가로 화면처럼 전체화면 그대로 영상을 왼쪽으로 줄이고 오른쪽에 창을 엶. 닫으면 원래대로
+  var SIDE = { on: false, run: false, until: 0, made: false, rot: 0 };
+  function sideOK() {
+    if (!WEB || CENTER || !onWatch() || (G.musicNow && G.musicNow())) return false;
+    if (!SIDE.mq) SIDE.mq = W.matchMedia('(orientation:landscape) and (max-height:500px)');
+    return SIDE.mq.matches;
+  }
+  function sidePanel() { return [].find.call(document.querySelectorAll('ytm-engagement-panel:not(.is-shorts-style)'), function (p) { return p.offsetHeight > 40; }); }
+  function sideWatch() { // 창이 그려지는 순간부터 닫힐 때까지
+    if (!sideOK()) return;
+    SIDE.until = Date.now() + 3000;
+    if (SIDE.run) return;
+    SIDE.run = true;
+    (function tick() {
+      var ok = sideOK(), p = ok && (sidePanel() || (SIDE.on && (CS.busy || CS.cover))), h = document.documentElement; // 정렬(인기순·최신순)은 창을 잠깐 닫았다 엶 → 그동안 그대로
+      if (p && !SIDE.on) {
+        SIDE.on = true; SIDE.made = !inFull() && Date.now() > SIDE.rot; // 돌려서 온 것은 닫아도 전체화면 (가로로 든 폰 = 전체화면)
+        h.classList.add('glide-side');
+        if (SIDE.made) setAppFull(true); else resized();
+        log('info', '가로 화면 창 → 영상 옆에 엶');
+      } else if (SIDE.on && (!p || !inFull())) {
+        SIDE.on = false; h.classList.remove('glide-side');
+        if (SIDE.made && ok && inFull()) setAppFull(false); else resized();
+        SIDE.made = false; SIDE.until = 0;
+        // 창을 둔 채 ⛶·⌄ 로 전체화면만 끔(가로 그대로) → 창은 화면 밖에 남으므로 같이 닫음. 세로로 돌린 것이면 영상 아래에 그대로
+        var left = ok && !inFull() && sidePanel(), x = left && [].find.call(left.querySelectorAll('button[aria-label="닫기"], button[aria-label="Close"]'), function (b) { return b.offsetWidth > 20; });
+        if (x) x.click();
+      }
+      if (SIDE.on) G.setTimeout.call(W, tick, 120);
+      else if (ok && Date.now() < SIDE.until) W.requestAnimationFrame(tick);
+      else SIDE.run = false;
+    })();
+  }
+  // 세로에서 창을 연 채 가로로 돌림 → 창이 화면 밖으로 가지 않고 영상 옆으로
+  if (WEB && W.matchMedia) {
+    SIDE.mq = W.matchMedia('(orientation:landscape) and (max-height:500px)');
+    var sideRot = function () { if (sideOK() && sidePanel()) { SIDE.rot = Date.now() + 1500; sideWatch(); } };
+    if (SIDE.mq.addEventListener) SIDE.mq.addEventListener('change', sideRot); else if (SIDE.mq.addListener) SIDE.mq.addListener(sideRot);
+  }
+  // 앱 전체화면 ⋯ → 신고: 웹은 신고 창을 영상 아래에 열어 전체화면 뒤에 숨었음(눌러도 아무 일이 없어 보임) → 댓글·질문하기 버튼처럼 전체화면에서 나와 보여 줌.
+  //  가로 아이폰은 전체화면 그대로 영상 옆에. 전체화면 전부터 열려 있던 창은 건드리지 않음 (2026-12-24, 안드로이드·아이폰 모두 재현)
+  W.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest || !t.closest('bottom-sheet-container .ytSpecBottomSheetLayoutHost, .menu-container .menu-content') || !inFull() || !onWatch()) return;
+    if (sideOK()) { sideWatch(); return; }
+    var open = function () { return [].filter.call(document.querySelectorAll('ytm-engagement-panel'), function (p) { return p.offsetHeight > 40; }); };
+    var had = open(), n = 0;
+    (function look() {
+      if (!inFull()) return;
+      if (open().some(function (p) { return had.indexOf(p) < 0; })) { leaveFull('전체화면 메뉴에서 연 창'); return; }
+      if (n++ < 40) G.setTimeout.call(W, look, 100);
+    })();
+  }, true);
+  // 아이폰·아이패드 전체화면 챕터 이름: 웹은 목록을 전체화면 뒤에 열어 눌러도 아무 반응이 없어 보였음 → 유튜브 앱처럼 전체화면에서 나오며 챕터 목록을 엶
+  //  (2026-12-24 같은 아이패드 유튜브 앱 확인)
+  if (WEB) W.addEventListener('click', function (e) {
+    var sel = '.ytwPlayerTimeDisplayPlayerBarButton', t = e.target;
+    if (!t || !t.closest || !t.closest(sel) || !inFull()) return;
+    if (sideOK()) { sideWatch(); return; } // 가로 아이폰: 웹이 연 창을 영상 옆에
+    e.preventDefault(); e.stopImmediatePropagation();
+    leaveFull('전체화면 챕터 이름');
+    var n = 0;
+    G.setTimeout.call(W, function open() { // 지금 누름이 끝난 뒤에 (같은 버튼을 누름 처리 안에서 또 누르면 브라우저가 무시함)
+      var b = !inFull() && document.querySelector(sel);
+      if (b) { b.click(); return; }
+      if (n++ < 20) G.setTimeout.call(W, open, 100);
+    }, 30);
+  }, true);
   // 전체화면 제목 줄 (1.8.9, 사용자: "유튜브 앱은 전체화면에서 한 번 탭하면 제목 같은 게 자연스럽게 보이는데 여기는 일시정지·영상 길이만").
   // 유튜브 앱(같은 폰 캡처): 왼쪽 위 ⌄(전체화면 나가기) · 제목(굵게) · 그 아래 채널 이름(회색). 모바일 웹은 유튜브 자체 전체화면에서도
   // 위 조작부의 제목 칸(.ytwPlayerTopControlsTitleWrapper)을 비워 둠 → 그 칸에 Glide 줄을 넣어 조작부와 함께 나타나고 사라지게
   // (조작부 안이라 보임·숨김을 따로 맞출 필요 없음. 유튜브가 칸을 다시 만들면 다음 확인 때 다시 넣음). 광고 중에는 숨김
   //  제목 칸(.ytwPlayerTopControlsTitleWrapper)은 '유료 프로모션 포함' 표시가 있는 영상에만 있음(실기·실제 사이트 확인) → 없으면
   //  조작부 안(.player-controls-content) 왼쪽 위에 겹쳐 둠(오른쪽 버튼 자리 176px 비움). 유튜브 버튼 칸(.player-controls-top)에는 넣지 않음(배치가 깨짐)
+  // 아이폰·아이패드 조작부를 유튜브 아이패드 앱처럼 (2026-12-24 같은 아이패드 미니 744×1133 실측, 가로는 아직 못 봄 → 자리 값은 아이패드 세로에만).
+  //  안드로이드는 이 함수를 부르지 않음
+  function fsLikeIos(VP) {
+    var ic = function (d) { return 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23f1f1f1%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27' + d + '%27/%3E%3C/svg%3E") center/24px no-repeat'; };
+    var icK = function (d, w) { return ic(d).replace('%23f1f1f1', '%23000').replace('stroke-width=%272', 'stroke-width=%27' + (w || 2)).replace('stroke-linecap=%27round%27', 'stroke-linecap=%27round%27 stroke-linejoin=%27round%27'); };
+    var A = '.player-bottom-controls-fullscreen-icon-visible-area c3-icon', F = 'html.glide-full ', SAFE = 'max(20px,env(safe-area-inset-bottom,0px))';
+    return '#glide-fs-ghost,#glide-fs-ghost *{pointer-events:none!important}html.glide-fsghost player-fullscreen-controls:not(#glide-fs-ghost) .fullscreen-action-menu{opacity:0!important}' +
+      'html.glide-lpop.glide-lpop-w bottom-sheet-container .ytSpecBottomSheetLayoutHost:has(#glide-fs-share,.glide-vm){top:var(--glp-top)!important}' + // 위 '공유 넣은 메뉴' 규칙(top:auto)보다 먼저
+      'html.glide-noask #glide-fs-ask{display:none!important}' +
+      // 가로 아이폰 옆 창 (sideWatch): 영상은 왼쪽 남은 폭, 창은 오른쪽 화면 높이 전체
+      '@media (orientation:landscape) and (max-height:500px){html.glide-side{--gsw:calc(min(400px,max(290px,42vw)) + env(safe-area-inset-right,0px))}' +
+      'html.glide-side.glide-full :is(#player-container-id,#player-container-id #player){right:var(--gsw)!important;width:calc(100vw - var(--gsw))!important}' +
+      'html.glide-side.glide-full #player-control-container{right:var(--gsw)!important;width:auto!important}' +
+      'html.glide-side.glide-full.glide-full ytm-engagement-panel.ytm-engagement-panel,html.glide-side.glide-full:not(#x) ytm-engagement-panel{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;' +
+      'width:var(--gsw)!important;height:100%!important;max-height:none!important;margin-top:0!important;z-index:2147483646!important;padding-right:env(safe-area-inset-right,0px)!important;box-sizing:border-box!important;overflow:hidden!important}' + // ⋯ 메뉴·안내 창(2147483647)보다는 뒤
+      // 세로 때처럼 머리(제목·✕)는 그대로, 아래 목록만 굴러감 (웹은 이 폭에서 창 스크롤을 켜지 않아 목록이 안 움직였음)
+      'html.glide-side.glide-full ytm-engagement-panel .engagement-panel-container{display:flex!important;flex-direction:column!important;height:100vh!important;max-height:none!important}' +
+      'html.glide-side.glide-full ytm-engagement-panel .engagement-panel-section-list-header-wrapper{flex:none!important}' +
+      'html.glide-side.glide-full ytm-engagement-panel .engagement-panel-content-wrapper{flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:hidden auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}' +
+      // 좁아진 영상 아래 줄: 세로처럼 공유·질문하기는 ⋯ 안으로, 추천 영상은 썸네일만
+      'html.glide-side :is(.glide-fs-shareW,#glide-fs-ask,.ytmFullscreenRelatedVideosEntryPointViewModelButton>span){display:none!important}}' +
+      '#player-control-overlay .player-controls-background{background-size:100% 50%!important;background-repeat:no-repeat!important}' +
+      // ⛶: 네 모서리 (웹은 대각선 화살표)
+      A + ' svg{display:none!important}' + A + '{background:' + ic('M2 9V4h5M17 4h5v5M22 15v5h-5M7 20H2v-5') + '}' +
+      // 챕터 이름 옆 › (웹은 전체화면에서 뺌)
+      F + '.ytwPlayerTimeDisplayPlayerBarButton:not(:has(.ytwPlayerTimeDisplayChevron))::after{content:"";flex:none;width:16px;height:16px;margin:0 -4px 0 4px;background:' + ic('M9 5l7 7-7 7').replace('24px', '16px') + '}' +
+      F + A + ',body[faux-fullscreen=true] ' + A + '{background:' + ic('M9 3v6H3M15 3v6h6M21 15h-6v6M9 21v-6H3') + '}' +
+      // 댓글·공유·⋯: 앱 아이콘 (모서리 둥근 말풍선 22×21·선 굵기 2, 점 사이 6)
+      'html .glide-fsi.cm{-webkit-mask:' + icK('M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-5.2L8 23v-3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM7 10h10M7 14h6') + '}' +
+      'html .glide-fsi.share{-webkit-mask:' + icK('M11 3v5.5h-1C5 8.5 2 12.5 2 20c2-3 4.5-4.5 8-4.5h1V21l10.8-9z') + '}' +
+      'html .glide-fsi.more{-webkit-mask:' + icK('M6 12h.01M12 12h.01M18 12h.01', 4) + '}' +
+      // 전체화면 ⋯ 팝업: 아이콘·글자를 앱 자리로 (창 왼쪽에서 아이콘 가운데 28 · 글자 52, 글자 500)
+      'html.glide-lpop.glide-lpop-fs .ytSpecBottomSheetLayoutHost yt-list-item-view-model .ytListItemViewModelLayoutWrapper{padding-left:10px!important}' +
+      'html.glide-lpop.glide-lpop-fs .ytSpecBottomSheetLayoutHost yt-list-item-view-model .ytListItemViewModelImageContainer{margin-right:6px!important}' +
+      'html.glide-lpop.glide-lpop-fs .ytSpecBottomSheetLayoutHost yt-list-item-view-model .ytListItemViewModelTitle{font-weight:500!important}' +
+      // 시간: 전체 길이도 같은 흰색 (웹은 70%)
+      '#player-control-overlay :is(.ytwPlayerTimeDisplayTimeSecond,.ytwPlayerTimeDisplayTimeDelimiter){opacity:1!important}' +
+      '@media (orientation:portrait) and (min-width:600px) and (min-height:600px){' +
+      // 가운데 세 버튼: 사이 116, 이전·다음 동그라미 40
+      '#player-control-overlay .player-control-play-pause-icon{margin:0 64px!important}' +
+      '#player-control-overlay .player-middle-controls-prev-next-visible-area{width:40px!important;height:40px!important;padding:8px!important;margin:-2px!important;box-sizing:border-box!important}' +
+      // 보통 화면: 위 버튼 오른쪽 8, ⌄ 왼쪽 4, ⛶ 오른쪽 끝에서 24
+      VP + ' .player-controls-top{right:8px!important}' + VP + ' #glide-vdown{left:4px!important}' + VP + ' .player-controls-bottom-right{right:0!important;bottom:11px!important}' +
+      // 전체화면: 위 줄 가운데 30, 제목 18 은 왼쪽 20 · 가운데 64, 채널 88
+      F + '#player-control-overlay .player-controls-top{margin-top:6px!important;right:8px!important}' +
+      F + '#glide-fstitle{margin-top:6px!important;padding:0 0 0 6px!important;gap:0!important}' +
+      F + '#glide-fstitle .gf-t{padding:2px 20px 0 14px!important}' + F + '#glide-fstitle .gf-t b{font-size:18px!important;line-height:24px!important}' +
+      F + '#glide-fstitle .gf-t span{margin-top:4px!important;line-height:16px!important}' +
+      // 아래: 시간·⛶ (아래에서 110) → 진행 막대(80, 양옆 20, 굵기 4·둥근 끝) → 버튼 줄(47, 왼쪽부터 48 간격, 오른쪽은 썸네일만 60×32)
+      F + '#player-control-overlay .player-controls-bottom-left{top:auto!important;left:6px!important;bottom:calc(68px + ' + SAFE + ')!important}' +
+      F + '#player-control-overlay .player-controls-bottom-right{top:auto!important;left:auto!important;right:14px!important;bottom:calc(68px + ' + SAFE + ')!important}' +
+      F + '#player-control-overlay yt-progress-bar.watch-page-progress-bar{top:auto!important;left:20px!important;right:20px!important;width:auto!important;bottom:calc(38px + ' + SAFE + ')!important}' +
+      F + 'yt-progress-bar.watch-page-progress-bar :is(yt-chaptered-progress-bar-line,yt-progress-bar-line){transform:scaleY(1.333);border-radius:2px;overflow:hidden}' +
+      F + 'player-fullscreen-controls .fullscreen-action-menu{top:auto!important;left:9px!important;right:8px!important;width:auto!important;bottom:calc(3px + ' + SAFE + ')!important}' +
+      F + 'player-fullscreen-controls .action-menu-engagement-buttons-wrapper{justify-content:flex-start!important;gap:8px}' +
+      F + '.ytmFullscreenRelatedVideosEntryPointViewModelButton>span{display:none!important}' +
+      F + '.ytmFullscreenRelatedVideosEntryPointViewModelButton :is(.ytmFullscreenRelatedVideosEntryPointViewModelThumbnailContainer,.ytmFullscreenRelatedVideosEntryPointViewModelThumbnailStack){width:56px!important;height:28px!important}' +
+      F + '.ytmFullscreenRelatedVideosEntryPointViewModelButton img{width:56px!important;height:28px!important;object-fit:cover!important}' +
+      '}\n';
+  }
+  function askBtn() { return [].find.call(document.querySelectorAll('button[aria-label="질문하기"], button[aria-label="Ask"]'), function (b) { return !b.closest('#glide-fs-ask, #glide-fs-ghost'); }); }
   // 전체화면 아래 버튼 줄을 유튜브 앱처럼 [좋아요][싫어요][댓글][저장][⋯][동영상 더보기] (2026-12-02 같은 폰 비교: 웹은 [좋아요][싫어요][공유][저장]).
   // 댓글 = 앱처럼 전체화면에서 나와 보통 화면에 댓글 창, ⋯ = 영상 ⋯ 메뉴(공유는 이 안에). 웹의 공유 버튼은 숨김
   function fsRow() {
@@ -9180,6 +9333,7 @@ if (!window[Symbol.for('glide.locked')]) {
     if (!fc) return;
     var share = [].find.call(fc.querySelectorAll('button'), function (b) { return /^(공유|Share)$/.test(b.getAttribute('aria-label') || ''); });
     var save = [].find.call(fc.querySelectorAll('button'), function (b) { return /재생목록에 저장|Save/.test(b.getAttribute('aria-label') || ''); });
+    if (WEB) document.documentElement.classList.toggle('glide-noask', !askBtn()); // 웹에 질문하기가 없는 영상이면 ✦ 숨김 (눌러도 전체화면만 풀렸음)
     if (!share || !save || fc.querySelector('#glide-fs-cm')) return;
     var wrapOf = function (b) { var w = b; while (w.parentElement && w.parentElement.children.length === 1 && !w.parentElement.matches('player-fullscreen-controls')) w = w.parentElement; return w; };
     var shareW = wrapOf(share), saveW = wrapOf(save);
@@ -9193,6 +9347,7 @@ if (!window[Symbol.for('glide.locked')]) {
       return c;
     };
     var cm = mk('glide-fs-cm', '댓글', 'cm', function () {
+      if (sideOK() && csEntry && csEntry()) { sideWatch(); csEntry().click(); return; } // 가로 아이폰: 전체화면 그대로 영상 옆에
       leaveFull('전체화면 댓글 버튼');
       var n = 0;
       (function open() { // 보통 화면이 된 뒤 댓글 카드를 눌러 댓글 창
@@ -9204,6 +9359,7 @@ if (!window[Symbol.for('glide.locked')]) {
     var more = mk('glide-fs-more', '추가 작업', 'more', function () {
       var bar = document.querySelector(BAR_SEL), m = bar && moreSlot(bar);
       var b = m && (m.querySelector('button') || m);
+      if (WEB) lpFromFs(document.getElementById('glide-fs-more'));
       if (b) b.click();
       // 웹 ⋯ 메뉴에는 공유가 없음 → 맨 위에 '공유' 넣기 (누르면 숨긴 웹 공유 버튼)
       var n = 0;
@@ -9228,6 +9384,7 @@ if (!window[Symbol.for('glide.locked')]) {
     });
     // 질문하기 (가로에서만 보임, 앱처럼): 전체화면에서 나와 영상 아래 '질문하기'를 누름
     var ask = mk('glide-fs-ask', '질문하기', 'ask', function () {
+      if (sideOK() && askBtn()) { sideWatch(); askBtn().click(); return; } // 가로 아이폰: 전체화면 그대로 영상 옆에
       leaveFull('전체화면 질문하기 버튼');
       var n = 0;
       (function open() {
@@ -9322,6 +9479,7 @@ if (!window[Symbol.for('glide.locked')]) {
     // 왼쪽 위에: 위 버튼 줄의 왼쪽 칸, 없으면 조작부 전체 칸 (위 버튼 칸은 화면에 따라 오른쪽에만 있음 — PC 실제 사이트)
     // (폰은 위 버튼 줄의 왼쪽 칸이 그 자리를 덮어 거기 넣어야 눌림 — 폰 확인)
     var top = ov && (ov.querySelector('.ytwPlayerTopControlsLeftContent') || ov.querySelector('.player-controls-content'));
+    if (on) top = errBox() || top; // 볼 수 없는 영상은 조작부가 없어 ⌄ 도 없었음
     var btn = document.getElementById('glide-vdown');
     if (on && top) {
       if (!btn || btn.parentNode !== top) {
@@ -9937,7 +10095,7 @@ if (!window[Symbol.for('glide.locked')]) {
     lpClear();
     if (!S().enabled || !onYT() || e.touches.length !== 1 || inFull() || LK.on) return;
     var tg = e.target, item = null;
-    try { item = tg && tg.closest ? tg.closest(A.longPressItems.concat(['yt-lockup-view-model']).join(',')) : null; } catch (x) { return; }
+    try { item = tg && tg.closest ? tg.closest(A.longPressItems.concat(['yt-lockup-view-model', 'ytm-video-card-renderer', 'ytm-grid-video-renderer']).join(',')) : null; } catch (x) { return; }
     if (!item || (onWatch() && onPlayer(tg))) return;
     var t = e.touches[0];
     LPS = { item: item, x: t.clientX, y: t.clientY };
@@ -11159,8 +11317,19 @@ if (!window[Symbol.for('glide.locked')]) {
   // 메뉴·대화상자·검색창·댓글 같은 아래 창이 열려 있는지.
   // 같은 이름의 빈 껍데기가 여럿 있을 수 있어(bottom-sheet-container) 모두 보고, 하나라도 화면에 있으면 열림
   // 화면에 실제로 열린 창만 (목록마다 있는 ⋮ 버튼 껍데기(ytm-bottom-sheet-renderer 48x48)는 창이 아님 → 크기·보임으로 거름)
+  // 유튜브 안내 창(로그인·신고·확인)은 dialog 인데 open 표시가 없어 '열린 창'으로 안 잡혔음 → 뒤로 가기가 밑의 댓글 창·전체화면을 먼저 닫고 안내 창은 남아 화면을 막았음
+  //  (2026-12-24 아이폰, 같은 날 안드로이드 재현: tests/android-dialog.mjs)
+  function ytDialog() {
+    var d = [].filter.call(document.querySelectorAll('.dialog-container dialog'), function (x) { return x.offsetHeight > 40; });
+    return d[d.length - 1] || null;
+  }
+  function ytDialogClose(d) {
+    var no = [].filter.call(d.querySelectorAll('button'), function (b) { return /^(취소|닫기|Cancel|Close)$/.test((b.textContent || '').trim()); })[0], sc = d.parentNode && d.parentNode.querySelector('ytw-scrim');
+    if (no) no.click(); else if (sc) sc.click(); else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
+  }
   function openSheets() {
-    var out = [];
+    var out = [], yd = ytDialog();
+    if (yd) out.push(yd);
     // 추천 탭·주제 편집 창도 '열린 창': 앱의 뒤로 가기가 먼저 닫게
     if (QU && QU.sheet) out.push(QU.sheet);
     if (SUBS && SUBS.el) out.push(SUBS.el);
@@ -11263,6 +11432,7 @@ if (!window[Symbol.for('glide.locked')]) {
       if (REC && el === REC.el) continue;
       if (GM && el === GM.el) continue;
       if (el.matches && el.matches('.mobile-topbar-header, ytm-search, .fullscreen-controls')) continue;
+      if (el.closest && el.closest('.dialog-container')) { if (el.contains(target)) return null; continue; } // 가운데 안내 창은 밀어 닫지 않음 (유튜브 앱과 같음)
       if (el.closest && el.closest('html.glide-gpop')) continue; // 아이패드 ⚙ 팝업은 밀어 닫지 않음 (유튜브 앱 팝업과 같음)
       // 넓은 가로 화면의 옆 댓글·설명 칸은 아래 창이 아님 (목록을 빠르게 쓸면 닫혔음). 머리 줄(제목·✕)에서 시작한 빠른 쓸기만 닫음 — 유튜브 앱과 같음 (2026-12-18 폴드5 가로 실기)
       if (sideCol(el) && !(target.closest && target.closest('.engagement-panel-section-list-header'))) continue;
@@ -11535,6 +11705,7 @@ if (!window[Symbol.for('glide.locked')]) {
     lastGeom = '';
     G.setTimeout.call(W, function () { lastGeom = ''; reportGeom(); }, 450);
     if (BR && BR.open) { brClose(); return; } // 전체화면 밝기 바
+    var yd = ytDialog(); if (yd) { ytDialogClose(yd); return; } // 유튜브 안내 창이 맨 위
     // 유튜브 아래 창(⚙ 설정·⋮ 메뉴)은 앱처럼 아래로 0.13초 내려가며 닫힘 (2026-12-02 녹화 비교: 웹은 바로 사라졌음)
     if (sheetSlideOut(function () { closeSheetCmd(); })) return;
     if (typeof CMS !== 'undefined' && CMS) { mpCmClose(); return; }
@@ -13592,8 +13763,9 @@ if (!window[Symbol.for('glide.locked')]) {
   function oskShow(href) {
     var v = oskVid(href);
     if (!v || role() !== 'player' || !document.body || (!(MP.go && MP.go.to === v && !MP.go.music) && (MP.on || /[?&]glide_(music|mv)=1/.test(href)))) return; // MP.go: 노래에서 동영상(뮤직비디오 보기 포함)으로 가는 중
-    if (location.pathname === '/watch' && oskVid(location.search) === v && oskReady()) return; // 같은 영상 (시각만 옮김)
+    if (location.pathname === '/watch' && oskVid(location.search) === v && (oskReady() || errBox())) return; // 같은 영상 (시각만 옮김)
     if (OSK.vid === v) return;
+    OSK.err = location.pathname === '/watch' && oskVid(location.search) === v ? null : errBox(); // 앞 영상의 안내 칸이면 새 영상 것이 아님
     OSK.vid = v; OSK.at = Date.now(); OSK.old = document.querySelector('h2.ytVideoMetadataViewModelTitle, .slim-video-information-title');
     if (!OSK.el) {
       var bar = function (c) { return G.el('i', { class: c }); };
@@ -13626,6 +13798,7 @@ if (!window[Symbol.for('glide.locked')]) {
           if (here) updateNoTop(); // 1초 주기(topbarLoop)를 기다리면 상단 바가 뒤늦게 사라지며 영상이 48px 튀고, 걷히는 자리 표시만 남아 어긋났음 (앱을 켜고 처음 여는 영상)
           if (here && here !== OSK.vid && Date.now() - OSK.at > (MP.go ? OSK_MAX : 1500)) oskHide(true); // 다른 영상으로 감 (아래에서 다시 봄)
           else if (here === OSK.vid && oskReady()) oskHide();
+          else if (here === OSK.vid && errBox() && errBox() !== OSK.err) { OSK.gave = here; oskHide(); } // 볼 수 없는 영상: 유튜브 안내 글이 8초 동안 자리표시에 가려 있었음
           else if (Date.now() - OSK.at > OSK_MAX || (!here && Date.now() - OSK.at > 3000)) { oskHide(); OSK.gave = here; }
           else oskPlace();
         } else if (onWatch() && !oskReady() && OSK.gave !== oskVid(location.search)) oskShow(location.search); // 자동 다음 재생·새로 불러오기·뒤로 가기
@@ -13702,6 +13875,7 @@ if (!window[Symbol.for('glide.locked')]) {
   function reportGeom() {
     if (!role()) return;
     var a = role() === 'player' && onWatch() && !inFull() ? playerArea() : null;
+    if (a && !a.offsetHeight) a = errBox() || a; // 볼 수 없는 영상도 안내 칸을 끌어 작게
     // 음악 재생 화면이 떠 있으면 원판 칸이 '플레이어 칸' (작은 플레이어에 그 칸만, 펼치면 그 자리에서 커짐).
     // 앨범 그림(MP.img)은 레코드판과 함께 돌아서 크기가 계속 바뀌므로 쓰지 않음
     if (a && MP && MP.on && MP.el && !MP.el.hidden && MP.disc && MP.disc.getBoundingClientRect().width > 40) a = MP.disc;
@@ -14002,7 +14176,7 @@ if (!window[Symbol.for('glide.locked')]) {
     var t = e.target;
     if (!t || !t.closest || !t.closest('yt-video-metadata-carousel-view-model, yt-video-subtitle-view-model, .ytVideoMetadataViewModelSubtitle, button[aria-label="질문하기"], button[aria-label="Ask"], .ytwPlayerTimeDisplayPlayerBarButton, #glide-fs-cm, #glide-fs-ask, ytm-comments-entry-point-header-renderer')) return;
     if (CS.busy || CS.cover) return; // 정렬 때 다시 여는 것
-    try { epaWatch(); } catch (err) { /* ignore */ }
+    try { epaWatch(); if (WEB) sideWatch(); } catch (err) { /* ignore */ }
   }, true);
   W.addEventListener('touchstart', function (e) { var t = e.target; if (t && t.closest && t.closest('input, textarea, [contenteditable]')) EPA.typedAt = Date.now(); }, { capture: true, passive: true });
   // 댓글 ⋯ 메뉴: 유튜브 앱은 버튼 옆 작은 팝업(움직임 없이 바로), 모바일 웹은 아래에서 올라오는 창 → 버튼 아래 오른쪽에 붙은 팝업으로 (2026-12-02 녹화 비교)
@@ -14023,7 +14197,7 @@ if (!window[Symbol.for('glide.locked')]) {
   // 목록(홈·구독·검색·영상 아래 추천·채널)의 ⋮ 메뉴도 유튜브 앱처럼 버튼 바로 아래 팝업 (2026-12-02 녹화 비교: 앱은 움직임 없이 버튼 아래, 웹은 아래 창)
   W.addEventListener('click', function (e) {
     if (!S().enabled || !onYT()) return;
-    var t = e.target, b = t && t.closest && t.closest('.ytLockupMetadataViewModelMenuButton button, ytm-media-item .media-item-menu button, ytm-compact-video-renderer .YtmCompactMediaItemMenu button, ytm-playlist-video-renderer .YtmCompactMediaItemMenu button');
+    var t = e.target, b = t && t.closest && t.closest('.ytLockupMetadataViewModelMenuButton button, ytm-media-item .media-item-menu button, ytm-compact-video-renderer .YtmCompactMediaItemMenu button, ytm-playlist-video-renderer .YtmCompactMediaItemMenu button, ytm-video-card-renderer .video-card-menu button, ytm-grid-video-renderer .YtmCompactMediaItemMenu button');
     if (!b || b.closest('ytm-engagement-panel')) return;
     var r = b.getBoundingClientRect(), h = document.documentElement;
     h.style.setProperty('--glp-top', (r.bottom + 2) + 'px');
@@ -14035,7 +14209,7 @@ if (!window[Symbol.for('glide.locked')]) {
       h.style.setProperty('--glp-left', Math.max(16, Math.min(innerWidth - 16 - mw, lx)) + 'px');
       h.style.setProperty('--glp-w', mw + 'px'); h.style.setProperty('--glp-ox', right ? '100%' : '0'); h.style.setProperty('--glp-oy', '0');
     }
-    h.classList.toggle('glide-lpop-w', wide);
+    h.classList.toggle('glide-lpop-w', wide); h.classList.remove('glide-lpop-fs');
     h.classList.add('glide-lpop');
     var n = 0;
     (function fit() { // 화면 아래로 넘치면 버튼 위로 올림
@@ -14047,6 +14221,41 @@ if (!window[Symbol.for('glide.locked')]) {
       if (n++ < 20) G.setTimeout.call(W, fit, 30); else if (host) lpOff(); else h.classList.remove('glide-lpop');
     })();
   }, true);
+  // 아이패드 전체화면 ⋯: 아래 창이 아니라 버튼 오른쪽 위에 붙은 팝업 (2026-12-24 같은 아이패드 유튜브 앱 실측: 폭 416, 왼쪽 끝 = 버튼 가운데 + 34, 아래 끝 = 버튼 가운데 - 32)
+  function lpFromFs(btn) {
+    var h = document.documentElement;
+    if (!btn || Math.min(innerWidth, innerHeight) < 600) return;
+    var r = btn.getBoundingClientRect(), mw = 416, end = r.top + r.height / 2 - 32, n = 0;
+    h.style.setProperty('--glp-left', Math.max(16, Math.min(innerWidth - 16 - mw, r.left + r.width / 2 + 34)) + 'px');
+    h.style.setProperty('--glp-w', mw + 'px'); h.style.setProperty('--glp-ox', '0'); h.style.setProperty('--glp-oy', '100%');
+    h.style.setProperty('--glp-top', Math.max(8, end - 192) + 'px');
+    // 유튜브 웹은 창이 열리면 아래 버튼 줄을 지웠다가 닫힌 뒤 다시 만듦. 앱은 그대로 보임 → 그동안 똑같이 생긴 그림(안 눌림)을 놓아 둠.
+    //  이름표(id·aria-label)는 뺌 → fsRow 가 진짜 줄로 보지 않음
+    //  유튜브 칸 안에 넣으면 진짜 줄이 다시 안 생김(PC 확인) → 같은 이름의 빈 칸을 조작부 끝에 따로 붙임 (이름표는 모양 CSS 가 그대로 걸리게)
+    var old = document.getElementById('glide-fs-ghost'), fc = document.querySelector('player-fullscreen-controls:not(#glide-fs-ghost)'), m = fc && fc.querySelector('.fullscreen-action-menu'), slot = m && m.closest('.player-controls-content');
+    if (old) old.remove();
+    if (slot) {
+      var g = G.el('player-fullscreen-controls', { id: 'glide-fs-ghost', 'aria-hidden': 'true' }), c = m.cloneNode(true), from = m.querySelectorAll('*');
+      [].slice.call(c.querySelectorAll('*')).forEach(function (x, i) {
+        if (!(x instanceof SVGElement) && from[i].getClientRects().length === 0) { x.remove(); return; } // 세로에서 숨긴 공유·질문하기
+        x.removeAttribute('id'); x.removeAttribute('aria-label');
+      });
+      g.appendChild(c); slot.appendChild(g); h.classList.add('glide-fsghost');
+      var t0 = Date.now();
+      (function hold() {
+        try { fsRow(); } catch (e) { /* 다음에 */ }
+        if (g.isConnected && inFull() && Date.now() - t0 < 60000 && (Date.now() - t0 < 400 || h.classList.contains('glide-lpop') || !document.getElementById('glide-fs-cm'))) { G.setTimeout.call(W, hold, 60); return; }
+        g.remove(); if (!document.getElementById('glide-fs-ghost')) h.classList.remove('glide-fsghost');
+      })();
+    }
+    h.classList.add('glide-lpop', 'glide-lpop-w', 'glide-lpop-fs');
+    (function fit() { // 항목(공유 등)이 늦게 채워지는 동안 아래 끝을 붙들어 둠
+      if (!h.classList.contains('glide-lpop')) return;
+      var hs = [].filter.call(document.querySelectorAll(lpHostSel()), function (x) { return x.offsetHeight > 20; }), host = hs[hs.length - 1];
+      if (host) h.style.setProperty('--glp-top', Math.max(8, end - host.offsetHeight) + 'px');
+      if (n++ < 30) G.setTimeout.call(W, fit, 30); else if (host) lpOff(); else h.classList.remove('glide-lpop');
+    })();
+  }
   // 팝업으로 바꾸는 창: 아래 창, 아이패드면 로그아웃 웹의 가운데 메뉴도
   function lpHostSel() { return 'bottom-sheet-container .ytSpecBottomSheetLayoutHost' + (document.documentElement.classList.contains('glide-lpop-w') ? ', .menu-container .menu-content' : ''); }
   function lpOff() {
@@ -14456,18 +14665,26 @@ if (!window[Symbol.for('glide.locked')]) {
   var QU = { items: [], hold: false, menuFor: null, menuAt: 0, row: null, sheet: null, scrim: null };
   // 메뉴 항목: 새 모양(yt-list-item-view-model, 홈·추천) / 예전 모양(ytm-menu-*-item-renderer, 검색 결과 — PC 실제 사이트 확인)
   var QU_MI = 'yt-list-item-view-model, ytm-menu-service-item-renderer, ytm-menu-navigation-item-renderer';
-  var QU_ITEM = 'yt-lockup-view-model, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-rich-item-renderer, ytm-media-item, ytm-playlist-video-renderer';
+  var QU_ITEM = 'yt-lockup-view-model, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-rich-item-renderer, ytm-media-item, ytm-playlist-video-renderer' +
+  // 옆으로 넘기는 카드(게임·스포츠·팟캐스트)와 게임 라이브 목록: 메뉴에 '다음에 재생'이 빠졌고 길게 누르기도 안 됐음 (2026-12-24)
+    ', ytm-video-card-renderer, ytm-grid-video-renderer';
+  function quByline(item) { // 유튜브가 그 칸을 그릴 때 쓴 채널 정보 {text, navigationEndpoint}
+    var d = item.data || {}, r = (d.shortBylineText || d.longBylineText || d.bylineText || {}).runs;
+    return r && r[0] && r[0].text ? r[0] : null;
+  }
   function quInfo(item) {
     if (!item || item.closest('ytm-shorts-lockup-view-model, ytm-reel-item-renderer')) return null;
     var a = item.querySelector('a[href*="watch?v="]');
     var m = a && /[?&]v=([\w-]{11})/.exec(a.getAttribute('href') || '');
     if (!m) return null;
-    var t = item.querySelector('.ytLockupMetadataViewModelTitle, h3, [role=heading], .media-item-headline');
+    // 채널 동영상 목록·게임 카드는 제목이 h4, 채널은 화면에 없거나 다른 칸 → 데이터의 채널 이름으로 (대기열에 제목·채널이 빈 채 담겼음, 2026-12-24)
+    var t = item.querySelector('.ytLockupMetadataViewModelTitle, h3, [role=heading], .media-item-headline, h4');
     var meta = item.querySelector('.ytContentMetadataViewModelMetadataRow .ytAttributedStringHost, .media-item-byline, .ytm-badge-and-byline-item-byline');
+    var by = quByline(item), chPage = /^\/(@|channel\/|c\/|user\/)/.test(location.pathname);
     return {
       id: m[1],
       title: ((t && t.textContent) || a.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 150),
-      ch: ((meta && meta.textContent) || '').trim().slice(0, 60),
+      ch: ((meta && meta.textContent) || (by && by.text) || (chPage ? document.title.replace(/ - YouTube$/, '') : '')).trim().slice(0, 60), // 채널 화면 목록에는 채널 이름이 없음 → 보고 있는 채널
       ch2: fbChannel(item)
     };
   }
@@ -14542,6 +14759,7 @@ if (!window[Symbol.for('glide.locked')]) {
   // ===========================================================================
   var FB = { info: null, toast: null, timer: 0, sweepAt: 0, btGen: 0 };
   var FB_POSTS = 'ytm-backstage-post-thread-renderer, ytm-backstage-post-renderer, ytm-post-renderer, ytm-shared-post-renderer';
+  var FB_CARD = 'ytm-video-card-renderer, ytm-grid-video-renderer'; // 옆으로 넘기는 카드·게임 라이브 목록
   function fbChannel(item) {
     if (!item) return null;
     var a = item.querySelector('a[href^="/@"], a[href^="/channel/UC"]');
@@ -14552,11 +14770,17 @@ if (!window[Symbol.for('glide.locked')]) {
     else if ((m = /^\/channel\/(UC[\w-]{20,})/.exec(href))) key = m[1];
     var row = item.querySelector('.ytContentMetadataViewModelMetadataRow, .media-item-byline, .ytm-badge-and-byline-item-byline');
     var name = row ? (row.textContent || '').split(/[•·]/)[0].replace(/\s+/g, ' ').trim() : '';
+    // 게임 카드·게임 라이브 목록은 채널 링크가 없음 → 데이터에서
+    if (!key && item.matches(FB_CARD)) {
+      var by = quByline(item), ep = by && by.navigationEndpoint && by.navigationEndpoint.browseEndpoint;
+      if (by) name = by.text;
+      if (ep) { key = String(ep.canonicalBaseUrl || '').replace(/^\//, '') || ep.browseId || ''; try { key = decodeURIComponent(key); } catch (e) { /* 그대로 */ } }
+    }
     if (!key && !name) return null;
     return { key: key || name, name: name || key };
   }
   function fbBox(item) { return (item.closest && item.closest('ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer')) || item; }
-  function fbItems() { return document.querySelectorAll('yt-lockup-view-model, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-media-item'); }
+  function fbItems() { return document.querySelectorAll('yt-lockup-view-model, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-media-item, ' + FB_CARD); }
   function fbHide(box, on) { if (on) box.setAttribute('data-glide-fb', '1'); else box.removeAttribute('data-glide-fb'); }
   function fbVid(item) { var a = item.querySelector('a[href*="watch?v="]'); var m = a && /[?&]v=([\w-]{11})/.exec(a.getAttribute('href') || ''); return m ? m[1] : ''; }
   // 이미 그려진 목록에서 숨길 것 숨기기 (목록·탭 보관본은 데이터 단계를 거치지 않았을 수 있음)
@@ -14665,7 +14889,8 @@ if (!window[Symbol.for('glide.locked')]) {
         quCloseMenu();
         fbAct(d[0], i);
       }, true);
-      tpl.parentNode.appendChild(c);
+      // 넓은 화면(펼친 폴드·태블릿)의 가운데 뜨는 메뉴는 맨 아래가 '취소' → 그 위에 (취소가 가운데에 끼었음)
+      tpl.parentNode.insertBefore(c, [].filter.call(tpl.parentNode.children, function (x) { return /^(취소|Cancel)$/.test((x.textContent || '').trim()); })[0] || null);
     });
   }
   // 앱이 대기열을 알려 줌 (영상 웹뷰). hold: 수면 타이머 '영상 끝나면 정지' 중 (넘기지 않음)
