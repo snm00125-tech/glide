@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026.12.24.3",
+  "version": "2026.12.25.1",
   "minCore": 4,
   "updateUrl": "https://raw.githubusercontent.com/snm00125-tech/glide/main/core/filters.json",
   "note": "topicPacks: 보기 싫은 주제 묶음 (words 는 제목·채널 이름에 들어 있으면 걸림, 앞에 ^ 를 붙이면 낱말 첫머리에서만(검정치마의 정치 X), except 가 들어 있으면 그 묶음은 안 걸림). 유튜브 구조가 바뀌면 이 파일만 고치고 version을 올리세요. 필드 설명은 CLAUDE.md '설정 파일 필드' 참고.",
@@ -862,6 +862,7 @@
     }
   ],
   "android": {
+    "notice": "1.1.10",
     "note": "안드로이드 앱 전용 (core/glide-android.js). 상단 바 버튼 위치(실제 m.youtube 구조 3가지 확인), 유튜브 전체화면 버튼, PIP·확대·대체 전체화면 CSS, 손동작 수치. 실제 구조(2026-11): #player-container-id > #player > #movie_player 와 그 옆 #player-control-container(유튜브 조작부). polishCss: 유튜브 앱처럼 목록 구분선·간격 (설정 appStyle)",
     "headerAnchors": [
       "ytm-mobile-topbar-renderer .mobile-topbar-header-content > button.topbar-button-search-button",
