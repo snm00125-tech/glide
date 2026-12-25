@@ -85,14 +85,42 @@
     if (parent && el.parentNode !== parent) parent.appendChild(el);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { if (shortsStyle) mountStyle(shortsStyle); }, { once: true });
+  // 유튜브가 일부 사용자(약 10%, 2026-12-25 실제 사이트)에게는 쇼츠의 /watch 주소를 /shorts 로 되돌려 보냄 → 주소를 또 바꾸면 끝없이 새로 불러옴.
+  // 되돌아왔으면 페이지 안 이동(링크 누름)으로 옮김: 유튜브가 아직 안 받으면 새로 불러오기가 되니 막고 받을 때까지 다시 누름
+  function shortsInPage(id, q, n) {
+    if (location.pathname.indexOf('/shorts/' + id) !== 0 || n > 80) return;
+    var took = false, app = document.querySelector('ytm-app');
+    if (app) {
+      var um = document.querySelector('#movie_player button.ytp-unmute'); // '탭하여 음소거 해제'인 채 옮기면 소리가 꺼진 채 남음
+      if (um && um.offsetHeight) um.click();
+      var a = document.createElement('a'), last = function (e) { took = e.defaultPrevented; e.preventDefault(); };
+      a.href = '/watch?v=' + id + q; a.setAttribute('data-glide-nav', '1'); a.style.display = 'none';
+      W.addEventListener('click', last);
+      app.appendChild(a); a.click(); a.remove();
+      W.removeEventListener('click', last);
+    }
+    if (!took) G.setTimeout.call(W, function () { shortsInPage(id, q, n + 1); }, 150);
+  }
+  var srId = '', srAt = 0, srQ = '';
   function shortsRedirect() {
-    if (!on('shortsAsVideo')) return;
+    if (!on('shortsAsVideo') && S.role !== 'player') return;
     var m = location.pathname.match(/^\/shorts\/([\w-]{6,})/);
-    if (!m) return;
+    if (!m) { srId = ''; return; }
     log('info', '쇼츠를 일반 플레이어로 엶: ' + m[1]);
     // 아이폰 둘러보기: 맨 위 문서를 바꾸면 페이지를 새로 불러와 보던 목록·자리를 잃음(설계서 3-4) → 영상 칸에서 열고 둘러보기는 이전 화면으로
     if (S.host === 'web' && S.role === 'browse') { G.send('openVideo', { url: location.origin + '/watch?v=' + m[1] }); history.back(); return; }
-    location.replace('/watch?v=' + m[1]);
+    if (srId === m[1] && (S.role === 'browse' || Date.now() - srAt < 1500)) return; // 유튜브가 같은 주소를 이어서 또 알림 (둘러보기는 두 번 보내면 뒤로도 두 번 감)
+    srId = m[1]; srAt = Date.now();
+    var was = [];
+    try { was = (sessionStorage.getItem('glide:sr') || '').split(' '); sessionStorage.setItem('glide:sr', m[1] + ' ' + srAt); } catch (e) { /* ignore */ }
+    var again = was[0] === m[1], q = location.search.replace('?', '&'); // 보던 자리(t)·음악 표시
+    if (!q && again && srAt - was[1] < 10000) q = srQ; // 유튜브가 처음 그리며 주소에서 지우고 /shorts 로 한 번 더 되돌림
+    srQ = q;
+    if (S.role === 'player') shortsInPage(m[1], q, 0);
+    // 앱 둘러보기: 페이지 안에서 옮기면 앱의 뒤로 가기가 /shorts 로 돌아와 끝없이 되풀이됨 → 영상 칸에서 열고 이전 화면으로
+    else if (S.role === 'browse' && again) G.send('openVideo', { url: location.origin + '/watch?v=' + m[1], leave: true });
+    else if (!again || srAt - was[1] > 10000) location.replace('/watch?v=' + m[1]);
+    else if (G.mobileSite) shortsInPage(m[1], q, 0); // PC(www)에서 되돌아왔으면 쇼츠 화면 그대로 (30번 중 2번, 2026-12-26)
   }
   ['pushState', 'replaceState'].forEach(function (name) {
     var orig = history[name];
