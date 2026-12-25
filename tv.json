@@ -1,11 +1,13 @@
 {
-  "versionCode": 8,
-  "versionName": "1.0.7",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/tv/glide-tv-1.0.7.apk",
-  "sha256": "a71699664dc079b72c57d53a7b1c976d1efc13f0d3eab589bfa1aaa47b4e555b",
-  "size": 1282475,
+  "versionCode": 9,
+  "versionName": "1.0.8",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/tv/glide-tv-1.0.8.apk",
+  "sha256": "864b3b90ba7d1e4095fdcd0387671977505d37c7efffa7253b3c1a4a9e59efbb",
+  "size": 1292907,
   "notes": [
-    "마이크 버튼을 누르면 유튜브 TV 앱처럼 화면 안에서 바로 듣고, 말하는 대로 글자가 보여요"
+    "영상 속 협찬·구독 요청 구간을 저절로 건너뛰어요",
+    "영상 조작 줄에 Glide 버튼이 생겼어요 — 수면 타이머, 명장면, 가장 많이 본 구간을 리모컨으로 골라요",
+    "댓글에서 찾은 명장면이 진행 막대에 점으로 보여요"
   ],
-  "date": "2026-12-23"
+  "date": "2026-12-25"
 }
