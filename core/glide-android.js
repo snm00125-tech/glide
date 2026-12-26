@@ -15899,7 +15899,7 @@
       ':is(#glide-shwait,#glide-shout) i{width:36px;height:36px;box-sizing:border-box;border:3px solid rgba(128,128,128,.35);border-top-color:currentColor;border-radius:50%;opacity:0;animation:glide-shsp .8s linear infinite,glide-shin .2s .3s forwards}' +
       '@keyframes glide-shsp{to{transform:rotate(360deg)}}@keyframes glide-shin{to{opacity:1}}' +
       // 탭이 여섯 개면 320px 폰에서 '내 페이…'로 잘림 · 홈 쇼츠 칸 제목은 낱말 단위로 · 채널 이름은 한 줄로 채운 뒤 줄임 (폴드2, 2026-12-25)
-      'ytm-rich-section-renderer grid-shelf-view-model>div:has(>.ytGridShelfViewModelGridShelfRow){display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}ytm-rich-section-renderer grid-shelf-view-model>div::-webkit-scrollbar{display:none}' +
+      'ytm-rich-section-renderer grid-shelf-view-model>div:has(>.ytGridShelfViewModelGridShelfRow){display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;margin:0 -16px;padding:0 16px;scrollbar-width:none}ytm-rich-section-renderer grid-shelf-view-model>div::-webkit-scrollbar{display:none}' +
       'ytm-rich-section-renderer .ytGridShelfViewModelGridShelfRow{flex:none;gap:12px!important;margin:0!important;padding:0!important}ytm-rich-section-renderer .ytGridShelfViewModelGridShelfItem{flex:none!important;width:min(180px,calc(50vw - 30px))!important;margin:0!important;padding:0!important}' +
       'ytm-pivot-bar-renderer .pivot-bar-item-title{padding:0!important}.shortsLockupViewModelHostMetadataTitle{word-break:keep-all!important}' +
       H + '.ytReelChannelBarViewModelChannelName{display:block!important;text-overflow:ellipsis}' + H + ':is(.ytReelChannelBarViewModelChannelName,.ytReelChannelBarViewModelChannelName *){white-space:nowrap!important}' +
@@ -15924,6 +15924,10 @@
       hide('glide-sh-drag') + hide('glide-sh-2x', ['#glide-sh .ln']) + hide('glide-sh-clean') + hide('glide-sh-cm', ['#glide-sh .ln']) +
       'html.glide-sh.glide-sh-cm ytm-pivot-bar-renderer[data-glide=sh]{display:none!important}' +
       'html.glide-sh.glide-sh-cm .carousel-item{background-image:none!important}' + // 줄어든 영상 뒤로 첫 장면이 크게 비침
+      // 유튜브 웹은 높이를 채우려고 좌우를 자름(폴드 바깥 화면은 양쪽 66px씩) → 유튜브 앱처럼 폭에 맞춰 다 보이게. 넘길 때 보이는 첫 장면도 같은 크기라 안 튐
+      H + '#movie_player .html5-video-container{position:absolute!important;inset:0!important;width:auto!important;height:auto!important}' +
+      H + '#movie_player video.html5-main-video{left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:contain!important}' +
+      H + '.carousel-item{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;background-color:#000!important}' +
       '#glide-sh{position:fixed;left:0;right:0;height:0;z-index:4;font-family:' + F + '}' +
       '#glide-sh .ln{position:absolute;left:0;right:0;bottom:-5px;height:25px;touch-action:none;-webkit-tap-highlight-color:transparent}' +
       '#glide-sh .ln s{position:absolute;left:0;right:0;bottom:5px;height:2px;background:rgba(255,255,255,.3);overflow:hidden;transition:height .12s}' +

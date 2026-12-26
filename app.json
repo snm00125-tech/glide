@@ -1,11 +1,12 @@
 {
-  "versionCode": 30043,
-  "versionName": "1.1.12",
-  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.1.12.apk",
-  "sha256": "1bff74dfb2448ac7592b45d31e1e3446b2ee6aae4a2e809e45457d858c51e76c",
-  "size": 5163390,
+  "versionCode": 30044,
+  "versionName": "1.1.13",
+  "apk": "https://raw.githubusercontent.com/snm00125-tech/glide/main/apk/glide-1.1.13.apk",
+  "sha256": "387878334be090b3677d4aa32d1bfacaa82d3f70c903ac5280a22487a8b3ced5",
+  "size": 5165218,
   "notes": [
-    "‘쇼츠 숨기기’를 끄면 쇼츠 썸네일을 눌렀을 때 바로 큰 쇼츠 화면으로 열려요. 전에는 일반 영상처럼 열렸어요"
+    "폭이 좁은 폰(폴드 바깥 화면 등)에서 쇼츠 영상의 왼쪽·오른쪽이 잘리지 않아요. 유튜브 앱처럼 폭에 맞춰 다 보여요",
+    "홈의 쇼츠 줄을 옆으로 넘길 때 새로고침과 겹쳐 멈칫하지 않아요"
   ],
   "date": "2026-12-26",
   "notify": false

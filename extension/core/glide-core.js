@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  var CORE_VERSION = '1.1.12';
+  var CORE_VERSION = '1.1.13';
   var CORE_API = 4; // filters.json의 minCore와 비교
 
   var W = window;
